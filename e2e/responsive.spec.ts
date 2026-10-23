@@ -2,7 +2,10 @@ import { promises as fs } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 const SIZES = [
+  ['small phone', 320, 640],
+  ['compact phone', 360, 740],
   ['phone', 390, 844],
+  ['landscape phone', 844, 390],
   ['tablet', 820, 1180],
   ['laptop', 1024, 768],
   ['desktop', 1440, 900],
@@ -30,6 +33,17 @@ for (const [name, width, height] of SIZES) {
 
     test('page, toolbar and stage cards fit without horizontal scroll', async ({ page }) => {
       await ready(page);
+      // The footer logos load lazily and once widened the whole page; check after scrolling there.
+      await page.locator('.site-footer').scrollIntoViewIfNeeded();
+      await expect
+        .poll(() =>
+          page
+            .locator('.site-footer img')
+            .evaluateAll((imgs) => imgs.every((img) => (img as HTMLImageElement).complete)),
+        )
+        .toBe(true);
+      expect(await noOverflow(page)).toBe(true);
+      await page.evaluate(() => window.scrollTo(0, 0));
       expect(await noOverflow(page)).toBe(true);
       const bar = page.getByRole('toolbar', { name: 'Escenarios e informe' });
       await expect(bar).toBeVisible();

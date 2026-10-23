@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ### Corregido
 
+- Móvil: el logo del pie de página y los globos de ayuda de la barra de herramientas ensanchaban toda la página; el pie se compacta como en el resto de proyectos y se añaden pruebas en 320, 360, 390 px y en horizontal.
 - Un registro corrupto en el almacenamiento local ya no bloquea el guardado de escenarios (resultado de la revisión nativa RDD del dominio); los nombres se comparan sin distinguir mayúsculas ni espacios y la descarga JSON es más robusta.
 
 ### Cambiado

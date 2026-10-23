@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versionado semántico.
 
+## [Sin publicar]
+
+### Cambiado
+
+- Licencia: de `UNLICENSED` a la [Licencia de uso sin modificaciones](LICENSE) ([decisión 0005](docs/decisions/0005-license.md)).
+- Fuente por defecto de los registros del ejemplo: «Supuesto ilustrativo de aula»; se neutralizaron las menciones a las tareas del curso en la interfaz y en `docs/`.
+- El ejemplo resuelto de las notas de aprendizaje usa comas decimales.
+
 ## [1.0.0] · 2026-10-23
 
 Primera versión publicada.

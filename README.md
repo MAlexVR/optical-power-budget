@@ -5,7 +5,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Pruebas](https://img.shields.io/badge/pruebas-104%20unitarias%20%C2%B7%2039%20E2E%20%C2%B7%203%20PWA-39a900)](docs/testing.md)
 [![WCAG](https://img.shields.io/badge/accesibilidad-WCAG%202.2%20AA-00324d)](docs/accessibility.md)
-[![Licencia](https://img.shields.io/badge/licencia-UNLICENSED-lightgrey)](#licencia-y-alcance)
+[![Licencia](https://img.shields.io/badge/licencia-uso%20sin%20modificaciones-00324d)](LICENSE)
 
 **Calculadora de presupuesto de potencia óptica GPON/FTTH** para formación y planificación preliminar. Calcula, entiende y compara las pérdidas de una ruta óptica aérea —de la central a la vivienda— de forma **local**: sin cuenta, sin servidor y sin telemetría.
 
@@ -90,4 +90,4 @@ Autor: Ing. Mauricio Alexander Vargas Rodríguez, MSc., MBA Esp. PM. — Instruc
 
 ## Licencia y alcance
 
-El código es **UNLICENSED** hasta que el propietario elija una licencia; las bibliotecas de terceros conservan las suyas. Los documentos originales del proyecto (PDF del FTTH Handbook, DOCX y capturas de referencia) **no se redistribuyen** en este repositorio; `docs/originals.sha256` conserva sus huellas. Esta calculadora apoya la educación y la planificación preliminar: no certifica instalaciones ni sustituye mediciones de campo ni hojas de datos del fabricante.
+El código se distribuye bajo la **[Licencia de uso sin modificaciones](LICENSE)**: puede ejecutarse, estudiarse y compartirse **sin modificar** con fines educativos y no comerciales; cualquier modificación, obra derivada, redistribución modificada o uso comercial requiere el consentimiento previo y por escrito del autor. Las bibliotecas de terceros conservan sus licencias. Los documentos originales del proyecto (PDF del FTTH Handbook, DOCX y capturas de referencia) **no se redistribuyen** en este repositorio; `docs/originals.sha256` conserva sus huellas. Esta calculadora apoya la educación y la planificación preliminar: no certifica instalaciones ni sustituye mediciones de campo ni hojas de datos del fabricante.

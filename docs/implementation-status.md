@@ -30,5 +30,5 @@
 1. **Instalación en dispositivos reales** (Android/iOS/escritorio) y prueba de actualización de la PWA: la instalabilidad y el uso sin conexión se verificaron con Chromium, no en dispositivos.
 2. **Contraste de la cabecera y el pie:** se mantienen los colores institucionales SENA (`#39a900` con texto blanco, ≈3,1:1). Es una excepción consciente y documentada en [accessibility.md](accessibility.md); el resto de la interfaz cumple AA.
 3. **Potencia del SFP del OLT:** no se ingresa; ver [decisión 0003](decisions/0003-sfp-power-out-of-scope.md).
-4. **Revisión nativa de código (RDD):** requiere un repositorio Git; se podrá ejecutar tras el primer commit.
-5. **Licencia:** el código es `UNLICENSED` hasta que el propietario elija una licencia; los documentos originales (PDF, DOCX, imágenes) no se redistribuyen en el repositorio.
+4. **Revisión nativa de código (RDD):** habilitada con Git; ver el registro en «Revisión nativa».
+5. **Licencia:** [uso sin modificaciones](../LICENSE) (decisión [0005](decisions/0005-license.md)); los documentos originales (PDF, DOCX, imágenes) no se redistribuyen en el repositorio.

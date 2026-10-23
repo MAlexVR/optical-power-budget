@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Calculadora de presupuesto de potencia óptica GPON/FTTH: educativa, local y sin telemetría (SENA · CEET).",
   "author": "Mauricio Alexander Vargas Rodríguez",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "type": "module",
   "repository": {

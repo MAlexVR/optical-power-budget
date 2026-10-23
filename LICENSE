@@ -1,0 +1,53 @@
+LICENCIA DE USO SIN MODIFICACIONES · Optical Power Budget
+
+Copyright © 2026 Mauricio Alexander Vargas Rodríguez. Todos los derechos reservados, salvo lo que
+esta licencia concede de forma expresa.
+
+1. CONCESIÓN
+   Se concede a cualquier persona, sin costo, una licencia no exclusiva e intransferible para:
+   a) ejecutar y usar el software con fines educativos, de formación y personales;
+   b) estudiar el código fuente y la documentación;
+   c) copiar y redistribuir copias SIN MODIFICAR, completas y sin fines comerciales, conservando
+      este archivo, los avisos de autoría y los logotipos institucionales.
+
+2. RESTRICCIONES (requieren consentimiento previo y por escrito del autor)
+   Sin ese consentimiento NO está permitido:
+   a) modificar, adaptar, traducir, descompilar o alterar el código, los textos, las ilustraciones
+      o el diseño;
+   b) crear obras derivadas, incluidos bifurcaciones (forks) modificadas y la reutilización de
+      partes sustanciales en otros proyectos;
+   c) publicar o distribuir versiones modificadas;
+   d) eliminar o alterar los avisos de autoría, esta licencia o los logotipos institucionales;
+   e) usar el software con fines comerciales o de lucro;
+   f) usar el nombre o los logotipos del SENA, del CEET o del GICS para sugerir aval, patrocinio o
+      respaldo de una obra distinta.
+
+3. CONSENTIMIENTO
+   El consentimiento para cualquier uso restringido se solicita por escrito al autor
+   (https://github.com/MAlexVR) y se otorga caso por caso. Una autorización no es transferible ni
+   extiende los permisos a otros usos.
+
+4. MARCAS E IDENTIDAD INSTITUCIONAL
+   Los logotipos y nombres del SENA, del CEET y del GICS pertenecen a sus titulares y aparecen con
+   fines institucionales. Esta licencia no concede derechos sobre ellos.
+
+5. COMPONENTES DE TERCEROS
+   Las dependencias (por ejemplo Next.js, React, Zod, jsPDF), la fuente Sora (SIL OFL 1.1) y demás
+   componentes de terceros conservan sus propias licencias, que esta licencia no modifica.
+
+6. SIN GARANTÍA
+   El software se entrega «tal cual», sin garantías de ningún tipo. Es una herramienta educativa de
+   planificación preliminar: no certifica instalaciones ni sustituye mediciones de campo ni las
+   hojas de datos de los fabricantes. El autor no responde por daños derivados de su uso.
+
+7. TERMINACIÓN
+   Cualquier incumplimiento de esta licencia la termina automáticamente; en ese caso debe cesar el
+   uso y eliminarse las copias.
+
+8. LEY APLICABLE
+   Esta licencia se rige por las leyes de la República de Colombia.
+
+-----------------------------------------------------------------------------------------------
+Summary (English): you may run, study and share unmodified copies for non-commercial educational
+use with all notices intact. Any modification, derivative work, modified redistribution or
+commercial use requires the author's prior written consent. Provided "as is", without warranty.

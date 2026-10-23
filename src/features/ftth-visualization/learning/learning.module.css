@@ -1,0 +1,284 @@
+.stagePanel[data-stage] {
+  display: grid;
+  grid-template-columns: minmax(165px, 0.78fr) minmax(0, 1.5fr);
+  gap: 22px;
+  padding: 22px 24px;
+  align-items: center;
+  background: #fff;
+  border-top: 1px solid #dce3e9;
+  border-left: 4px solid var(--stage-accent);
+  min-height: 230px;
+}
+.picture {
+  border-radius: 12px;
+  background: var(--stage-soft);
+  border: 1px solid #e0e7ed;
+  padding: 10px;
+}
+.picture svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  color: var(--stage-accent);
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+.stagePanel[data-stage] h3 {
+  font-size: 18px;
+  margin: 0 0 7px;
+}
+.stagePanel[data-stage] p {
+  font-size: 14.5px;
+  line-height: 1.7;
+  margin: 0 0 12px;
+  max-width: none;
+}
+.contribution {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: var(--stage-soft);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 10px 0;
+  font-size: 14px;
+  color: #486173;
+}
+.contribution strong {
+  font-size: 16px;
+  color: var(--stage-accent);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.stagePanel details {
+  font-size: 14px;
+}
+.stagePanel summary,
+.variables summary {
+  cursor: pointer;
+  min-height: 30px;
+  padding: 5px 0;
+  color: #355b75;
+  font-weight: 600;
+}
+.stagePanel ul {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  display: grid;
+  gap: 10px;
+}
+.stagePanel li {
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+  color: #536b7c;
+}
+.stagePanel code {
+  font-size: 14px;
+  color: #2c5068;
+}
+.cardActions {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  min-height: 24px;
+  margin-top: 10px;
+}
+.stagePanel[data-stage] .cardActions a {
+  font-size: 14px;
+}
+.cardActions > span {
+  font-size: 14px;
+  color: #536b7c;
+}
+.stagePanel[data-stage] .noLoss {
+  font-size: 14px;
+  margin: 8px 0;
+}
+.formulas {
+  padding: 20px 24px 22px;
+  border-top: 1px solid #dce3e9;
+  background: #f8fafc;
+}
+.formulaHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.formulaHeading h3 {
+  font-size: 15px;
+}
+.formulaHeading > span {
+  font-size: 12px;
+  color: #536b7c;
+}
+.equationGrid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 14px;
+}
+.equationGrid article {
+  padding: 15px;
+  background: white;
+  border: 1px solid #dbe5ec;
+  border-top: 3px solid #4b86a8;
+  border-radius: 8px;
+  min-width: 0;
+}
+.equationGrid article + article {
+  border-top-color: #3b866a;
+}
+.equationGrid h4 {
+  font-size: 14.5px;
+  color: #254b65;
+  margin: 0 0 12px;
+  font-weight: 700;
+}
+.equationGrid p {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.equationGrid .equation {
+  font-size: clamp(16px, 1.5vw, 21px);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  font-family: var(--font-formula);
+  font-feature-settings:
+    'tnum' 1,
+    'zero' 0;
+  line-height: 1.65;
+  color: #153957;
+  margin: 0 0 12px;
+}
+.mechanisms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+}
+.mechanisms dt {
+  font-size: 14.5px;
+  color: #345a73;
+  font-family: var(--font-formula);
+  font-feature-settings:
+    'tnum' 1,
+    'zero' 0;
+}
+.mechanisms dd {
+  font-size: 12px;
+  color: #536b7c;
+  margin: 3px 0 0;
+}
+.equationGrid .worked {
+  font-size: 14px;
+  padding: 9px;
+  margin-top: 12px;
+  border-radius: 5px;
+  background: #edf4f8;
+  color: #2c526a;
+  font-variant-numeric: tabular-nums;
+}
+.equationGrid .limits {
+  font-size: 15px;
+  color: #2c654f;
+  background: #eff7f3;
+  border-radius: 5px;
+  padding: 9px;
+  margin-top: 12px;
+  font-family: var(--font-formula);
+  font-feature-settings:
+    'tnum' 1,
+    'zero' 0;
+}
+.equationGrid .caution {
+  font-size: 12px;
+  margin-top: 10px;
+}
+.variables {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.variables p {
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 6px 0 0;
+}
+@media (max-width: 1100px) {
+  .stagePanel[data-stage] {
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px;
+  }
+  .equationGrid {
+    grid-template-columns: 1fr;
+  }
+  .equationGrid .equation {
+    font-size: 20px;
+  }
+}
+@media (max-width: 520px) {
+  .stagePanel[data-stage] {
+    grid-template-columns: 1fr;
+    padding: 18px 16px;
+    gap: 14px;
+  }
+  .picture {
+    max-width: 280px;
+    width: 100%;
+    margin: auto;
+  }
+  .stagePanel[data-stage] h3 {
+    font-size: 17px;
+  }
+  .formulas {
+    padding: 18px 16px;
+  }
+  .formulaHeading {
+    display: block;
+  }
+  .formulaHeading > span {
+    display: block;
+    margin-top: 5px;
+  }
+  .contribution {
+    flex-wrap: wrap;
+  }
+}
+
+.stagePanel[data-stage] .pictureCaption {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #486273;
+  margin: 4px 0 0;
+}
+
+.equationGrid .equation sub,
+.mechanisms dt sub {
+  font-size: 0.68em;
+  line-height: 0;
+  vertical-align: -0.28em;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.equationGrid .equation {
+  padding: 10px 12px;
+  background: #f1f6fa;
+  border-radius: 8px;
+  text-align: center;
+}
+.equationGrid .worked,
+.equationGrid .limits {
+  font-family: var(--font-formula);
+}

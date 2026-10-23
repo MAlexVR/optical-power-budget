@@ -1,6 +1,6 @@
 # Estado de la implementación
 
-**Versión 1.0.0 · 2026-10-23.** La aplicación está completa para el alcance definido (calculadora educativa de una ruta GPON/FTTH, local y sin telemetría) y verificada con las pruebas de la sección siguiente. Los límites conocidos están en «Pendientes y decisiones».
+**Versión 1.0.1 · 2026-10-23.** La aplicación está completa para el alcance definido (calculadora educativa de una ruta GPON/FTTH, local y sin telemetría) y verificada con las pruebas de la sección siguiente. Los límites conocidos están en «Pendientes y decisiones».
 
 ## Qué incluye
 
@@ -17,7 +17,7 @@
 | ----------------------------------------------------------------- | ------------------------------------ |
 | `tsc --noEmit`, `eslint .`, `prettier --check .`                  | sin diagnósticos                     |
 | `vitest run`                                                      | 106 pruebas superadas                |
-| E2E sobre la compilación de producción (sin reintentos)           | 39 superadas                         |
+| E2E sobre la compilación de producción (sin reintentos)           | 55 superadas                         |
 | Responsivo 390/820/1024/1440 px (sin desbordamiento, diálogos)    | incluido en las 39                   |
 | Accesibilidad WCAG 2.2 AA con axe-core (excepción documentada)    | incluido en las 39                   |
 | PWA en Chromium: instalabilidad, uso sin conexión, manual y PDF   | 3 superadas                          |

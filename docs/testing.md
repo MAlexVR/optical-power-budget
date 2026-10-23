@@ -1,6 +1,6 @@
 # Informe de verificación
 
-Resultados observados el 2026-10-23 para la versión 1.0.0. No se declara ninguna prueba que no se haya ejecutado.
+Resultados observados el 2026-10-23 para la versión 1.0.1. No se declara ninguna prueba que no se haya ejecutado.
 
 ## Pruebas automatizadas
 
@@ -27,7 +27,7 @@ pnpm audit --prod
 ## Resultados
 
 - `vitest run`: 106 pruebas superadas.
-- E2E sobre la compilación de producción: 39 superadas, incluidos cuatro tamaños de pantalla (390, 820, 1024 y 1440 px), los diálogos Manual, Ayuda, Acerca de, Datos del informe y Vista previa, y las comprobaciones de accesibilidad.
+- E2E sobre la compilación de producción: 55 superadas, incluidos siete tamaños de pantalla (320, 360, 390, 844×390, 820, 1024 y 1440 px) y una prueba táctil de pellizco y desplazamiento, los diálogos Manual, Ayuda, Acerca de, Datos del informe y Vista previa, y las comprobaciones de accesibilidad.
 - PWA: 3 superadas (instalabilidad sin errores de Chromium, recarga sin conexión, manual y PDF sin conexión).
 - Accesibilidad: sin violaciones WCAG 2.2 AA detectadas por axe-core, salvo la excepción de contraste de la cabecera y el pie ([accessibility.md](accessibility.md)).
 

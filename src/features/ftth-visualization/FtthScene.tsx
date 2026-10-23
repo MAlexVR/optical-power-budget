@@ -146,14 +146,19 @@ export default function FtthScene({
     const onMove = (event: TouchEvent) => {
       if (event.touches.length !== 2 || !start || start.distance === 0) return;
       event.preventDefault();
+      const next = Math.min(
+        MAX_ZOOM,
+        Math.max(1, (start.zoom * spread(event.touches)) / start.distance),
+      );
+      // At a zoom limit nothing re-renders, so a stored anchor would be applied by a later zoom.
+      if (next === zoomRef.current) return;
       const rect = element.getBoundingClientRect();
       const offset = (event.touches[0].clientX + event.touches[1].clientX) / 2 - rect.left;
       zoomAnchor.current = {
         fraction: (element.scrollLeft + offset) / element.scrollWidth,
         offset,
       };
-      const next = (start.zoom * spread(event.touches)) / start.distance;
-      setZoom(Math.min(MAX_ZOOM, Math.max(1, next)));
+      setZoom(next);
     };
     const onEnd = (event: TouchEvent) => {
       if (event.touches.length < 2) start = null;

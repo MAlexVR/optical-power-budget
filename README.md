@@ -1,0 +1,93 @@
+# Optical Power Budget
+
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.0.0-39a900)](CHANGELOG.md)
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Pruebas](https://img.shields.io/badge/pruebas-102%20unitarias%20%C2%B7%2039%20E2E%20%C2%B7%203%20PWA-39a900)](docs/testing.md)
+[![WCAG](https://img.shields.io/badge/accesibilidad-WCAG%202.2%20AA-00324d)](docs/accessibility.md)
+[![Licencia](https://img.shields.io/badge/licencia-UNLICENSED-lightgrey)](#licencia-y-alcance)
+
+**Calculadora de presupuesto de potencia óptica GPON/FTTH** para formación y planificación preliminar. Calcula, entiende y compara las pérdidas de una ruta óptica aérea —de la central a la vivienda— de forma **local**: sin cuenta, sin servidor y sin telemetría.
+
+![Vista general de la aplicación](docs/images/01-vista-general.png)
+
+## Qué hace
+
+- **Cuatro mecanismos de pérdida** a partir de un único libro de registros: fibra, pares de conectores, empalmes de fusión y etapas de splitter (primera en el cierre y segunda opcional en la NAP). No existen pérdidas genéricas de CTO, roseta u ONT.
+- **Límites del equipo:** perfiles B+ (13–28 dB) y C+ (17–32 dB) de ITU-T G.984.2 o límites personalizados. Comprueba **mínimo y máximo**, no solo margen positivo; la reserva de ingeniería es un margen aparte.
+- **Ejemplo de aula:** 3,50 + 1,00 + 0,60 + 17,00 = **22,10 dB** con 28,00 − 22,10 − 3,00 = **2,90 dB** de margen.
+- **Escena isométrica interactiva** (OLT/ODF, postes, cierre de cúpula, NAP, acometida, casa) con etiquetas al pasar el cursor, ilustraciones de cada sección, ecuaciones en vivo y manejo por teclado.
+- **Escenarios locales:** guardar, comparar, exportar e importar JSON validado.
+- **Informe PDF** con la plantilla institucional SENA: instructor, programa, ficha, aprendices, resumen, tablas, ecuaciones, metodología y fuentes.
+- **Manual de uso con capturas** dentro de la aplicación (botón **Manual de uso**) y en [docs/manual-de-uso.md](docs/manual-de-uso.md).
+- **PWA:** funciona sin conexión, incluidos el manual y la descarga del PDF.
+
+|                                                            |                                                |
+| ---------------------------------------------------------- | ---------------------------------------------- |
+| ![Explorador de red](docs/images/03-explorador-de-red.png) | ![Informe PDF](docs/images/10-informe-pdf.png) |
+
+## Inicio rápido
+
+Requiere Node ≥ 22.20 y pnpm 10.29.3.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm dev            # http://127.0.0.1:3000
+```
+
+Producción (exportación estática + service worker):
+
+```bash
+pnpm build
+pnpm start          # http://127.0.0.1:3000
+```
+
+## Comandos
+
+| Comando                           | Propósito                                                               |
+| --------------------------------- | ----------------------------------------------------------------------- |
+| `pnpm dev`                        | Servidor de desarrollo de Next                                          |
+| `pnpm build` / `pnpm start`       | Exportación estática y servidor local de `out/`                         |
+| `pnpm lint` · `pnpm format:check` | Calidad del código                                                      |
+| `pnpm typecheck`                  | TypeScript estricto                                                     |
+| `pnpm test`                       | Vitest: dominio, componentes, escena, informe y modales                 |
+| `pnpm test:e2e`                   | Playwright: flujos, responsivo (390–1440 px) y accesibilidad (axe-core) |
+| `pnpm test:pwa`                   | Playwright sobre la compilación: instalabilidad y uso sin conexión      |
+| `pnpm audit`                      | Avisos de dependencias de producción                                    |
+
+`E2E_BASE_URL` apunta las pruebas E2E a un servidor ya iniciado (por ejemplo, el de producción) y `CHROME` selecciona un Chromium concreto. Detalles en [docs/testing.md](docs/testing.md).
+
+## Arquitectura
+
+App Router de Next.js 16 con exportación estática, React 19, React Hook Form y Zod. El **dominio** (`src/domain`) es matemática pura, sin React ni SVG, y valida toda entrada con Zod. Los módulos por funcionalidad (`src/features`) agrupan calculadora, escena, escenarios, informe y referencias; los componentes reutilizables siguen Atomic Design. Sin backend, autenticación, base de datos ni telemetría. Ver [arquitectura](docs/architecture.md) y [pila tecnológica](docs/technology-stack.md).
+
+```
+src/
+├─ app/                  # layout, página, manifiesto y estilos globales
+├─ components/           # atoms · molecules (modales) · organisms (cabecera/pie) · ui
+├─ domain/optical-budget # cálculo puro + esquemas Zod
+├─ features/
+│  ├─ optical-budget/    # calculadora, barra de herramientas
+│  ├─ ftth-visualization/# escena 3D isométrica y fichas de etapa
+│  ├─ report/            # vista previa y exportación del PDF
+│  ├─ scenarios/         # biblioteca local
+│  └─ references/        # fuentes citadas
+└─ tests/                # Vitest
+```
+
+## Documentación
+
+[Manual de uso](docs/manual-de-uso.md) · [Estado](docs/implementation-status.md) · [Metodología de cálculo](docs/calculation-methodology.md) · [Componentes ópticos](docs/optical-components.md) · [Accesibilidad](docs/accessibility.md) · [Pruebas](docs/testing.md) · [Despliegue](docs/deployment.md) · [Sistema de diseño](docs/design-system.md) · [Trazabilidad](docs/traceability.md) · [Bibliografía](docs/bibliography.md) · [Decisiones](docs/decisions/) · [Registro de cambios](CHANGELOG.md)
+
+## Preguntas frecuentes de diseño
+
+- **¿Se usa la potencia de salida del SFP del OLT?** No como entrada: ya está incorporada en la ventana de pérdida del perfil. Ver [decisión 0003](docs/decisions/0003-sfp-power-out-of-scope.md).
+- **¿Por qué la cabecera no cumple contraste AA?** Conserva la paleta institucional SENA; es una excepción documentada en [accesibilidad](docs/accessibility.md).
+
+## Créditos
+
+Autor: Ing. Mauricio Alexander Vargas Rodríguez, MSc., MBA Esp. PM. — Instructor G14, área de telecomunicaciones. SENA · Centro de Electricidad, Electrónica y Telecomunicaciones (CEET) · Regional Distrito Capital · Grupo GICS. El diseño de cabecera, pie, modales e informe sigue el del analizador Vester del mismo autor.
+
+## Licencia y alcance
+
+El código es **UNLICENSED** hasta que el propietario elija una licencia; las bibliotecas de terceros conservan las suyas. Los documentos originales del proyecto (PDF del FTTH Handbook, DOCX y capturas de referencia) **no se redistribuyen** en este repositorio; `docs/originals.sha256` conserva sus huellas. Esta calculadora apoya la educación y la planificación preliminar: no certifica instalaciones ni sustituye mediciones de campo ni hojas de datos del fabricante.

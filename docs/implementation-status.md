@@ -1,0 +1,34 @@
+# Estado de la implementación
+
+**Versión 1.0.0 · 2026-10-23.** La aplicación está completa para el alcance definido (calculadora educativa de una ruta GPON/FTTH, local y sin telemetría) y verificada con las pruebas de la sección siguiente. Los límites conocidos están en «Pendientes y decisiones».
+
+## Qué incluye
+
+- Motor de dominio puro con cuatro mecanismos de pérdida (fibra, pares de conectores, empalmes de fusión y etapas de splitter), perfiles B+/C+ o personalizados, reserva separada del margen y comprobación de mínimo y máximo.
+- Escena isométrica SVG con sólidos 3D propios (rack OLT/ODF, postes cónicos con herrajes, cierre de cúpula, NAP, casa en corte), recuadros de hover centrados y siete tarjetas de etapa con ilustraciones tomadas de los mismos sólidos.
+- Barra de herramientas superior (nombre del proyecto, guardar, exportar/importar JSON, biblioteca, datos del informe, informe PDF, «Borrar datos» y «Cargar ejemplo»).
+- Informe PDF real (jsPDF + html-to-image, formato carta) con la plantilla institucional del analizador Vester: cabecera con logo SENA, tarjeta «Equipo de trabajo» (instructor, programa, ficha, aprendices), resumen, tablas, ecuaciones, alcance, metodología y fuentes.
+- Manual de uso dentro de la aplicación (inicio rápido unificado y 13 capturas reales) y en [manual-de-uso.md](manual-de-uso.md).
+- Aplicación únicamente en español, cabecera/pie SENA, modales Manual, Ayuda y Acerca de, fuente Sora autoalojada y PWA con service worker de caché por contenido.
+
+## Verificación observada (2026-10-23)
+
+| Comprobación                                                      | Resultado                            |
+| ----------------------------------------------------------------- | ------------------------------------ |
+| `tsc --noEmit`, `eslint .`, `prettier --check .`                  | sin diagnósticos                     |
+| `vitest run`                                                      | 102 pruebas superadas                |
+| E2E sobre la compilación de producción (sin reintentos)           | 39 superadas                         |
+| Responsivo 390/820/1024/1440 px (sin desbordamiento, diálogos)    | incluido en las 39                   |
+| Accesibilidad WCAG 2.2 AA con axe-core (excepción documentada)    | incluido en las 39                   |
+| PWA en Chromium: instalabilidad, uso sin conexión, manual y PDF   | 3 superadas                          |
+| `pnpm build` (exportación estática + service worker, 71 recursos) | correcto                             |
+| `pnpm audit --prod`                                               | sin vulnerabilidades conocidas       |
+| Exportación del PDF (4 páginas, ~1,4 MB)                          | 0,8–1,1 s en el equipo de desarrollo |
+
+## Pendientes y decisiones
+
+1. **Instalación en dispositivos reales** (Android/iOS/escritorio) y prueba de actualización de la PWA: la instalabilidad y el uso sin conexión se verificaron con Chromium, no en dispositivos.
+2. **Contraste de la cabecera y el pie:** se mantienen los colores institucionales SENA (`#39a900` con texto blanco, ≈3,1:1). Es una excepción consciente y documentada en [accessibility.md](accessibility.md); el resto de la interfaz cumple AA.
+3. **Potencia del SFP del OLT:** no se ingresa; ver [decisión 0003](decisions/0003-sfp-power-out-of-scope.md).
+4. **Revisión nativa de código (RDD):** requiere un repositorio Git; se podrá ejecutar tras el primer commit.
+5. **Licencia:** el código es `UNLICENSED` hasta que el propietario elija una licencia; los documentos originales (PDF, DOCX, imágenes) no se redistribuyen en el repositorio.

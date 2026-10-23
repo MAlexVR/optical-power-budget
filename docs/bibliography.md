@@ -14,7 +14,7 @@ International Telecommunication Union. (2024b). _Characteristics of a bending-lo
 
 Corning Optical Communications. (n.d.). _PLC optical splitters_ (CRR-1060-AEN). https://www.corning.com/catalog/coc/documents/product-specifications/CRR-1060-AEN.pdf. Consulted: PLC specifications table. Values apply to that product document, not every PLC. Document date and table page were not independently established, so neither is invented.
 
-Cisco. (2005, April20). _Introduction to optical fibers, dB, attenuation and measurements_. https://www.cisco.com/c/en/us/support/docs/optical/synchronous-digital-hierarchy-sdh/29000-db-29000.html. Referenced by Task3 for “Optical Power” and “Calculate a Power Budget”; date inherited from supplied project bibliography, not independently revalidated here.
+Cisco. (2005, April20). _Introduction to optical fibers, dB, attenuation and measurements_. https://www.cisco.com/c/en/us/support/docs/optical/synchronous-digital-hierarchy-sdh/29000-db-29000.html. Cited for “Optical Power” and “Calculate a Power Budget”; date inherited from supplied project bibliography, not independently revalidated here.
 
 Nota: las entradas bibliográficas anteriores se conservan en su idioma original (títulos y citas); solo se traducen las notas de este documento.
 

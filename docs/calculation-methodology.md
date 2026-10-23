@@ -1,6 +1,6 @@
 # Cálculo de pérdidas ópticas
 
-La calculadora estima **una única ruta óptica GPON seleccionada**, no una certificación de red. Los valores predeterminados de los componentes reproducen el ejercicio ilustrativo de `Project_Task_3.docx`, cuerpo, ecuaciones (2)–(3), Figura 1. No son mediciones de campo ni límites exigidos.
+La calculadora estima **una única ruta óptica GPON seleccionada**, no una certificación de red. Los valores predeterminados de los componentes reproducen el ejemplo de aula (ecuaciones (2)–(3) y figura 1 del documento de requisitos del proyecto). No son mediciones de campo ni límites exigidos.
 
 ## Libro de pérdidas físicas
 
@@ -19,7 +19,7 @@ Cada registro contribuye una sola vez a los totales por mecanismo y por ubicaci�
 
 ## Ejemplo resuelto
 
-Cuatro segmentos de fibra suman 10 km con la atenuación supuesta de 0.35 dB/km a 1490 nm. Así, 3.50 + (2 × 0.50) + (6 × 0.10) + 17.00 = **22.10 dB**. Con Bmax = 28 y R = 3, M = **2.90 dB**. Es el ejemplo exacto de la Tarea 3. La distribución por segmentos (8, 1.8, 0.15, 0.05 km) es un supuesto de implementación que conserva su total.
+Cuatro segmentos de fibra suman 10 km con la atenuación supuesta de 0.35 dB/km a 1490 nm. Así, 3.50 + (2 × 0.50) + (6 × 0.10) + 17.00 = **22.10 dB**. Con Bmax = 28 y R = 3, M = **2.90 dB**. Es el ejemplo exacto del documento de requisitos. La distribución por segmentos (8, 1.8, 0.15, 0.05 km) es un supuesto de implementación que conserva su total.
 
 Los demás coeficientes de atenuación ilustrativos se almacenan de forma independiente: 0.40 a 1310 nm y 0.25 a 1550 nm. Son supuestos educativos editables, no valores inferidos de G.652/G.657. El cálculo GPON actual admite por separado el sentido descendente a 1490 nm o el ascendente a 1310 nm; se rechazan la superposición a 1550 nm y las importaciones con sentido y longitud de onda incongruentes. No se afirma cumplimiento bidireccional simultáneo.
 

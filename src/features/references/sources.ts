@@ -85,7 +85,7 @@ export const sources = [
     version: 'April 20',
     locator: 'Optical Power; Calculate a Power Budget',
     url: 'https://www.cisco.com/c/en/us/support/docs/optical/synchronous-digital-hierarchy-sdh/29000-db-29000.html',
-    kind: 'Citado en la Tarea 3; definiciones',
+    kind: 'Definiciones de dB y presupuesto de potencia',
   },
 ] as const;
 

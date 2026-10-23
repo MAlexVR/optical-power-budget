@@ -147,10 +147,10 @@ export type ValidCalculation = {
 };
 export type Calculation = InvalidCalculation | ValidCalculation;
 
-const classroomSource = 'Project_Task_3, supuesto ilustrativo';
+const classroomSource = 'Supuesto ilustrativo de aula';
 const classroomAttenuation = () => ({ '1310': 0.4, '1490': 0.35, '1550': 0.25 });
 
-/** Reproduces Task 3 Figure 1, not a field measurement or component guarantee. */
+/** Classroom worked example (22.10 dB, 2.90 dB margin): not a field measurement or component guarantee. */
 export const DEFAULT_SCENARIO: Scenario = {
   version: 1,
   name: 'Referencia de aula',

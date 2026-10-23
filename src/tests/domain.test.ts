@@ -15,7 +15,7 @@ const evaluated = (scenario: unknown) => {
   return result;
 };
 
-// Project_Task_3 Figure 1: 3.50 + 1.00 + 0.60 + 17.00 = 22.10;
+// Classroom worked example: 3.50 + 1.00 + 0.60 + 17.00 = 22.10;
 // margin = 28.00 - 22.10 - 3.00 = 2.90. All inputs are illustrative.
 describe('documented classroom example', () => {
   it('reproduces the independently calculated total and margin', () => {

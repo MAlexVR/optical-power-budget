@@ -157,3 +157,13 @@ it('validates ficha numbers and never half-saves a learner without a name', () =
   expect(validateReportInfo(blankRow)).toEqual([]);
   expect(saveReportInfo(blankRow).members).toEqual([]);
 });
+
+it('uses a neutral source text for the default classroom values', () => {
+  const sourcesInExample = [
+    ...DEFAULT_SCENARIO.fibres,
+    ...DEFAULT_SCENARIO.connections,
+    ...DEFAULT_SCENARIO.splitters,
+  ].map((record) => record.source);
+  expect(new Set(sourcesInExample)).toEqual(new Set(['Supuesto ilustrativo de aula']));
+  expect(JSON.stringify(DEFAULT_SCENARIO)).not.toMatch(/Project_Task|Task ?3|Tarea 3/);
+});

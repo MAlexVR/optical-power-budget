@@ -858,16 +858,16 @@ export default function Calculator() {
               <article>
                 <h3>Ejemplo educativo resuelto</h3>
                 <ol>
-                  <li>10 km × 0.35 dB/km = 3.50 dB</li>
-                  <li>2 × 0.50 dB = 1.00 dB</li>
-                  <li>6 × 0.10 dB = 0.60 dB</li>
-                  <li>1:32 PLC = 17.00 dB</li>
-                  <li>L = 3.50 + 1.00 + 0.60 + 17.00 = 22.10 dB</li>
-                  <li>M = 28.00 − 22.10 − 3.00 = 2.90 dB</li>
+                  <li>10 km × 0,35 dB/km = 3,50 dB</li>
+                  <li>2 × 0,50 dB = 1,00 dB</li>
+                  <li>6 × 0,10 dB = 0,60 dB</li>
+                  <li>1:32 PLC = 17,00 dB</li>
+                  <li>L = 3,50 + 1,00 + 0,60 + 17,00 = 22,10 dB</li>
+                  <li>M = 28,00 − 22,10 − 3,00 = 2,90 dB</li>
                 </ol>
                 <p>
-                  Fuente: Project_Task_3, figura 1. Los valores son supuestos ilustrativos, no
-                  límites normativos ni mediciones de campo.
+                  Fuente: ejemplo de aula. Los valores son supuestos ilustrativos, no límites
+                  normativos ni mediciones de campo.
                 </p>
               </article>
               <article data-testid="mechanisms-note">
@@ -937,9 +937,9 @@ export default function Calculator() {
             <span className="eyebrow">EVIDENCIA ANTES QUE VALORES PREDETERMINADOS</span>
             <h2>Fuentes y metodología de cálculo</h2>
             <p>
-              Las pérdidas predeterminadas son supuestos educativos editables de Task 3. Los valores
-              de fabricantes son ejemplos de productos concretos, no constantes universales. No se
-              aportaron mediciones de campo.
+              Las pérdidas predeterminadas son supuestos educativos editables del ejemplo de aula.
+              Los valores de fabricantes son ejemplos de productos concretos, no constantes
+              universales. No se aportaron mediciones de campo.
             </p>
             <div className="methodology">
               <code>Lf = Σ Dj αj · Lc = Σ lc,k · Ls = Σ ls,m · Lsplit = Σ Lsplit,i</code>

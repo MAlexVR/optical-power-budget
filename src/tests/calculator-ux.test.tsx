@@ -59,7 +59,7 @@ it('clears only the current draft, preserving the saved library and optical prof
   expect(screen.getByRole('status').textContent).toContain('perfil');
   expect(screen.getByRole('button', { name: 'Cargar' })).toBeTruthy();
   for (const input of screen.getAllByRole('textbox'))
-    expect((input as HTMLInputElement).value).not.toContain('Task_3');
+    expect((input as HTMLInputElement).value).not.toContain('Project_Task');
 });
 
 it('loads the exact example after clearing and still recalculates edits', () => {
@@ -109,4 +109,14 @@ it('explains the four loss mechanisms and what is not added, in plain steps', ()
   expect(note.textContent).toContain('Lo que no se suma');
   expect(note.textContent).toContain('no tienen una pérdida propia');
   expect(note.textContent).not.toContain('Sin duplicados');
+});
+
+it('shows the worked example with Spanish decimal commas in the learning notes', () => {
+  render(<Calculator />);
+  fireEvent.click(screen.getByRole('button', { name: 'Notas de aprendizaje' }));
+  const article = screen.getByText('Ejemplo educativo resuelto').parentElement!;
+  expect(article.textContent).toContain('10 km × 0,35 dB/km = 3,50 dB');
+  expect(article.textContent).toContain('M = 28,00 − 22,10 − 3,00 = 2,90 dB');
+  expect(article.textContent).not.toMatch(/\d\.\d\d dB/);
+  expect(article.textContent).not.toContain('Project_Task');
 });

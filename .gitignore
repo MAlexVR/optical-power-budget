@@ -17,3 +17,6 @@ docs/*.docx
 docs/Calculadora*.png
 docs/Calculadora*.jpg
 docs/Calculadora*
+
+# Herramientas locales de agentes
+.atl/

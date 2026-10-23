@@ -153,7 +153,7 @@ const classroomAttenuation = () => ({ '1310': 0.4, '1490': 0.35, '1550': 0.25 })
 /** Classroom worked example (22.10 dB, 2.90 dB margin): not a field measurement or component guarantee. */
 export const DEFAULT_SCENARIO: Scenario = {
   version: 1,
-  name: 'Referencia de aula',
+  name: 'Ejercicio de ejemplo',
   direction: 'downstream',
   wavelength: 1490,
   opticalClass: 'B+',

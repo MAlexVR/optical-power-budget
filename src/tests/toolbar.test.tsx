@@ -26,7 +26,7 @@ const openDialog = () => document.querySelector('dialog[open]') as HTMLElement;
 it('makes the project name field explicit with a visible label and placeholder', () => {
   render(<Calculator />);
   const field = within(toolbar()).getByRole('textbox', { name: 'Nombre del proyecto' });
-  expect((field as HTMLInputElement).value).toBe('Referencia de aula');
+  expect((field as HTMLInputElement).value).toBe('Ejercicio de ejemplo');
   expect(within(toolbar()).getByText('Nombre del proyecto')).toBeTruthy();
   expect(field.getAttribute('placeholder')).toContain('nombre de tu proyecto');
   fireEvent.change(field, { target: { value: 'Red barrio El Prado' } });
@@ -83,7 +83,7 @@ it('shows saved designs and the comparison only when there is something to show'
   fireEvent.click(within(toolbar()).getByRole('button', { name: 'Guardar localmente' }));
   fireEvent.click(within(toolbar()).getByRole('button', { name: 'Abrir biblioteca' }));
   const library = container.querySelector('#scenario-library') as HTMLElement;
-  expect(within(library).getByText('Referencia de aula')).toBeTruthy();
+  expect(within(library).getByText('Ejercicio de ejemplo')).toBeTruthy();
   fireEvent.click(within(library).getByRole('button', { name: 'Comparar' }));
   expect(within(library).getByRole('button', { name: 'Cerrar comparación' })).toBeTruthy();
   expect(container.querySelectorAll('.scenarios h2')).toHaveLength(0);
@@ -130,7 +130,7 @@ it('exports the four report sections with a dated file name', async () => {
   expect(sections).toHaveLength(4);
   expect(sections.every((section) => section instanceof HTMLElement)).toBe(true);
   expect(options.fileName).toMatch(
-    /^Informe_Presupuesto_Optico_referencia-de-aula_\d{4}-\d{2}-\d{2}\.pdf$/,
+    /^Informe_Presupuesto_Optico_ejercicio-de-ejemplo_\d{4}-\d{2}-\d{2}\.pdf$/,
   );
 });
 

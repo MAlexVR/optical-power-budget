@@ -1,0 +1,159 @@
+// @vitest-environment jsdom
+import { createRef } from 'react';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import { calculate, DEFAULT_SCENARIO } from '@/domain/optical-budget';
+import { apaSources, sources } from '@/features/references/sources';
+import Report from '@/features/report/Report';
+import {
+  ReportInfoError,
+  validateReportInfo,
+  emptyReportInfo,
+  readReportInfo,
+  REPORT_INFO_KEY,
+  saveReportInfo,
+  type ReportInfo,
+} from '@/features/report/report-info';
+
+beforeEach(() => localStorage.clear());
+afterEach(cleanup);
+
+const team = (overrides: Partial<ReportInfo> = {}): ReportInfo => ({
+  ...emptyReportInfo(),
+  instructor: 'Instructor de prueba',
+  program: 'Programa de prueba',
+  ficha: '123456',
+  members: [
+    { id: 'a', name: 'Aprendiz Uno', program: 'Programa A', ficha: '111' },
+    { id: 'b', name: 'Aprendiz Dos', program: 'Programa B', ficha: '222' },
+  ],
+  ...overrides,
+});
+
+const renderReport = (info: ReportInfo, scenario = DEFAULT_SCENARIO) =>
+  render(
+    <Report
+      scenario={scenario}
+      result={calculate(scenario)}
+      info={info}
+      generatedAt={new Date('2026-10-23T12:00:00')}
+      firstRef={createRef()}
+      secondRef={createRef()}
+      thirdRef={createRef()}
+      fourthRef={createRef()}
+    />,
+  );
+
+it('persists the team locally, dropping blank learners', () => {
+  saveReportInfo({
+    ...team(),
+    members: [...team().members, { id: 'c', name: '   ', program: '', ficha: '' }],
+  });
+  const stored = readReportInfo();
+  expect(stored.instructor).toBe('Instructor de prueba');
+  expect(stored.members.map((member) => member.name)).toEqual(['Aprendiz Uno', 'Aprendiz Dos']);
+  localStorage.setItem(REPORT_INFO_KEY, '{"version":2,"instructor":5}');
+  expect(readReportInfo()).toEqual(emptyReportInfo());
+  localStorage.setItem(REPORT_INFO_KEY, '{not json');
+  expect(readReportInfo()).toEqual(emptyReportInfo());
+});
+
+it('prints the shared programme and ficha once, with one learner column', () => {
+  renderReport(team({ sharedProgram: true }));
+  const card = screen.getByText('Equipo de trabajo').parentElement!;
+  expect(within(card).getByText('Instructor de prueba')).toBeTruthy();
+  expect(within(card).getByText('Programa de prueba')).toBeTruthy();
+  expect(within(card).getByText('123456')).toBeTruthy();
+  expect(within(card).getAllByRole('columnheader')).toHaveLength(1);
+  expect(within(card).getByText('Aprendiz Dos')).toBeTruthy();
+});
+
+it('prints programme and ficha per learner when they are not shared', () => {
+  renderReport(team({ sharedProgram: false }));
+  const card = screen.getByText('Equipo de trabajo').parentElement!;
+  expect(within(card).getAllByRole('columnheader')).toHaveLength(3);
+  expect(within(card).getByText('Programa B')).toBeTruthy();
+  expect(within(card).getByText('222')).toBeTruthy();
+  expect(within(card).queryByText('Programa de prueba')).toBeNull();
+});
+
+it('omits the team card when nothing was entered and reports the classroom budget', () => {
+  renderReport(emptyReportInfo());
+  expect(screen.queryByText('Equipo de trabajo')).toBeNull();
+  const sheet = screen.getByTestId('report-sheet');
+  expect(sheet.textContent).toContain('22,10 dB');
+  expect(sheet.textContent).toContain('2,90 dB');
+  expect(sheet.textContent).toContain('13,00–28,00 dB');
+  expect(sheet.textContent).toContain('3,50 + 1,00 + 0,60 + 17,00');
+});
+
+it('warns instead of inventing numbers for an invalid draft', () => {
+  const invalid = structuredClone(DEFAULT_SCENARIO);
+  invalid.fibres[0]!.lengthKm = Number.NaN;
+  renderReport(emptyReportInfo(), invalid);
+  const sheet = screen.getByTestId('report-sheet');
+  expect(sheet.textContent).toContain('Datos insuficientes o inválidos');
+  expect(sheet.textContent).not.toMatch(/NaN|Infinity/);
+});
+
+it('adds the methodology and the references in APA style, not as a table', () => {
+  renderReport(emptyReportInfo());
+  const block = screen.getByTestId('report-sources');
+  expect(within(block).getByRole('heading', { name: '8. Metodología' })).toBeTruthy();
+  expect(within(block).getByRole('heading', { name: '9. Fuentes y referencias' })).toBeTruthy();
+  expect(block.textContent).toContain('B+ de 13 a 28 dB');
+  expect(block.textContent).toContain('potencia de lanzamiento del SFP del OLT');
+  expect(within(block).queryByRole('table')).toBeNull();
+  const items = within(
+    within(block).getByRole('list', { name: 'Referencias en estilo APA' }),
+  ).getAllByRole('listitem');
+  expect(items).toHaveLength(sources.length);
+  expect(items.map((item) => item.textContent)).toEqual(
+    apaSources.map((source) => expect.stringContaining(source.title)),
+  );
+  const text = items.map((item) => item.textContent!);
+  expect(text[0]).toMatch(/^Cisco\. \(2005, April 20\)\. Introduction to optical fibers/);
+  expect(text).toContain(
+    'International Telecommunication Union. (2019). Gigabit-capable passive optical networks (GPON): Physical media dependent (PMD) layer specification (ITU-T Recommendation G.984.2). https://www.itu.int/rec/T-REC-G.984.2-201908-I/en',
+  );
+  expect(text.join(' ')).toContain('(2024a)');
+  expect(text.join(' ')).toContain('(2024b)');
+  expect(block.textContent).not.toContain('Project_Task');
+});
+
+it('no longer lists the course task among the references', () => {
+  expect(sources.map((source) => source.id)).not.toContain('task');
+  expect(JSON.stringify(sources)).not.toMatch(/Project_Task|Autor del proyecto/);
+});
+
+it('renumbers the closing sections for an invalid draft', () => {
+  const invalid = structuredClone(DEFAULT_SCENARIO);
+  invalid.fibres[0]!.lengthKm = Number.NaN;
+  renderReport(emptyReportInfo(), invalid);
+  const block = screen.getByTestId('report-sources');
+  expect(within(block).getByRole('heading', { name: '3. Metodología' })).toBeTruthy();
+  expect(within(block).getByRole('heading', { name: '4. Fuentes y referencias' })).toBeTruthy();
+});
+
+it('validates ficha numbers and never half-saves a learner without a name', () => {
+  expect(validateReportInfo({ ...team(), ficha: '12ab' })).toEqual([
+    'Ficha del grupo: la ficha debe tener entre 4 y 10 dígitos.',
+  ]);
+  expect(validateReportInfo({ ...team(), ficha: '' })).toEqual([]);
+  const orphan = team({
+    members: [{ id: 'x', name: '', program: 'Programa', ficha: '' }],
+  });
+  expect(validateReportInfo(orphan)).toEqual(['Aprendiz 1: escribe el nombre antes de guardar.']);
+  expect(() => saveReportInfo(orphan)).toThrow(ReportInfoError);
+  expect(localStorage.getItem(REPORT_INFO_KEY)).toBeNull();
+  const perLearner = team({
+    sharedProgram: false,
+    members: [{ id: 'y', name: 'Ana', program: 'P', ficha: '12' }],
+  });
+  expect(validateReportInfo(perLearner)).toEqual([
+    'Aprendiz 1: la ficha debe tener entre 4 y 10 dígitos.',
+  ]);
+  const blankRow = team({ members: [{ id: 'z', name: ' ', program: '', ficha: '' }] });
+  expect(validateReportInfo(blankRow)).toEqual([]);
+  expect(saveReportInfo(blankRow).members).toEqual([]);
+});

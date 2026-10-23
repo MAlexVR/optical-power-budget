@@ -88,6 +88,8 @@ function safeRatio(ratio: number): number {
   return [2, 4, 8, 16, 32, 64].includes(ratio) ? ratio : 2;
 }
 
+const MAX_ZOOM = 3;
+
 export default function FtthScene({
   selected,
   onSelect,
@@ -107,12 +109,66 @@ export default function FtthScene({
   const [visible, setVisible] = useState(true);
   const [restart, setRestart] = useState(0);
   const [zoom, setZoom] = useState(1);
+  const viewport = useRef<HTMLDivElement>(null);
+  const zoomRef = useRef(1);
+  const zoomAnchor = useRef<{ fraction: number; offset: number } | null>(null);
   const [wholeRoute, setWholeRoute] = useState(false);
   const ratio = safeRatio(splitRatio);
   const secondRatio = secondSplitRatio === null ? null : safeRatio(secondSplitRatio);
   const activePaths = routesFor(secondRatio !== null);
   const completeRoute = continuousRoute(activePaths);
   const stageIds = Object.keys(activePaths) as StageId[];
+
+  useEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
+
+  // Keep the point under the fingers fixed while pinching.
+  useLayoutEffect(() => {
+    const element = viewport.current;
+    const anchor = zoomAnchor.current;
+    if (!element || !anchor) return;
+    element.scrollLeft = anchor.fraction * element.scrollWidth - anchor.offset;
+    zoomAnchor.current = null;
+  }, [zoom]);
+
+  // Two-finger pinch zooms the scene; one finger keeps scrolling the page or panning natively.
+  useEffect(() => {
+    const element = viewport.current;
+    if (!element) return;
+    let start: { distance: number; zoom: number } | null = null;
+    const spread = (touches: TouchList) =>
+      Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+    const onStart = (event: TouchEvent) => {
+      if (event.touches.length === 2)
+        start = { distance: spread(event.touches), zoom: zoomRef.current };
+    };
+    const onMove = (event: TouchEvent) => {
+      if (event.touches.length !== 2 || !start || start.distance === 0) return;
+      event.preventDefault();
+      const rect = element.getBoundingClientRect();
+      const offset = (event.touches[0].clientX + event.touches[1].clientX) / 2 - rect.left;
+      zoomAnchor.current = {
+        fraction: (element.scrollLeft + offset) / element.scrollWidth,
+        offset,
+      };
+      const next = (start.zoom * spread(event.touches)) / start.distance;
+      setZoom(Math.min(MAX_ZOOM, Math.max(1, next)));
+    };
+    const onEnd = (event: TouchEvent) => {
+      if (event.touches.length < 2) start = null;
+    };
+    element.addEventListener('touchstart', onStart, { passive: true });
+    element.addEventListener('touchmove', onMove, { passive: false });
+    element.addEventListener('touchend', onEnd);
+    element.addEventListener('touchcancel', onEnd);
+    return () => {
+      element.removeEventListener('touchstart', onStart);
+      element.removeEventListener('touchmove', onMove);
+      element.removeEventListener('touchend', onEnd);
+      element.removeEventListener('touchcancel', onEnd);
+    };
+  }, []);
 
   useEffect(() => {
     if (!figure.current || !('IntersectionObserver' in window)) return;
@@ -278,7 +334,7 @@ export default function FtthScene({
         <span className={styles.figureNumber}>FIG. 01 · GPON / FTTH</span>
         <strong id={`${id}-heading`}>{t.title}</strong>
       </div>
-      <div className={styles.viewport}>
+      <div className={styles.viewport} ref={viewport}>
         <svg
           className={styles.canvas}
           viewBox="0 85 1340 640"
@@ -361,6 +417,7 @@ export default function FtthScene({
           )}
         </svg>
       </div>
+      <p className={styles.touchHint}>Pellizca para acercar · arrastra para mover</p>
       {showEquipmentNotes && (selected === 'home' || selected === 'nap') && (
         <div className={styles.equipmentNotes} role="note">
           <strong>
@@ -438,9 +495,9 @@ export default function FtthScene({
           </button>
           <button
             type="button"
-            onClick={() => setZoom((value) => Math.min(2, value + 0.25))}
+            onClick={() => setZoom((value) => Math.min(MAX_ZOOM, value + 0.25))}
             aria-label={t.zoomIn}
-            disabled={zoom >= 2}
+            disabled={zoom >= MAX_ZOOM}
           >
             <ZoomIn size={17} aria-hidden="true" />
           </button>

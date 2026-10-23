@@ -118,3 +118,55 @@ for (const [name, width, height] of SIZES) {
     });
   });
 }
+
+test.describe('network scene on a touch phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('fits the phone, scrolls the page under a finger and zooms with a pinch', async ({
+    page,
+    context,
+  }) => {
+    await ready(page);
+    const svg = page.locator('figure[data-playback-state] svg').first();
+    await svg.scrollIntoViewIfNeeded();
+    const viewport = svg.locator('xpath=..');
+    const clientWidth = await viewport.evaluate((el) => el.clientWidth);
+    const before = (await svg.boundingBox())!;
+    expect(before.width).toBeLessThanOrEqual(clientWidth + 1);
+
+    const cdp = await context.newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: [number, number][]) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: points.map(([x, y], id) => ({ x, y, id })),
+      });
+    const cx = before.x + before.width / 2;
+    const cy = before.y + before.height / 2;
+
+    // One finger on the scene must scroll the page, not get trapped.
+    const startY = await page.evaluate(() => window.scrollY);
+    await touch('touchStart', [[cx, cy]]);
+    for (let i = 1; i <= 10; i += 1) await touch('touchMove', [[cx, cy - i * 12]]);
+    await touch('touchEnd', []);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(startY + 40);
+
+    // A two-finger pinch enlarges the scene without widening the page.
+    const box = (await svg.boundingBox())!;
+    const mx = box.x + box.width / 2;
+    const my = box.y + box.height / 2;
+    await touch('touchStart', [
+      [mx - 30, my],
+      [mx + 30, my],
+    ]);
+    for (let i = 1; i <= 10; i += 1)
+      await touch('touchMove', [
+        [mx - 30 - i * 8, my],
+        [mx + 30 + i * 8, my],
+      ]);
+    await touch('touchEnd', []);
+    await expect
+      .poll(async () => (await svg.boundingBox())!.width)
+      .toBeGreaterThan(before.width * 1.5);
+    expect(await noOverflow(page)).toBe(true);
+  });
+});

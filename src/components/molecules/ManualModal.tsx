@@ -180,7 +180,7 @@ const steps: ManualStep[] = [
     id: 'movil',
     title: '11. Uso en el móvil',
     body: [
-      'En pantallas estrechas el menú del encabezado se pliega y los paneles se apilan en una sola columna.',
+      'En pantallas estrechas el menú del encabezado se pliega y los paneles se apilan en una sola columna. La red se ajusta al ancho de la pantalla: pellizca con dos dedos (o usa los botones de zoom) para acercarla y arrastra para moverla; con un dedo sobre la red la página sigue desplazándose.',
     ],
     images: [
       { file: '16-movil', alt: 'Aplicación en una pantalla de móvil', width: 780, height: 1688 },

@@ -69,8 +69,23 @@
 }
 .viewport {
   overflow: auto;
-  overscroll-behavior: contain;
+  /* Never trap the page scroll: only horizontal panning stays inside the scene. */
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+  touch-action: pan-x pan-y;
   -webkit-overflow-scrolling: touch;
+}
+.touchHint {
+  display: none;
+  margin: 0;
+  padding: 6px 13px 10px;
+  color: #52687b;
+  font-size: 13px;
+}
+@media (hover: none) {
+  .touchHint {
+    display: block;
+  }
 }
 .canvas {
   display: block;
@@ -216,7 +231,8 @@
     padding: 10px 13px;
   }
   .canvas {
-    min-width: 900px;
+    /* Fit the phone width; pinch or the zoom buttons enlarge it. */
+    min-width: 0;
   }
   .liveHint {
     padding-left: 13px;

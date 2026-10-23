@@ -1,0 +1,106 @@
+import { promises as fs } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+
+const SIZES = [
+  ['phone', 390, 844],
+  ['tablet', 820, 1180],
+  ['laptop', 1024, 768],
+  ['desktop', 1440, 900],
+] as const;
+
+const ready = async (page: Page) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 });
+};
+const noOverflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+const inside = async (page: Page, selector: string) => {
+  const box = await page.locator(selector).first().boundingBox();
+  const size = page.viewportSize()!;
+  expect(box, selector).not.toBeNull();
+  expect(box!.x).toBeGreaterThanOrEqual(-0.5);
+  expect(box!.y).toBeGreaterThanOrEqual(-0.5);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(size.width + 0.5);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(size.height + 0.5);
+};
+
+for (const [name, width, height] of SIZES) {
+  test.describe(`${name} ${width}px`, () => {
+    test.use({ viewport: { width, height } });
+
+    test('page, toolbar and stage cards fit without horizontal scroll', async ({ page }) => {
+      await ready(page);
+      expect(await noOverflow(page)).toBe(true);
+      const bar = page.getByRole('toolbar', { name: 'Escenarios e informe' });
+      await expect(bar).toBeVisible();
+      for (const label of [
+        'Guardar localmente',
+        'Exportar JSON',
+        'Importar JSON',
+        'Abrir biblioteca',
+        'Datos del informe',
+        'Generar informe PDF',
+        'Borrar datos',
+        'Cargar ejemplo',
+      ]) {
+        const box = await bar.getByRole('button', { name: label }).boundingBox();
+        expect(box, label).not.toBeNull();
+        expect(box!.x + box!.width, label).toBeLessThanOrEqual(width + 0.5);
+        expect(box!.width, label).toBeGreaterThanOrEqual(40);
+      }
+      const cards = page.locator('ul[aria-label="Etapas de la red"] button');
+      await expect(cards).toHaveCount(7);
+      for (let i = 0; i < 7; i += 1) {
+        const box = await cards.nth(i).boundingBox();
+        expect(box!.x + box!.width).toBeLessThanOrEqual(width + 0.5);
+        expect(box!.width).toBeGreaterThan(90);
+      }
+      await fs.mkdir('docs/screenshots', { recursive: true });
+      await page.screenshot({
+        path: `docs/screenshots/${name}.png`,
+        fullPage: true,
+        animations: 'disabled',
+      });
+    });
+
+    for (const button of ['Manual', 'Ayuda', 'Acerca de']) {
+      test(`${button} dialog fits the viewport and scrolls its content`, async ({ page }) => {
+        await ready(page);
+        if (width <= 900) await page.getByRole('button', { name: 'Menú' }).click();
+        await page
+          .getByRole('button', { name: new RegExp(`^${button}$|\\s${button}$`) })
+          .first()
+          .click();
+        await expect(page.locator('dialog[open]')).toBeVisible();
+        await inside(page, 'dialog[open] .modal-panel');
+        expect(await noOverflow(page)).toBe(true);
+        const body = page.locator('dialog[open] .modal-body');
+        const [scrollHeight, clientHeight] = await body.evaluate((el) => [
+          el.scrollHeight,
+          el.clientHeight,
+        ]);
+        expect(clientHeight).toBeGreaterThan(120);
+        expect(scrollHeight).toBeGreaterThanOrEqual(clientHeight);
+      });
+    }
+
+    test('report data and preview dialogs fit; the sheet scrolls inside the dialog', async ({
+      page,
+    }) => {
+      await ready(page);
+      await page.getByRole('button', { name: 'Datos del informe' }).click();
+      await inside(page, 'dialog[open] .modal-panel');
+      await page.getByRole('button', { name: 'Cancelar' }).first().click();
+      await page.getByRole('button', { name: 'Generar informe PDF' }).click();
+      await inside(page, 'dialog[open] .modal-panel');
+      expect(await noOverflow(page)).toBe(true);
+      const viewport = page.locator('dialog[open] .report-viewport');
+      const [scrollWidth, clientWidth] = await viewport.evaluate((el) => [
+        el.scrollWidth,
+        el.clientWidth,
+      ]);
+      expect(scrollWidth).toBeGreaterThanOrEqual(clientWidth);
+      await expect(page.getByRole('button', { name: 'Descargar PDF' })).toBeVisible();
+    });
+  });
+}

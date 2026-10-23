@@ -1,0 +1,35 @@
+name: Quality
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.29.3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint && pnpm format:check && pnpm typecheck && pnpm test
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: E2E (responsivo y accesibilidad) contra la compilación de producción
+        run: |
+          PORT=3000 pnpm start &
+          npx --yes wait-on http://127.0.0.1:3000
+          E2E_BASE_URL=http://127.0.0.1:3000 pnpm test:e2e
+      - name: PWA (instalabilidad y uso sin conexión)
+        run: PORT=3001 pnpm test:pwa
+      - run: pnpm audit --prod
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-results
+          path: |
+            docs/screenshots/
+            test-results/

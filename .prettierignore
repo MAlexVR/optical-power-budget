@@ -1,0 +1,13 @@
+.next
+out
+node_modules
+pnpm-lock.yaml
+docs/*.pdf
+docs/*.docx
+docs/*.png
+docs/*.jpg
+docs/screenshots
+playwright-report
+test-results
+next-env.d.ts
+tsconfig.json

@@ -1,0 +1,19 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+playwright-report/
+test-results/
+.env*
+.DS_Store
+.codegraph/
+
+# Capturas generadas por las pruebas E2E
+docs/screenshots/
+
+# Documentos originales del proyecto (derechos de redistribución no establecidos); ver docs/originals.sha256
+docs/*.pdf
+docs/*.docx
+docs/Calculadora*.png
+docs/Calculadora*.jpg
+docs/Calculadora*

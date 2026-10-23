@@ -1,26 +1,27 @@
-# 0005 · Licencia de uso sin modificaciones
+# 0005 · Licencia CC BY-NC-ND 4.0
 
 **Estado:** aceptada · 2026-10-23
 
 ## Contexto
 
-El autor quiere que el código pueda usarse y estudiarse, pero que **no se modifique sin su consentimiento**.
+El autor quiere que el código pueda usarse y estudiarse, pero **no modificarse ni usarse comercialmente sin su consentimiento**.
 
 ## Alternativas consideradas
 
-| Opción                                        | A favor                                                                                             | En contra                                                                                               |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| «Todos los derechos reservados» (nada)        | Máxima protección                                                                                   | Nadie puede ejecutar ni redistribuir copias; no comunica qué se permite.                                |
-| CC BY-NC-ND 4.0                               | Texto estándar y conocido; sin obras derivadas; sin uso comercial                                   | Creative Commons no lo recomienda para software; permite modificar en privado y no habla de «ejecutar». |
-| **Licencia propia de uso sin modificaciones** | Describe exactamente lo deseado: ejecutar, estudiar y compartir íntegro; modificar solo con permiso | Texto no estándar: conviene revisión legal.                                                             |
+| Opción                                               | Ventajas                                                                                      | Inconvenientes                                                                                                                       |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| MIT, Apache-2.0, BSD, GPL/AGPL, MPL (código abierto) | Estándar y conocidas                                                                          | Todas permiten expresamente modificar y el uso comercial: ninguna cumple la condición.                                               |
+| «Todos los derechos reservados» (sin licencia)       | Máxima protección                                                                             | Nadie puede ejecutar ni redistribuir copias; no comunica lo permitido.                                                               |
+| Texto propio sin modificaciones (borrador previo)    | Describe exactamente lo deseado                                                               | No estándar: GitHub y SPDX no lo reconocen y requiere revisión legal.                                                                |
+| **CC BY-NC-ND 4.0**                                  | Texto estándar y reconocido (SPDX `CC-BY-NC-ND-4.0`); atribución; sin derivadas; no comercial | No es código abierto (OSI); Creative Commons no recomienda sus licencias para software (se usa como el ajuste estándar más cercano). |
 
 ## Decisión
 
-Licencia propia en `LICENSE` (en español, con resumen en inglés): uso educativo y personal, estudio del código y redistribución **sin modificar** y sin fines comerciales; todo lo demás, con consentimiento previo y por escrito. `package.json` declara `SEE LICENSE IN LICENSE`.
+`LICENSE` contiene el texto legal oficial de Creative Commons Atribución-NoComercial-SinDerivadas 4.0 Internacional (en inglés, que es el texto jurídicamente vinculante), precedido de un aviso breve. `package.json` declara `CC-BY-NC-ND-4.0`. El permiso escrito del autor levanta las restricciones caso por caso.
 
-## Consecuencias y recomendaciones
+## Consecuencias
 
-- GitHub no reconoce la licencia como estándar (aparecerá como «Other»).
-- Una bifurcación (fork) dentro de GitHub es técnicamente posible con repositorios públicos; la licencia prohíbe las modificaciones, no el fork sin cambios.
-- Revisar con asesoría legal y confirmar la política de propiedad intelectual del SENA: según el vínculo del autor, los derechos patrimoniales pueden corresponder a la entidad.
-- Los logotipos institucionales no están cubiertos por esta licencia.
+- GitHub muestra la licencia como CC BY-NC-ND 4.0.
+- La modificación privada no está restringida por la licencia; compartir material adaptado sí.
+- Las bibliotecas de terceros y la fuente Sora conservan sus licencias.
+- Creative Commons desaconseja sus licencias para software: conviene que un abogado confirme que encaja con el uso previsto.

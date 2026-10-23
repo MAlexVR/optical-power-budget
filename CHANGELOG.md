@@ -4,7 +4,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
+### Corregido
+
+- Un registro corrupto en el almacenamiento local ya no bloquea el guardado de escenarios (resultado de la revisión nativa RDD del dominio); los nombres se comparan sin distinguir mayúsculas ni espacios y la descarga JSON es más robusta.
+
 ### Cambiado
+
+- Nombre del proyecto del ejemplo: «Ejercicio de ejemplo».
 
 - Licencia: de `UNLICENSED` a la [Licencia de uso sin modificaciones](LICENSE) ([decisión 0005](docs/decisions/0005-license.md)).
 - Fuente por defecto de los registros del ejemplo: «Supuesto ilustrativo de aula»; se neutralizaron las menciones a las tareas del curso en la interfaz y en `docs/`.

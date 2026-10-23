@@ -16,7 +16,7 @@
 | Comprobación                                                      | Resultado                            |
 | ----------------------------------------------------------------- | ------------------------------------ |
 | `tsc --noEmit`, `eslint .`, `prettier --check .`                  | sin diagnósticos                     |
-| `vitest run`                                                      | 104 pruebas superadas                |
+| `vitest run`                                                      | 106 pruebas superadas                |
 | E2E sobre la compilación de producción (sin reintentos)           | 39 superadas                         |
 | Responsivo 390/820/1024/1440 px (sin desbordamiento, diálogos)    | incluido en las 39                   |
 | Accesibilidad WCAG 2.2 AA con axe-core (excepción documentada)    | incluido en las 39                   |
@@ -24,6 +24,12 @@
 | `pnpm build` (exportación estática + service worker, 71 recursos) | correcto                             |
 | `pnpm audit --prod`                                               | sin vulnerabilidades conocidas       |
 | Exportación del PDF (4 páginas, ~1,4 MB)                          | 0,8–1,1 s en el equipo de desarrollo |
+
+## Revisión nativa (RDD)
+
+- **Candidato revisado:** commit del dominio (`7ffe758`: 16 archivos, 974 líneas) con las lentes riesgo, resiliencia y fiabilidad. Resultado: **aprobado y reconocido**, con 7 hallazgos no bloqueantes.
+- **Atendidos después:** una entrada corrupta en `localStorage` bloqueaba todos los guardados (`readScenarios` lanzaba excepción). Ahora ignora lo inválido, se autorrepara en el siguiente guardado, compara nombres sin distinguir mayúsculas ni espacios y la descarga JSON añade el enlace al DOM y revoca la URL a los 10 s.
+- **No cabe en el presupuesto de la revisión:** el cambio completo (102 archivos, ≈12 000 líneas) devolvió `lens_context_budget_exceeded`; los commits de interfaz (≈5 900 líneas) exigirían dividirlos y reescribir el historial publicado. Queda como limitación; los cambios futuros deben hacerse en commits pequeños.
 
 ## Pendientes y decisiones
 

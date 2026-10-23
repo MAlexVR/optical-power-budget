@@ -26,7 +26,7 @@ pnpm audit --prod
 
 ## Resultados
 
-- `vitest run`: 104 pruebas superadas.
+- `vitest run`: 106 pruebas superadas.
 - E2E sobre la compilación de producción: 39 superadas, incluidos cuatro tamaños de pantalla (390, 820, 1024 y 1440 px), los diálogos Manual, Ayuda, Acerca de, Datos del informe y Vista previa, y las comprobaciones de accesibilidad.
 - PWA: 3 superadas (instalabilidad sin errores de Chromium, recarga sin conexión, manual y PDF sin conexión).
 - Accesibilidad: sin violaciones WCAG 2.2 AA detectadas por axe-core, salvo la excepción de contraste de la cabecera y el pie ([accessibility.md](accessibility.md)).

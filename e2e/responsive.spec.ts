@@ -169,4 +169,50 @@ test.describe('network scene on a touch phone', () => {
       .toBeGreaterThan(before.width * 1.5);
     expect(await noOverflow(page)).toBe(true);
   });
+
+  test('keeps the pinched point in place and stops at the zoom limit', async ({
+    page,
+    context,
+  }) => {
+    await ready(page);
+    const svg = page.locator('figure[data-playback-state] svg').first();
+    await svg.scrollIntoViewIfNeeded();
+    const viewport = svg.locator('xpath=..');
+    const before = (await svg.boundingBox())!;
+    const cdp = await context.newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: [number, number][]) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: points.map(([x, y], id) => ({ x, y, id })),
+      });
+    // Pinch around the point at 75% of the scene width.
+    const mx = before.x + before.width * 0.75;
+    const my = before.y + before.height / 2;
+    const fraction = 0.75;
+    await touch('touchStart', [
+      [mx - 20, my],
+      [mx + 20, my],
+    ]);
+    // Spread far enough to hit the 3x limit; the extra moves must be ignored without side effects.
+    for (let i = 1; i <= 40; i += 1)
+      await touch('touchMove', [
+        [mx - 20 - i * 3, my],
+        [mx + 20 + i * 3, my],
+      ]);
+    await touch('touchEnd', []);
+    const clientWidth = await viewport.evaluate((el) => el.clientWidth);
+    await expect
+      .poll(async () => (await svg.boundingBox())!.width, { timeout: 5000 })
+      .toBeGreaterThan(clientWidth * 2.9);
+    const after = (await svg.boundingBox())!;
+    expect(after.width).toBeLessThanOrEqual(clientWidth * 3 + 1);
+    // The content under the fingers' midpoint stays under the fingers (within 4% of the scene).
+    const kept = await viewport.evaluate(
+      (el, offset) => (el.scrollLeft + offset) / el.scrollWidth,
+      mx - (await viewport.boundingBox())!.x,
+    );
+    expect(Math.abs(kept - fraction)).toBeLessThan(0.04);
+    // The zoom-in button is disabled at the limit.
+    await expect(page.getByRole('button', { name: /^(Zoom in|Acercar)$/ })).toBeDisabled();
+  });
 });

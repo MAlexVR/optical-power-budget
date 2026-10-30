@@ -1,6 +1,6 @@
 # 0003 · La potencia de salida del SFP del OLT no es una entrada
 
-**Estado:** aceptada · 2026-10-23
+**Estado:** reemplazada por [0006](0006-bidirectional-power-link.md) · 2026-10-30 (aceptada el 2026-10-23)
 
 ## Contexto
 

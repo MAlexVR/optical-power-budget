@@ -16,7 +16,7 @@
 | Comprobación                                                      | Resultado                            |
 | ----------------------------------------------------------------- | ------------------------------------ |
 | `tsc --noEmit`, `eslint .`, `prettier --check .`                  | sin diagnósticos                     |
-| `vitest run`                                                      | 174 pruebas superadas                |
+| `vitest run`                                                      | 175 pruebas superadas                |
 | E2E sobre la compilación de producción (sin reintentos)           | 58 superadas                         |
 | Responsivo 320–1440 px y táctil (sin desbordamiento, diálogos)    | incluido en las 58                   |
 | Accesibilidad WCAG 2.2 AA con axe-core (excepción documentada)    | incluido en las 58                   |

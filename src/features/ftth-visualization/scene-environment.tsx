@@ -32,9 +32,47 @@ const polyline = (vertices: readonly Point3[]) =>
 const T0 = -0.04;
 const T1 = 1.04;
 const FAR_EDGE = -1.9;
-const NEAR_EDGE = 2.2;
-const ROAD_NEAR = 0.82;
+/** Yard (buildings stand here) ends at the far sidewalk; the road lies entirely in front of them. */
+const YARD_END = 1.2;
+const ROAD_FAR = 1.5;
+const ROAD_NEAR = 2.3;
+const NEAR_WALK_END = 2.8;
+const NEAR_EDGE = 3.2;
 const SIDEWALK_Z = 2.4;
+
+/** Ground footprints (world x, y) of the two buildings, measured from scene-parts.tsx. */
+export const buildingFootprints = {
+  central: [
+    [-40, -40],
+    [90, -40],
+    [90, 60],
+    [-40, 60],
+  ],
+  house: [
+    [778, -427],
+    [932, -427],
+    [932, -338],
+    [778, -338],
+  ],
+} as const satisfies Record<string, readonly (readonly [number, number])[]>;
+
+/** The asphalt as a world-space polygon (z dropped). */
+export const asphaltPolygon: readonly (readonly [number, number])[] = [
+  [at(-0.04, ROAD_FAR)[0], at(-0.04, ROAD_FAR)[1]],
+  [at(1.04, ROAD_FAR)[0], at(1.04, ROAD_FAR)[1]],
+  [at(1.04, ROAD_NEAR)[0], at(1.04, ROAD_NEAR)[1]],
+  [at(-0.04, ROAD_NEAR)[0], at(-0.04, ROAD_NEAR)[1]],
+];
+
+/** Road coordinates (t along, s across) of a world point; the inverse of `at`. */
+export function roadCoords(x: number, y: number): readonly [number, number] {
+  const px = x - ORIGIN[0];
+  const py = y - ORIGIN[1];
+  const det = ALONG[0] * ACROSS[1] - ALONG[1] * ACROSS[0];
+  return [(px * ACROSS[1] - py * ACROSS[0]) / det, (ALONG[0] * py - ALONG[1] * px) / det];
+}
+
+export const ROAD_CLEARANCE_UNITS = Math.hypot(...ACROSS) * (ROAD_FAR - 1.16);
 
 type Canopy = { id: 'green' | 'olive' | 'teal'; dark: string; mid: string; light: string };
 const canopies: readonly Canopy[] = [
@@ -292,27 +330,22 @@ const farTrees: readonly TreeSpec[] = [
   { t: 0.62, s: -1.3, size: 0.9, variant: 2 },
   { t: 0.72, s: -1.7, size: 1.1, variant: 0 },
 ];
-const nearTrees: readonly TreeSpec[] = [{ t: 0.455, s: 2.0, size: 0.72, variant: 0 }];
+const nearTrees: readonly TreeSpec[] = [{ t: 0.455, s: 2.98, size: 0.72, variant: 0 }];
 const lawnShrubs: readonly TreeSpec[] = [
-  { t: 0.3, s: 1.7, size: 1, variant: 2 },
-  { t: 0.54, s: 1.75, size: 0.95, variant: 1 },
-  { t: 0.69, s: 1.7, size: 1.05, variant: 0 },
+  { t: 0.3, s: 2.95, size: 1, variant: 2 },
+  { t: 0.58, s: 3.0, size: 0.95, variant: 1 },
+  { t: 0.72, s: 2.95, size: 1.05, variant: 0 },
 ];
 const planters = [
-  { t: 0.08, s: -0.7 },
-  { t: 0.4, s: -0.7 },
-  { t: 0.73, s: -0.85 },
+  { t: 0.32, s: 1.22 },
+  { t: 0.4, s: 1.22 },
 ];
-const lamps = [
-  { t: 0.2, s: -0.1 },
-  { t: 0.64, s: -0.1 },
-  { t: 0.9, s: -0.1 },
-];
+const lamps = [{ t: 0.43, s: 1.4 }];
 const bollards = [
-  { t: 0.36, s: 0.9 },
-  { t: 0.44, s: 0.9 },
+  { t: 0.355, s: 2.4 },
+  { t: 0.5, s: 2.4 },
 ];
-const foregroundShrubs: readonly TreeSpec[] = [{ t: 0.8, s: 2.1, size: 0.85, variant: 0 }];
+const foregroundShrubs: readonly TreeSpec[] = [{ t: 0.82, s: 3.0, size: 0.85, variant: 0 }];
 
 const byDepth = <T extends { t: number; s: number }>(items: readonly T[]) =>
   [...items].sort((a, b) => screen(a.t, a.s)[1] - screen(b.t, b.s)[1]);
@@ -346,7 +379,11 @@ function Crosswalk() {
       {Array.from({ length: ZEBRA_BARS }, (_, i) => {
         const t = ZEBRA_START + i * ZEBRA_STEP;
         return (
-          <polygon key={i} points={quad(t, t + ZEBRA_STEP * 0.52, 0.08, 0.76)} fill="#f4f7f9" />
+          <polygon
+            key={i}
+            points={quad(t, t + ZEBRA_STEP * 0.52, ROAD_FAR + 0.08, ROAD_NEAR - 0.06)}
+            fill="#f4f7f9"
+          />
         );
       })}
     </g>
@@ -368,40 +405,69 @@ export function Ground() {
       {/* Slab edges give the street a little thickness. */}
       <polygon points={faceAcross(T0, T1, NEAR_EDGE, -9, 0)} fill="#b9c8ae" />
       <polygon points={faceAlong(T1, FAR_EDGE, NEAR_EDGE, -9, 0)} fill="#a7b89c" />
-      {/* Far lawn (two mown bands). */}
+      {/* Lawn (mown bands) with the buildings' yards; the street lies in front of it. */}
       <polygon points={quad(T0, T1, FAR_EDGE, -1.45)} fill="#c7ddb9" />
       <polygon points={quad(T0, T1, -1.45, -0.95)} fill="#d3e6c7" />
+      <polygon points={quad(T0, T1, -0.95, YARD_END)} fill="#dcebd0" />
       {byDepth(farTrees).map((tree) => (
         <Tree key={`${tree.t}-${tree.s}`} {...tree} />
       ))}
-      <Hedge t0={0.0} t1={0.8} s0={-1.07} s1={-0.97} bumps={16} />
+      <Hedge t0={0.2} t1={0.8} s0={-1.07} s1={-0.97} bumps={12} />
+      {/* Short paved paths from each building to the sidewalk. */}
+      <polygon
+        points={points([
+          [13, 58, 0.3],
+          [37, 58, 0.3],
+          [37, 126, 0.3],
+          [13, 126, 0.3],
+        ])}
+        fill="#e9ebe6"
+      />
+      <polygon
+        points={points([
+          [843, -340, 0.3],
+          [867, -340, 0.3],
+          [867, -290, 0.3],
+          [843, -290, 0.3],
+        ])}
+        fill="#e9ebe6"
+      />
       {/* Far sidewalk with paving joints and its kerb. */}
-      <polygon points={quad(T0, T1, -0.95, 0, SIDEWALK_Z)} fill="#e9ebe6" />
-      <path d={paving(-0.95, 0, 0.04, SIDEWALK_Z)} stroke="#d3d8d4" strokeWidth={0.8} fill="none" />
-      <polygon points={faceAcross(T0, T1, 0, 0, SIDEWALK_Z)} fill="#aab3b8" />
+      <polygon points={quad(T0, T1, YARD_END, ROAD_FAR, SIDEWALK_Z)} fill="#e9ebe6" />
       <path
-        d={polyline([at(T0, 0, SIDEWALK_Z), at(T1, 0, SIDEWALK_Z)])}
+        d={paving(YARD_END, ROAD_FAR, 0.04, SIDEWALK_Z)}
+        stroke="#d3d8d4"
+        strokeWidth={0.8}
+        fill="none"
+      />
+      <polygon points={faceAcross(T0, T1, ROAD_FAR, 0, SIDEWALK_Z)} fill="#aab3b8" />
+      <path
+        d={polyline([at(T0, ROAD_FAR, SIDEWALK_Z), at(T1, ROAD_FAR, SIDEWALK_Z)])}
         stroke="#ffffff"
         strokeWidth={1.2}
         fill="none"
       />
       {/* Asphalt road. */}
-      <polygon points={quad(T0, T1, 0, ROAD_NEAR)} fill="#aeb7bf" />
-      <polygon points={quad(T0, T1, 0, 0.07)} fill="#8f9aa4" fillOpacity={0.55} />
+      <polygon points={quad(T0, T1, ROAD_FAR, ROAD_NEAR)} fill="#b3bcc4" />
+      <polygon points={quad(T0, T1, ROAD_FAR, ROAD_FAR + 0.07)} fill="#8f9aa4" fillOpacity={0.5} />
       <path
-        d={polyline([at(T0, 0.06, 0.1), at(T1, 0.06, 0.1)])}
+        d={polyline([at(T0, ROAD_FAR + 0.06, 0.1), at(T1, ROAD_FAR + 0.06, 0.1)])}
         stroke="#f4f7f9"
         strokeWidth={1.4}
         fill="none"
       />
       <path
-        d={polyline([at(T0, 0.76, 0.1), at(T1, 0.76, 0.1)])}
+        d={polyline([at(T0, ROAD_NEAR - 0.06, 0.1), at(T1, ROAD_NEAR - 0.06, 0.1)])}
         stroke="#f4f7f9"
         strokeWidth={1.4}
         fill="none"
       />
+      {/* The centre line stops before the two lower captions, which sit on the asphalt. */}
       <path
-        d={polyline([at(T0, 0.41, 0.1), at(T1, 0.41, 0.1)])}
+        d={polyline([
+          at(T0, (ROAD_FAR + ROAD_NEAR) / 2, 0.1),
+          at(0.8, (ROAD_FAR + ROAD_NEAR) / 2, 0.1),
+        ])}
         stroke="#ffffff"
         strokeWidth={2.2}
         strokeDasharray="16 12"
@@ -409,9 +475,9 @@ export function Ground() {
       />
       <Crosswalk />
       {/* Near sidewalk, its outer kerb and the near lawn. */}
-      <polygon points={quad(T0, T1, ROAD_NEAR, 1.35, SIDEWALK_Z)} fill="#eceee9" />
+      <polygon points={quad(T0, T1, ROAD_NEAR, NEAR_WALK_END, SIDEWALK_Z)} fill="#eceee9" />
       <path
-        d={paving(ROAD_NEAR, 1.35, 0.04, SIDEWALK_Z)}
+        d={paving(ROAD_NEAR, NEAR_WALK_END, 0.04, SIDEWALK_Z)}
         stroke="#d3d8d4"
         strokeWidth={0.8}
         fill="none"
@@ -422,9 +488,8 @@ export function Ground() {
         strokeWidth={1.6}
         fill="none"
       />
-      <polygon points={faceAcross(T0, T1, 1.35, 0, SIDEWALK_Z)} fill="#aab3b8" />
-      <polygon points={quad(T0, T1, 1.35, 1.8)} fill="#d7e8c9" />
-      <polygon points={quad(T0, T1, 1.8, NEAR_EDGE)} fill="#cfe3c1" />
+      <polygon points={faceAcross(T0, T1, NEAR_WALK_END, 0, SIDEWALK_Z)} fill="#aab3b8" />
+      <polygon points={quad(T0, T1, NEAR_WALK_END, NEAR_EDGE)} fill="#d7e8c9" />
       {planters.map((planter) => (
         <Planter key={planter.t} {...planter} />
       ))}

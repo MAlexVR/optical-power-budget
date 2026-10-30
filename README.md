@@ -3,7 +3,7 @@
 [![Versión](https://img.shields.io/badge/versi%C3%B3n-1.1.0-39a900)](CHANGELOG.md)
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Pruebas](https://img.shields.io/badge/pruebas-174%20unitarias%20%C2%B7%2058%20E2E%20%C2%B7%203%20PWA-39a900)](docs/testing.md)
+[![Pruebas](https://img.shields.io/badge/pruebas-175%20unitarias%20%C2%B7%2058%20E2E%20%C2%B7%203%20PWA-39a900)](docs/testing.md)
 [![WCAG](https://img.shields.io/badge/accesibilidad-WCAG%202.2%20AA-00324d)](docs/accessibility.md)
 [![Licencia: CC BY-NC-ND 4.0](https://img.shields.io/badge/licencia-CC%20BY--NC--ND%204.0-00324d)](LICENSE)
 

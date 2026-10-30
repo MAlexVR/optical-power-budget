@@ -3,6 +3,10 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
+  asphaltPolygon,
+  buildingFootprints,
+  roadCoords,
+  ROAD_CLEARANCE_UNITS,
   captionBoxes,
   environmentBoxes,
   Foreground,
@@ -79,5 +83,38 @@ describe('scene environment', () => {
         .map((caption) => `${kind} [${box.join(',')}] overlaps caption [${caption.join(',')}]`),
     );
     expect(hits).toEqual([]);
+  });
+
+  it('runs the road in front of both buildings, never under their footprints', () => {
+    type Poly = readonly (readonly [number, number])[];
+    // Separating-axis test for convex polygons.
+    const overlap = (a: Poly, b: Poly) => {
+      for (const poly of [a, b]) {
+        for (let i = 0; i < poly.length; i++) {
+          const [x1, y1] = poly[i]!;
+          const [x2, y2] = poly[(i + 1) % poly.length]!;
+          const axis = [y1 - y2, x2 - x1] as const;
+          const range = (p: Poly) => {
+            const v = p.map(([x, y]) => x * axis[0] + y * axis[1]);
+            return [Math.min(...v), Math.max(...v)] as const;
+          };
+          const [a0, a1] = range(a);
+          const [b0, b1] = range(b);
+          if (a1 <= b0 || b1 <= a0) return false;
+        }
+      }
+      return true;
+    };
+    for (const [name, footprint] of Object.entries(buildingFootprints)) {
+      expect(overlap(footprint, asphaltPolygon), name).toBe(false);
+      const sides = footprint.map(([x, y]) => roadCoords(x, y)[1]);
+      const asphaltFar = Math.min(...asphaltPolygon.map(([x, y]) => roadCoords(x, y)[1]));
+      expect(Math.max(...sides), name).toBeLessThan(asphaltFar);
+    }
+    expect(ROAD_CLEARANCE_UNITS).toBeGreaterThanOrEqual(12);
+    // The road runs past both buildings along the street.
+    const along = asphaltPolygon.map(([x, y]) => roadCoords(x, y)[0]);
+    expect(Math.min(...along)).toBeLessThan(0);
+    expect(Math.max(...along)).toBeGreaterThan(1);
   });
 });

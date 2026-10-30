@@ -344,7 +344,7 @@ export default function FtthScene({
       <div className={styles.viewport} ref={viewport}>
         <svg
           className={styles.canvas}
-          viewBox="0 85 1340 640"
+          viewBox="0 85 1340 690"
           width={1340 * zoom}
           style={{ width: `${100 * zoom}%` }}
           aria-label={t.view}

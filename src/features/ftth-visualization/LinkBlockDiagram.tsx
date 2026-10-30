@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import {
   calculateLink,
   powerProfile,
@@ -45,6 +46,8 @@ function Badge({ x, y, status }: { x: number; y: number; status: LinkStatus }) {
 }
 
 export default function LinkBlockDiagram({ scenario, showExtender = false }: Props) {
+  // Unique marker ids: the page and the report preview can both render this diagram.
+  const uid = useId().replace(/:/g, '');
   const link = calculateLink(scenario);
   if (!link.valid) return null;
   const profile = link.available ? powerProfile(scenario) : null;
@@ -133,10 +136,24 @@ export default function LinkBlockDiagram({ scenario, showExtender = false }: Pro
           aria-hidden="true"
         >
           <defs>
-            <marker id="ld-down" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <marker
+              id={`ld-down-${uid}`}
+              markerWidth="8"
+              markerHeight="8"
+              refX="7"
+              refY="4"
+              orient="auto"
+            >
               <path d="M0 0 L8 4 L0 8 z" className={styles.markDown} />
             </marker>
-            <marker id="ld-up" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <marker
+              id={`ld-up-${uid}`}
+              markerWidth="8"
+              markerHeight="8"
+              refX="7"
+              refY="4"
+              orient="auto"
+            >
               <path d="M0 0 L8 4 L0 8 z" className={styles.markUp} />
             </marker>
           </defs>
@@ -239,7 +256,7 @@ export default function LinkBlockDiagram({ scenario, showExtender = false }: Pro
                   y1={y}
                   x2={down ? WIDTH - MARGIN + 6 : MARGIN - 6}
                   y2={y}
-                  markerEnd={`url(#ld-${down ? 'down' : 'up'})`}
+                  markerEnd={`url(#ld-${down ? 'down' : 'up'}-${uid})`}
                 />
                 {nodes.map((n, i) => {
                   if (!n.location) return null;

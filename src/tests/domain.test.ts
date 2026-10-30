@@ -4,6 +4,7 @@ import {
   calculate,
   compareScenarios,
   parseScenarioJson,
+  presetPower,
   scenarioSchema,
   type Scenario,
 } from '../domain/optical-budget';
@@ -149,7 +150,12 @@ describe('GPON interval and reserve checks', () => {
 
   it('validates C+ against its separate 17–32 dB interval', () => {
     const scenario = lossOnly(16);
-    Object.assign(scenario, { opticalClass: 'C+', minBudget: 17, maxBudget: 32 });
+    Object.assign(scenario, {
+      opticalClass: 'C+',
+      minBudget: 17,
+      maxBudget: 32,
+      power: presetPower('C+'),
+    });
     expect(evaluated(scenario).status).toBe('too-low');
     scenario.splitters[0].lossDb = 32;
     expect(evaluated(scenario).status).toBe('sufficient');

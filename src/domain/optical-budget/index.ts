@@ -63,6 +63,57 @@ export const OPTICAL_CLASSES = {
   },
 } as const;
 
+const dbm = z.number().finite().min(-60).max(30);
+const penalty = z.number().finite().min(0).max(10);
+
+/** Transceiver power parameters in dBm (absolute power); losses and penalties stay in dB. */
+const powerSchema = z.strictObject({
+  olt: z.strictObject({
+    txMin: dbm,
+    txMax: dbm,
+    rxSensitivity: dbm,
+    rxOverload: dbm,
+  }),
+  onu: z.strictObject({
+    txMin: dbm,
+    txMax: dbm,
+    rxSensitivity: dbm,
+    rxOverload: dbm,
+  }),
+  pathPenalty: z.strictObject({ downstream: penalty, upstream: penalty }),
+});
+export type PowerParameters = z.infer<typeof powerSchema>;
+
+/**
+ * Mean launched power, receiver sensitivity/overload and optical path penalty at 2.488 Gbit/s
+ * downstream (1490 nm, OLT to ONU) and 1.244 Gbit/s upstream (1310 nm, ONU to OLT). Sensitivity is
+ * specified at the receiver reference point and the path penalty is allocated separately.
+ */
+export const POWER_PRESETS: Record<'B+' | 'C+', PowerParameters & { source: string }> = {
+  'B+': {
+    olt: { txMin: 1.5, txMax: 5, rxSensitivity: -28, rxOverload: -8 },
+    onu: { txMin: 0.5, txMax: 5, rxSensitivity: -27, rxOverload: -8 },
+    pathPenalty: { downstream: 0.5, upstream: 0.5 },
+    source: 'ITU-T G.984.2 (08/2019), Anexo A, Tabla A.1, p. 27',
+  },
+  'C+': {
+    olt: { txMin: 3, txMax: 7, rxSensitivity: -32, rxOverload: -12 },
+    onu: { txMin: 0.5, txMax: 5, rxSensitivity: -30, rxOverload: -8 },
+    pathPenalty: { downstream: 1, upstream: 0.5 },
+    source: 'ITU-T G.984.2 (08/2019), Apéndice V, Tabla V.1, p. 38 (informativo)',
+  },
+};
+
+/** A fresh editable copy of the preset values (without the source note). */
+export function presetPower(opticalClass: 'B+' | 'C+'): PowerParameters {
+  const { source: _source, ...values } = POWER_PRESETS[opticalClass];
+  void _source;
+  return structuredClone(values);
+}
+
+const samePower = (a: PowerParameters, b: PowerParameters) =>
+  JSON.stringify(a) === JSON.stringify(b);
+
 export const scenarioSchema = z
   .strictObject({
     version: z.literal(1),
@@ -76,6 +127,7 @@ export const scenarioSchema = z
     fibres: z.array(fibreSchema).min(1).max(100),
     connections: z.array(connectionSchema).max(200),
     splitters: z.array(splitterSchema).min(1).max(2),
+    power: powerSchema.optional(),
   })
   .superRefine((scenario, context) => {
     scenario.splitters.forEach((splitter, index) => {
@@ -113,6 +165,40 @@ export const scenarioSchema = z
           path: ['opticalClass'],
           message: `${scenario.opticalClass} requiere ${limits.min}–${limits.max} dB. Usa «personalizado» para otros límites de planificación del equipo.`,
         });
+      }
+    }
+
+    if (scenario.power) {
+      const { olt, onu } = scenario.power;
+      for (const [equipment, values] of [
+        ['olt', olt],
+        ['onu', onu],
+      ] as const) {
+        if (values.txMin > values.txMax) {
+          context.addIssue({
+            code: 'custom',
+            path: ['power', equipment, 'txMin'],
+            message: 'La potencia de transmisión mínima no debe superar la máxima.',
+          });
+        }
+        if (values.rxSensitivity >= values.rxOverload) {
+          context.addIssue({
+            code: 'custom',
+            path: ['power', equipment, 'rxSensitivity'],
+            message: 'La sensibilidad del receptor debe ser menor que su nivel de sobrecarga.',
+          });
+        }
+      }
+      if (scenario.opticalClass !== 'custom') {
+        const { source: _source, ...preset } = POWER_PRESETS[scenario.opticalClass];
+        void _source;
+        if (!samePower(scenario.power, preset)) {
+          context.addIssue({
+            code: 'custom',
+            path: ['power'],
+            message: `${scenario.opticalClass} requiere las potencias de la Tabla de la UIT-T G.984.2. Usa «personalizado» para otros transceptores.`,
+          });
+        }
       }
     }
 
@@ -219,6 +305,7 @@ export const DEFAULT_SCENARIO: Scenario = {
   splitters: [
     { id: 'closure-splitter', location: 'closure', ratio: 32, lossDb: 17, source: classroomSource },
   ],
+  power: presetPower('B+'),
 };
 
 const COMPARISON_EPSILON = 1e-9;
@@ -309,6 +396,172 @@ export function compareScenarios(a: unknown, b: unknown): ScenarioComparison {
     lossDelta: normalizeZero(second.total - first.total),
     marginDelta: normalizeZero(second.margin - first.margin),
   };
+}
+
+export type LinkStatus = 'ok' | 'reserve-low' | 'below-sensitivity' | 'overload';
+
+export type LinkDirection = {
+  direction: 'downstream' | 'upstream';
+  wavelength: 1490 | 1310;
+  /** Physical loss at this wavelength over the same records (dB). */
+  loss: number;
+  txMin: number;
+  txMax: number;
+  /** Received power with the minimum and maximum transmit power (dBm). */
+  prxMin: number;
+  prxMax: number;
+  sensitivity: number;
+  overload: number;
+  penalty: number;
+  /** Worst-case power above sensitivity + path penalty, minus the engineering reserve (dB). */
+  margin: number;
+  status: LinkStatus;
+};
+
+export type LinkCalculation =
+  | InvalidCalculation
+  | { valid: true; available: false }
+  | {
+      valid: true;
+      available: true;
+      source: 'scenario' | 'class-preset';
+      power: PowerParameters;
+      downstream: LinkDirection;
+      upstream: LinkDirection;
+      ok: boolean;
+    };
+
+const WAVELENGTH = { downstream: 1490, upstream: 1310 } as const;
+
+function lossAt(scenario: Scenario, wavelength: 1490 | 1310): number {
+  const key = String(wavelength) as '1490' | '1310';
+  let loss = 0;
+  for (const fibre of scenario.fibres) loss += fibre.lengthKm * fibre.attenuation[key];
+  for (const connection of scenario.connections) loss += connection.count * connection.lossDb;
+  for (const splitter of scenario.splitters) loss += splitter.lossDb;
+  return loss;
+}
+
+function resolvePower(
+  scenario: Scenario,
+): { power: PowerParameters; source: 'scenario' | 'class-preset' } | null {
+  if (scenario.power) return { power: scenario.power, source: 'scenario' };
+  if (scenario.opticalClass === 'custom') return null;
+  return { power: presetPower(scenario.opticalClass), source: 'class-preset' };
+}
+
+function evaluate(
+  direction: 'downstream' | 'upstream',
+  loss: number,
+  power: PowerParameters,
+  reserve: number,
+): LinkDirection {
+  const tx = direction === 'downstream' ? power.olt : power.onu;
+  const rx = direction === 'downstream' ? power.onu : power.olt;
+  const penalty = power.pathPenalty[direction];
+  const prxMin = tx.txMin - loss;
+  const prxMax = tx.txMax - loss;
+  const headroom = prxMin - rx.rxSensitivity - penalty;
+  const margin = normalizeZero(headroom - reserve);
+  let status: LinkStatus = 'ok';
+  if (headroom < -COMPARISON_EPSILON) status = 'below-sensitivity';
+  else if (prxMax > rx.rxOverload + COMPARISON_EPSILON) status = 'overload';
+  else if (margin < 0) status = 'reserve-low';
+  return {
+    direction,
+    wavelength: WAVELENGTH[direction],
+    loss,
+    txMin: tx.txMin,
+    txMax: tx.txMax,
+    prxMin,
+    prxMax,
+    sensitivity: rx.rxSensitivity,
+    overload: rx.rxOverload,
+    penalty,
+    margin,
+    status,
+  };
+}
+
+/**
+ * Both PON directions over the same physical records: downstream uses the 1490 nm attenuation
+ * and the OLT transmitter, upstream the 1310 nm attenuation and the ONU transmitter. The result
+ * is absolute received power in dBm, checked against sensitivity (plus path penalty) and overload.
+ */
+export function calculateLink(input: unknown): LinkCalculation {
+  const parsed = scenarioSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      valid: false,
+      errors: parsed.error.issues.map(
+        (issue) => `${issue.path.join('.') || 'scenario'}: ${issue.message}`,
+      ),
+    };
+  }
+  const scenario = parsed.data;
+  const resolved = resolvePower(scenario);
+  if (!resolved) return { valid: true, available: false };
+  const downstream = evaluate(
+    'downstream',
+    lossAt(scenario, 1490),
+    resolved.power,
+    scenario.reserve,
+  );
+  const upstream = evaluate('upstream', lossAt(scenario, 1310), resolved.power, scenario.reserve);
+  return {
+    valid: true,
+    available: true,
+    source: resolved.source,
+    power: resolved.power,
+    downstream,
+    upstream,
+    ok: downstream.status === 'ok' && upstream.status === 'ok',
+  };
+}
+
+export type ProfileStep = {
+  location: Location;
+  /** Loss accumulated in this location at the direction's wavelength (dB). */
+  loss: number;
+  /** Power leaving this location with the minimum and maximum transmit power (dBm). */
+  minLevel: number;
+  maxLevel: number;
+};
+export type DirectionProfile = {
+  start: { min: number; max: number };
+  steps: ProfileStep[];
+};
+
+/** Power level after each location, in travel order, for a power-level (waterfall) diagram. */
+export function powerProfile(
+  input: unknown,
+): { downstream: DirectionProfile; upstream: DirectionProfile } | null {
+  const parsed = scenarioSchema.safeParse(input);
+  if (!parsed.success) return null;
+  const scenario = parsed.data;
+  const resolved = resolvePower(scenario);
+  if (!resolved) return null;
+  const build = (direction: 'downstream' | 'upstream'): DirectionProfile => {
+    const wavelength = String(WAVELENGTH[direction]) as '1490' | '1310';
+    const tx = direction === 'downstream' ? resolved.power.olt : resolved.power.onu;
+    const order = direction === 'downstream' ? [...LOCATIONS] : [...LOCATIONS].reverse();
+    let min = tx.txMin;
+    let max = tx.txMax;
+    const steps = order.map((location): ProfileStep => {
+      let loss = 0;
+      for (const fibre of scenario.fibres)
+        if (fibre.location === location) loss += fibre.lengthKm * fibre.attenuation[wavelength];
+      for (const connection of scenario.connections)
+        if (connection.location === location) loss += connection.count * connection.lossDb;
+      for (const splitter of scenario.splitters)
+        if (splitter.location === location) loss += splitter.lossDb;
+      min -= loss;
+      max -= loss;
+      return { location, loss, minLevel: min, maxLevel: max };
+    });
+    return { start: { min: tx.txMin, max: tx.txMax }, steps };
+  };
+  return { downstream: build('downstream'), upstream: build('upstream') };
 }
 
 export const MAX_SCENARIO_JSON_BYTES = 128 * 1024;

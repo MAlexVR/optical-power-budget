@@ -884,7 +884,7 @@ export default function Calculator() {
             <section className="panel link-diagram-panel" id="link-diagram">
               <div className="panel-heading">
                 <div>
-                  <span className="eyebrow">DIAGRAMA DE BLOQUES</span>
+                  <span className="eyebrow">FIG. 02 · DIAGRAMA DE BLOQUES</span>
                   <h2>Diagrama de bloques del enlace</h2>
                 </div>
               </div>

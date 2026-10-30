@@ -222,7 +222,8 @@ export default function LinkBlockDiagram({ scenario, showExtender = false }: Pro
             R/S-CG
           </text>
           <text className={styles.refCap} x={WIDTH / 2} y={16} textAnchor="middle">
-            Puntos de referencia de UIT-T G.984.1 (Fig. 2): S/R-CG en la OLT, R/S-CG en la ONU
+            Puntos de referencia según la figura 2 de la UIT-T G.984.1: S/R-CG en la OLT, R/S-CG en
+            la ONU
           </text>
           <line
             className={styles.refLine}

@@ -566,10 +566,10 @@ export default function Calculator() {
         <div className="page-heading">
           <div>
             <p className="eyebrow">DESDE LA CENTRAL HASTA LA VIVIENDA</p>
-            <h1>Sigue la fibra. Comprende el presupuesto.</h1>
+            <h1>Sigue la fibra. Comprende el presupuesto de potencia óptica.</h1>
             <p>
-              Explora una red GPON aérea, ajusta tu diseño y descubre cómo se distribuyen las
-              pérdidas ópticas.
+              Recorre un trayecto GPON aéreo de la OLT a la ONT, ajusta el diseño y comprueba si la
+              potencia recibida cumple la sensibilidad del receptor en ambos sentidos.
             </p>
           </div>
           <span className="technology-pill">
@@ -608,7 +608,7 @@ export default function Calculator() {
                 <div className="panel-heading">
                   <div>
                     <span className="eyebrow">01 / EXPLORADOR DE RED</span>
-                    <h2>Una ruta óptica continua</h2>
+                    <h2>Trayecto óptico de la OLT a la ONT</h2>
                   </div>
                   <span className="subtle-tag">Planta aérea · Colombia</span>
                 </div>
@@ -1391,7 +1391,18 @@ export default function Calculator() {
               {[
                 ['OLT', 'Terminal de línea óptica en la central.'],
                 ['ODF', 'Distribuidor óptico para terminaciones de fibra.'],
-                ['ODN', 'Red óptica pasiva de distribución entre OLT y ONT.'],
+                [
+                  'ODN',
+                  'Red óptica de distribución: árbol de fibras con splitters, filtros y otros dispositivos pasivos entre la OLT y las ONT (UIT-T G.984.1, 3.2.6).',
+                ],
+                [
+                  'Trayecto óptico',
+                  'Todos los elementos en serie entre los puntos de referencia S y R: la fibra, los conectores, los empalmes y los splitters que atraviesa la señal (UIT-T G.Sup39, 6.4; G.984.2, 8.2.7). La escena muestra un trayecto de la ODN.',
+                ],
+                [
+                  'Presupuesto de potencia',
+                  'Diferencia entre la potencia que entrega el transmisor y la que necesita el receptor. La pérdida del trayecto (en dB) debe caber dentro de ese presupuesto; no son lo mismo: el presupuesto es lo que permite el enlace y la pérdida es lo que consume el trayecto.',
+                ],
                 ['PLC', 'Splitter de circuito óptico planar.'],
                 [
                   'CTO / NAP',

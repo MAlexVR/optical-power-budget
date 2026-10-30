@@ -2,6 +2,13 @@
 
 La calculadora estima **una única ruta óptica GPON seleccionada**, no una certificación de red. Los valores predeterminados de los componentes reproducen el ejemplo de aula (ecuaciones (2)–(3) y figura 1 del documento de requisitos del proyecto). No son mediciones de campo ni límites exigidos.
 
+## Terminología
+
+- **ODN** (red óptica de distribución): «árbol de fibras ópticas … con splitters, filtros u otros dispositivos ópticos pasivos» (UIT-T G.984.1, 3.2.6).
+- **Trayecto óptico:** todos los elementos en serie entre los puntos S y R (UIT-T G.Sup39, 6.4); la G.984.2 (8.2.7) trata el «trayecto óptico» entre la OLT y la ONU. La escena de la aplicación es una **ilustración de un trayecto de la ODN**, no un diagrama de topología de red.
+- **Diagrama de bloques:** la figura 2 de la UIT-T G.984.1 es la «configuración de referencia» del GPON; la FIG. 02 de la aplicación sigue ese enfoque.
+- **Presupuesto de potencia / presupuesto óptico:** se usa en la G.984.2 («presupuestos ópticos mejorados B+, C+ y D», A.4 «presupuesto del enlace»), la G.Sup39 y el FTTH Handbook. El presupuesto es lo que el enlace permite (potencia del transmisor menos sensibilidad del receptor); la **pérdida** es lo que consume el trayecto. La aplicación compara una con otra.
+
 ## Libro de pérdidas físicas
 
 | Mecanismo                     | Fórmula                   | Unidades                 |

@@ -125,7 +125,9 @@ test('hover previews a section and clicking keeps it selected with live formulas
   await feeder.hover();
   await expect(card).toHaveAttribute('data-stage', 'feeder');
   await feeder.click();
-  await page.getByRole('heading', { name: 'Sigue la fibra. Comprende el presupuesto.' }).hover();
+  await page
+    .getByRole('heading', { name: 'Sigue la fibra. Comprende el presupuesto de potencia óptica.' })
+    .hover();
   await expect(card).toHaveAttribute('data-stage', 'feeder');
   const formulas = page.getByRole('region', { name: 'Cómo se calcula este presupuesto' });
   await expect(formulas).toContainText('7 secciones de red · 4 mecanismos de pérdida');

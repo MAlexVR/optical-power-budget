@@ -31,7 +31,7 @@ export interface FtthSceneProps {
 type StageId = keyof typeof routePaths;
 type Bounds = readonly [number, number, number, number];
 const text = {
-  title: 'Una fibra. Una ruta óptica seleccionada.',
+  title: 'Un trayecto de la red óptica de distribución (ODN).',
   hint: 'Selecciona equipos en la escena o en la lista de etapas. Usa la barra horizontal para explorar.',
   play: 'Reproducir ruta',
   pause: 'Pausar',
@@ -41,7 +41,8 @@ const text = {
   zoomIn: 'Acercar',
   zoomOut: 'Alejar',
   route: 'Resaltar ruta completa',
-  caption: 'Recorrido conceptual de la señal: no simula el campo óptico real. No está a escala.',
+  caption:
+    'Ilustración de un trayecto de la ODN, no un diagrama de topología: la FIG. 02 lo muestra como diagrama de bloques. El recorrido de la señal es conceptual, no simula el campo óptico y no está a escala.',
   selectedPath: 'Ruta seleccionada',
   other: 'Otras salidas del splitter · excluidas del cálculo',
   view: 'Escena de red FTTH',

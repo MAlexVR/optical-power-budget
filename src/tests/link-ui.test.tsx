@@ -232,3 +232,22 @@ it('documents the three modes in the learning notes', () => {
   expect(screen.getByText('Sensibilidad vs presupuesto')).toBeTruthy();
   expect(screen.getByText('Mínimo garantizado vs típico')).toBeTruthy();
 });
+
+it('explains the EDFA and reach extenders in the learning notes and the glossary', () => {
+  render(<Calculator />);
+  fireEvent.click(screen.getByRole('button', { name: 'Notas de aprendizaje' }));
+  const note = screen.getByTestId('extender-note').textContent ?? '';
+  expect(note).toContain('1530–1565 nm');
+  expect(note).toContain('1490 nm hacia abajo');
+  expect(note).toContain('G.984.6');
+  for (const term of [
+    'EDFA',
+    'Extensor de alcance',
+    'S/R y R/S',
+    'DDM / OMCI',
+    'Clases B+, C+ y D',
+  ]) {
+    expect(screen.getByText(term)).toBeTruthy();
+  }
+  expect(screen.getByText(/«C\+\+» no es una clase de la UIT-T/)).toBeTruthy();
+});

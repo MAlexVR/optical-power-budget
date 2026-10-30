@@ -1338,6 +1338,21 @@ export default function Calculator() {
                   sola fibra mediante multiplexación por longitud de onda (WDM).
                 </p>
               </article>
+              <article data-testid="extender-note">
+                <h3>EDFA y extensores de alcance</h3>
+                <p>
+                  Un EDFA amplifica la banda C (≈ 1530–1565 nm). El GPON usa 1490 nm hacia abajo y
+                  1310 nm hacia arriba, fuera de esa banda: un EDFA colocado después de la OLT no
+                  amplifica esas señales. Solo aparece en la superposición de vídeo a 1550 nm.
+                </p>
+                <p>
+                  Para llegar más lejos, la UIT-T G.984.6 define un extensor a mitad de tramo
+                  (amplificador óptico, en la práctica SOA, o regenerador OEO). Con un extensor el
+                  presupuesto se divide en dos tramos, cada uno con su propia pérdida y sus propios
+                  puntos de referencia; esta calculadora lo dibuja de forma informativa y no lo
+                  incluye en el cálculo.
+                </p>
+              </article>
               <article data-testid="modes-note">
                 <h3>Teórico, conservador y medido</h3>
                 <p>
@@ -1398,6 +1413,26 @@ export default function Calculator() {
                 [
                   'Mínimo garantizado vs típico',
                   'La norma y las hojas de datos garantizan un mínimo y un máximo de potencia; el valor típico no se publica y debe medirlo o aportarlo el usuario.',
+                ],
+                [
+                  'EDFA',
+                  'Amplificador óptico de fibra dopada con erbio. Su banda de ganancia útil es la C (≈ 1530–1565 nm, UIT-T G.Sup39), así que no amplifica 1490 nm (descendente) ni 1310 nm (ascendente) del GPON. En GPON aparece solo en la superposición de vídeo a 1550 nm.',
+                ],
+                [
+                  'Extensor de alcance',
+                  'Equipo a mitad de tramo que alarga el alcance de una PON: amplificador óptico (en la práctica SOA) o regenerador OEO, con puntos S′/R′ y R′/S′ propios (UIT-T G.984.6). Con un extensor el presupuesto se divide en dos tramos.',
+                ],
+                [
+                  'S/R y R/S',
+                  'Puntos de referencia de la UIT-T G.984.1: S/R en la fibra justo después del conector del equipo emisor y R/S justo antes del conector del equipo receptor. El conector del equipo queda fuera de la ventana de pérdida del ODN.',
+                ],
+                [
+                  'DDM / OMCI',
+                  'Monitorización digital del transceptor (SFF-8472) y del ONU (UIT-T G.988): informan la potencia de transmisión y de recepción en dBm con una exactitud de ±2–3 dB; sirven para tendencias, no para certificar.',
+                ],
+                [
+                  'Clases B+, C+ y D',
+                  'Clases de la UIT-T G.984.2: B+ (13–28 dB, anexo normativo), C+ (17–32 dB) y D (20–35 dB) en un apéndice informativo. «C++» no es una clase de la UIT-T: es una etiqueta de fabricantes con rangos distintos.',
                 ],
                 ['SC/APC', 'Formato de conector óptico de contacto físico angular.'],
               ].map(([term, definition]) => (

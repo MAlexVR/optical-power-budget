@@ -11,7 +11,7 @@ import {
   type CSSProperties,
 } from 'react';
 import { continuousRoute, line, points, routePaths, routesFor } from './geometry';
-import { Play, Pause, Square, RotateCcw, Route, ZoomIn, ZoomOut } from 'lucide-react';
+import { Play, Pause, Square, RotateCcw, Route, ZoomIn, ZoomOut, ArrowUpDown } from 'lucide-react';
 import { NETWORK_STAGE_PALETTE } from '@/lib/network-stages';
 import styles from './FtthScene.module.css';
 import { Central, Closure, House, Nap, Pole } from './scene-parts';
@@ -36,6 +36,7 @@ const text = {
   pause: 'Pausar',
   reset: 'Reiniciar',
   stop: 'Detener',
+  signals: '↓ 1490 nm descendente (OLT → ONU) · ↑ 1310 nm ascendente (ONU → OLT)',
   zoomIn: 'Acercar',
   zoomOut: 'Alejar',
   route: 'Resaltar ruta completa',
@@ -90,6 +91,14 @@ function safeRatio(ratio: number): number {
 
 const MAX_ZOOM = 3;
 
+type Direction = 'both' | 'down' | 'up';
+const directionLabel: Record<Direction, string> = {
+  both: 'ambos',
+  down: 'descendente',
+  up: 'ascendente',
+};
+const nextDirection: Record<Direction, Direction> = { both: 'down', down: 'up', up: 'both' };
+
 export default function FtthScene({
   selected,
   onSelect,
@@ -108,6 +117,7 @@ export default function FtthScene({
   const [playback, setPlayback] = useState<'stopped' | 'playing' | 'paused'>('stopped');
   const [visible, setVisible] = useState(true);
   const [restart, setRestart] = useState(0);
+  const [direction, setDirection] = useState<Direction>('both');
   const [zoom, setZoom] = useState(1);
   const viewport = useRef<HTMLDivElement>(null);
   const zoomRef = useRef(1);
@@ -395,12 +405,22 @@ export default function FtthScene({
               pointerEvents="none"
             />
           )}
-          {playback !== 'stopped' && (
+          {playback !== 'stopped' && direction !== 'up' && (
             <path
-              key={restart}
+              key={`down-${restart}`}
               d={completeRoute}
               className={styles.signal}
               data-signal-pulse=""
+              data-playing={playback === 'playing'}
+              data-visible={visible}
+            />
+          )}
+          {playback !== 'stopped' && direction !== 'down' && (
+            <path
+              key={`up-${restart}`}
+              d={completeRoute}
+              className={`${styles.signal} ${styles.signalUp}`}
+              data-signal-upstream=""
               data-playing={playback === 'playing'}
               data-visible={visible}
             />
@@ -422,6 +442,11 @@ export default function FtthScene({
           )}
         </svg>
       </div>
+      <p className={styles.signalLegend} data-signal-legend="">
+        <span aria-hidden="true" className={styles.swatchDown} />
+        <span aria-hidden="true" className={styles.swatchUp} />
+        <span>{t.signals}</span>
+      </p>
       <p className={styles.touchHint}>Pellizca para acercar · arrastra para mover</p>
       {showEquipmentNotes && (selected === 'home' || selected === 'nap') && (
         <div className={styles.equipmentNotes} role="note">
@@ -480,6 +505,14 @@ export default function FtthScene({
             {t.reset}
           </button>
         </div>
+        <button
+          type="button"
+          onClick={() => setDirection((value) => nextDirection[value])}
+          aria-pressed={direction !== 'both'}
+        >
+          <ArrowUpDown size={16} aria-hidden="true" />
+          Sentido: {directionLabel[direction]}
+        </button>
         <button
           type="button"
           onClick={() => setWholeRoute((value) => !value)}

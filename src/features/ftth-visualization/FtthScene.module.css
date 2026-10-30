@@ -137,6 +137,29 @@
   pointer-events: none;
   animation: signalTravel 8s linear infinite;
 }
+.signalUp {
+  stroke: #b45309;
+  animation-direction: reverse;
+}
+.signalLegend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 20px 0;
+  font-size: 14px;
+  color: #1f3447;
+}
+.swatchDown,
+.swatchUp {
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background: #1266bd;
+}
+.swatchUp {
+  background: #b45309;
+}
 .signal[data-playing='false'] {
   animation-play-state: paused;
   opacity: 0.6;

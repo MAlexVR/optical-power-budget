@@ -2,7 +2,7 @@
 import { createRef } from 'react';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { calculate, DEFAULT_SCENARIO } from '@/domain/optical-budget';
+import { calculate, DEFAULT_SCENARIO, presetPower, type Scenario } from '@/domain/optical-budget';
 import { apaSources, sources } from '@/features/references/sources';
 import Report from '@/features/report/Report';
 import {
@@ -190,4 +190,93 @@ it('uses a neutral source text for the default classroom values', () => {
   ].map((record) => record.source);
   expect(new Set(sourcesInExample)).toEqual(new Set(['Supuesto ilustrativo de aula']));
   expect(JSON.stringify(DEFAULT_SCENARIO)).not.toMatch(/Project_Task|Task ?3|Tarea 3/);
+});
+
+const sectionText = (scenario: Scenario) => {
+  renderReport(emptyReportInfo(), scenario);
+  const heading = screen.getByRole('heading', { name: '2. Enlace bidireccional (potencias)' });
+  return heading.parentElement!;
+};
+const nominal = { oltTx: 3, onuTx: 2 };
+const measured = {
+  olt: { tx: 3, rx: -20 },
+  onu: { tx: 2, rx: -15 },
+  uncertainty: 0.5,
+};
+
+it('prints only the conservative table when there is no nominal or measured data', () => {
+  const section = sectionText(DEFAULT_SCENARIO);
+  expect(within(section).queryAllByRole('heading', { level: 3 })).toHaveLength(0);
+  expect(section.textContent).toContain('Modo: conservador');
+  expect(section.textContent).not.toContain('Potencia típica (nominal)');
+  expect(section.textContent).not.toContain('Lecturas medidas');
+  expect(section.textContent).toContain('(UIT-T G.984.2, 8.2)');
+  expect(section.textContent).toContain('“C++” no es una clase de la UIT-T');
+  expect(section.textContent).toContain('32 dB (pérdida máxima) no es −32 dBm (sensibilidad)');
+  expect(section.textContent).toContain('±2–3 dB');
+  expect(section.textContent).not.toContain('BER previo');
+  expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
+});
+
+it('adds the nominal table when typical powers exist', () => {
+  const section = sectionText({ ...DEFAULT_SCENARIO, nominal, linkMode: 'nominal' });
+  expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(1);
+  expect(section.textContent).toContain('Modo: nominal');
+  expect(section.textContent).toContain('Potencia típica (nominal)');
+  expect(section.textContent).not.toContain('Lecturas medidas');
+  expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
+});
+
+it('adds the measured readings table with verdict, receiver status and uncertainty', () => {
+  const section = sectionText({ ...DEFAULT_SCENARIO, measured, linkMode: 'measured' });
+  expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(1);
+  expect(section.textContent).toContain('Modo: medido');
+  expect(section.textContent).toContain('Lecturas medidas del enlace existente');
+  expect(section.textContent).not.toContain('Potencia típica (nominal)');
+  expect(section.textContent).toMatch(
+    /Coherente con el cálculo|La pérdida real es (mayor|menor) que la calculada/,
+  );
+  expect(section.textContent).toMatch(/Cumple|Por debajo de la sensibilidad|Sobrecarga/);
+  expect(section.textContent).toContain('±0,50');
+  expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
+});
+
+it('prints a partial reading with dashes instead of empty values', () => {
+  const section = sectionText({
+    ...DEFAULT_SCENARIO,
+    measured: { olt: { tx: 3 }, onu: {}, uncertainty: 3 },
+  });
+  expect(section.textContent).toContain('—');
+  expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
+});
+
+it('prints both extra tables and supports class D with its FEC note and source', () => {
+  const section = sectionText({
+    ...DEFAULT_SCENARIO,
+    opticalClass: 'D',
+    power: presetPower('D'),
+    minBudget: 20,
+    maxBudget: 35,
+    nominal: { oltTx: 7, onuTx: 2 },
+    measured,
+  });
+  expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(2);
+  expect(section.textContent).toContain('Tabla V.2');
+  expect(section.textContent).toContain('Sensibilidad especificada con FEC (BER previo 10⁻⁴)');
+  expect(screen.getByTestId('report-sheet').textContent).toContain('Perfil D');
+  expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
+});
+
+it('lists the new bibliography entries in the report references', () => {
+  renderReport(emptyReportInfo());
+  const text = screen.getByTestId('report-sources').textContent!;
+  for (const needle of [
+    'ONU management and control interface',
+    'SFF-8472',
+    'Calculating fiber optic loss budgets',
+    'GPON SFP data sheet',
+    'GPON OLT SFP datasheet',
+    'DS-PMA-C++',
+  ])
+    expect(text).toContain(needle);
 });

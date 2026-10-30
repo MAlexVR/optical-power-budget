@@ -60,7 +60,7 @@ const steps: ManualStep[] = [
     title: '4. Resultados en vivo',
     body: [
       'Con el ejemplo cargado la pérdida física total es 22,10 dB frente al límite de 28 dB. El margen restante es 2,90 dB y la reserva de ingeniería (3,00 dB) es un margen aparte, no una atenuación física.',
-      'Debajo, la tarjeta «Enlace bidireccional» calcula la potencia recibida en dBm en cada sentido (1490 nm hacia abajo, 1310 nm hacia arriba) frente a la sensibilidad y la sobrecarga del receptor, y dice si el enlace funciona en ambos sentidos.',
+      'Debajo, la tarjeta «Enlace bidireccional» calcula la potencia recibida en dBm en cada sentido (1490 nm hacia abajo, 1310 nm hacia arriba) frente a la sensibilidad y la sobrecarga del receptor, y dice si el enlace funciona en ambos sentidos. Con «Modo de cálculo del enlace» eliges entre Conservador (mínimo garantizado), Nominal (potencia típica que tú introduces) y Medido (lecturas de un enlace existente): en este último se compara la pérdida medida (Tx − Rx) con la calculada y se indica si el nivel recibido cumple la sensibilidad y la sobrecarga. Una pérdida real mayor que la calculada suele indicar conectores sucios o curvaturas.',
     ],
     images: [
       {
@@ -76,7 +76,7 @@ const steps: ManualStep[] = [
     title: '5. Editar los parámetros',
     body: [
       'Elige el perfil óptico, el sentido y la reserva, y edita las fibras, los conectores, los empalmes y los splitters. Cada tarjeta muestra la pérdida de su sección en dB.',
-      'Las potencias de transmisión, la sensibilidad y la sobrecarga de la OLT y la ONU (en dBm) aparecen en «Potencias de los transceptores»: B+ y C+ usan los valores de la UIT-T G.984.2 y solo el perfil personalizado los deja editar. Bajo los resultados, el diagrama de bloques del enlace muestra los equipos y, opcionalmente, un extensor de alcance informativo que no entra en el cálculo. Para empezar de cero o volver al ejemplo usa los botones «Borrar datos» y «Cargar ejemplo» de la barra superior.',
+      'Las potencias de transmisión, la sensibilidad y la sobrecarga de la OLT y la ONU (en dBm) aparecen en «Potencias de los transceptores»: B+ y C+ usan los valores de la UIT-T G.984.2 y solo el perfil personalizado los deja editar. Bajo los resultados, el diagrama de bloques del enlace muestra los equipos y, opcionalmente, un extensor de alcance informativo que no entra en el cálculo. El perfil D (UIT-T, informativo) también está disponible; «C++» no es una clase de la UIT-T y se introduce como «personalizado». En modo Nominal escribe la potencia típica de transmisión; en modo Medido escribe las lecturas (dBm) y la exactitud (≈3 dB leyendo el equipo, ≈0,5 dB con medidor calibrado). Recuerda: 32 dB (presupuesto) no es −32 dBm (sensibilidad). Para empezar de cero o volver al ejemplo usa los botones «Borrar datos» y «Cargar ejemplo» de la barra superior.',
     ],
     images: [
       {

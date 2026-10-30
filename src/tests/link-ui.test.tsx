@@ -1,13 +1,23 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { DEFAULT_SCENARIO } from '@/domain/optical-budget';
+import { DEFAULT_SCENARIO, parseScenarioJson, presetPower } from '@/domain/optical-budget';
 import Calculator from '@/features/optical-budget/Calculator';
 
 vi.mock('@/features/ftth-visualization/FtthScene', () => ({
   default: () => <div>Network scene</div>,
 }));
-beforeEach(() => localStorage.clear());
+const exported = vi.hoisted(() => ({ calls: [] as unknown[] }));
+vi.mock('@/features/scenarios/storage', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/scenarios/storage')>()),
+  downloadScenario: (scenario: unknown) => {
+    exported.calls.push(scenario);
+  },
+}));
+beforeEach(() => {
+  localStorage.clear();
+  exported.calls.length = 0;
+});
 afterEach(cleanup);
 
 const field = (name: string) => screen.getByRole('spinbutton', { name }) as HTMLInputElement;
@@ -106,4 +116,119 @@ it('documents up and down links in the learning notes', () => {
   expect(screen.getByTestId('updown-note').textContent).toContain('Prx(dBm) = Ptx(dBm) − L(dB)');
   expect(screen.getByText('Par acoplado')).toBeTruthy();
   expect(screen.getByText('Potencia recibida (Prx)')).toBeTruthy();
+});
+
+const MODE_NOMINAL = 'Nominal (potencia típica)';
+const MODE_MEASURED = 'Medido (enlace existente)';
+const OLT_TYP = 'OLT · potencia típica de transmisión (dBm)';
+const ONU_TYP = 'ONU · potencia típica de transmisión (dBm)';
+const pickMode = (name: string) =>
+  fireEvent.click(screen.getByRole('radio', { name: new RegExp(name.replace(/[()]/g, '\\$&')) }));
+const set = (name: string, value: string) => fireEvent.change(field(name), { target: { value } });
+
+it('offers the three calculation modes, conservative by default', () => {
+  render(<Calculator />);
+  const conservative = screen.getByRole('radio', { name: /Conservador \(mínimo garantizado\)/ });
+  expect((conservative as HTMLInputElement).checked).toBe(true);
+  expect(screen.getByRole('radio', { name: /Nominal \(potencia típica\)/ })).toBeTruthy();
+  expect(screen.getByRole('radio', { name: /Medido \(enlace existente\)/ })).toBeTruthy();
+  expect(screen.getByTestId('bidirectional-link').textContent).toContain('Prx -20,60 …');
+});
+
+it('nominal mode asks for the typical power and never passes NaN on', () => {
+  render(<Calculator />);
+  pickMode(MODE_NOMINAL);
+  const card = screen.getByTestId('bidirectional-link');
+  expect(card.textContent).toContain('Introduce la potencia típica del fabricante');
+  expect(field(OLT_TYP).placeholder).toBe('p. ej. 3');
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(document.body.textContent).not.toContain('NaN');
+  set(OLT_TYP, '3');
+  set(ONU_TYP, '2');
+  expect(within(screen.getByTestId('link-downstream')).getByText(/Prx -19,10 dBm/)).toBeTruthy();
+  expect(screen.getByTestId('link-upstream').textContent).toContain('Prx -20,60 dBm');
+  expect(screen.getByTestId('link-downstream').textContent).toContain('Margen tras la reserva');
+  set(OLT_TYP, '');
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.getByTestId('bidirectional-link').textContent).toContain(
+    'Introduce la potencia típica',
+  );
+  expect(document.body.textContent).not.toContain('NaN');
+});
+
+it('measured mode compares the measured loss with the calculated one', () => {
+  render(<Calculator />);
+  pickMode(MODE_MEASURED);
+  expect(field('Exactitud de la lectura (dB)').value).toBe('3');
+  set('Exactitud de la lectura (dB)', '0.5');
+  set('OLT Tx (dBm)', '3');
+  set('ONU Rx (dBm)', '-20.5');
+  const down = screen.getByTestId('measured-downstream');
+  expect(down.textContent).toContain('23,50 dB');
+  expect(down.textContent).toContain('22,10 dB');
+  expect(down.textContent).toContain('La pérdida real es mayor que la calculada');
+  expect(down.textContent).toContain('FTTH Handbook, pp. 204 y 264');
+  expect(document.body.textContent).not.toContain('NaN');
+});
+
+it('measured mode is consistent inside the accuracy and checks Rx alone', () => {
+  render(<Calculator />);
+  pickMode(MODE_MEASURED);
+  set('ONU Rx (dBm)', '-40');
+  const down = screen.getByTestId('measured-downstream');
+  expect(down.textContent).toContain('Por debajo de la sensibilidad');
+  expect(down.textContent).not.toContain('Coherente');
+  set('OLT Tx (dBm)', '3');
+  set('ONU Rx (dBm)', '-19.5');
+  expect(screen.getByTestId('measured-downstream').textContent).toContain(
+    'Coherente con el cálculo',
+  );
+  expect(screen.queryByTestId('measured-upstream')).toBeNull();
+});
+
+it('class D sets 20–35 dB and the D power values', () => {
+  render(<Calculator />);
+  const select = screen.getByRole('combobox', { name: 'Perfil óptico' });
+  fireEvent.change(select, { target: { value: 'D' } });
+  const d = presetPower('D');
+  expect(field(OLT_TX_MIN).value).toBe(String(d.olt.txMin));
+  expect(field(OLT_SENS).value).toBe(String(d.olt.rxSensitivity));
+  expect(document.body.textContent).toContain('Límite 35 dB');
+  expect((select as HTMLSelectElement).selectedOptions[0].textContent).toContain(
+    'D (UIT-T, informativo)',
+  );
+});
+
+it('explains that C++ is not an ITU class and the FEC assumption', () => {
+  render(<Calculator />);
+  expect(document.body.textContent).toContain(
+    '“C++” no es una clase de la UIT-T: es una etiqueta de fabricantes con rangos distintos.',
+  );
+  expect(document.body.textContent).toContain('UIT-T G.984.2 define B+, C+ y D');
+  expect(document.body.textContent).toContain('C+ y D suponen FEC (BER previo 10⁻⁴)');
+  expect(document.body.textContent).toContain('32 dB (presupuesto, pérdida) no es −32 dBm');
+});
+
+it('exports no NaN or empty keys while the optional modes are empty', () => {
+  render(<Calculator />);
+  pickMode(MODE_NOMINAL);
+  set(OLT_TYP, '3');
+  fireEvent.click(screen.getByRole('button', { name: 'Exportar JSON' }));
+  expect(exported.calls).toHaveLength(1);
+  const text = JSON.stringify(exported.calls[0]);
+  expect(text).not.toContain('null');
+  expect(text).not.toContain('NaN');
+  expect(text).not.toContain('"nominal":');
+  expect(text).not.toContain('"measured":');
+  expect(parseScenarioJson(text).linkMode).toBe('nominal');
+});
+
+it('documents the three modes in the learning notes', () => {
+  render(<Calculator />);
+  fireEvent.click(screen.getByRole('button', { name: 'Notas de aprendizaje' }));
+  const note = screen.getByTestId('modes-note').textContent ?? '';
+  expect(note).toContain('valores garantizados de peor caso');
+  expect(note).toContain('±2–3 dB');
+  expect(screen.getByText('Sensibilidad vs presupuesto')).toBeTruthy();
+  expect(screen.getByText('Mínimo garantizado vs típico')).toBeTruthy();
 });

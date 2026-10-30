@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { useFieldArray, useForm, useWatch, type UseFormRegisterReturn } from 'react-hook-form';
 import {
   Activity,
   ArrowDownToLine,
@@ -36,6 +36,7 @@ import {
   presetPower,
   type LinkDirection,
   type LinkStatus,
+  type MeasuredDirection,
   type Location,
   type Scenario,
 } from '@/domain/optical-budget';
@@ -51,13 +52,74 @@ import Metric from '@/components/atoms/Metric';
 import Workspace from '@/components/templates/Workspace';
 import { createEmptyDraft } from './empty-draft';
 import { withPower } from './with-power';
+import { sanitizeLinkInputs, withLinkDefaults } from './link-inputs';
 import { NETWORK_STAGE_PALETTE } from '@/lib/network-stages';
 import { descriptions, locations, mechanismLabels, statusLabels } from './labels';
 import ReportInfoModal from '@/features/report/ReportInfoModal';
 import ReportPreviewModal from '@/features/report/ReportPreviewModal';
 import { emptyReportInfo, readReportInfo, type ReportInfo } from '@/features/report/report-info';
 
-const cloneDefault = () => structuredClone(DEFAULT_SCENARIO);
+const cloneDefault = () => withLinkDefaults(structuredClone(DEFAULT_SCENARIO));
+const prepare = (scenario: Scenario) => withLinkDefaults(withPower(scenario));
+
+type LinkMode = NonNullable<Scenario['linkMode']>;
+const LINK_MODES: { id: LinkMode; label: string; hint: string }[] = [
+  {
+    id: 'conservative',
+    label: 'Conservador (mínimo garantizado)',
+    hint: 'Tx mínima garantizada, sensibilidad y pérdidas máximas: el peor caso del diseño.',
+  },
+  {
+    id: 'nominal',
+    label: 'Nominal (potencia típica)',
+    hint: 'Usa la potencia típica de transmisión que tú introduces: el caso esperado, no el garantizado.',
+  },
+  {
+    id: 'measured',
+    label: 'Medido (enlace existente)',
+    hint: 'Compara las lecturas de potencia de un enlace instalado con la pérdida calculada.',
+  },
+];
+
+const measuredStatusView = {
+  ok: { label: 'Nivel de recepción correcto', tone: 'ok', Icon: CheckCircle2 },
+  'below-sensitivity': { label: 'Por debajo de la sensibilidad', tone: 'bad', Icon: CircleX },
+  overload: { label: 'Sobrecarga', tone: 'bad', Icon: Zap },
+} as const;
+
+const verdictText = {
+  consistent: 'Coherente con el cálculo',
+  higher:
+    'La pérdida real es mayor que la calculada: limpia e inspecciona los conectores y revisa curvaturas (FTTH Handbook, pp. 204 y 264)',
+  lower: 'La pérdida real es menor que la calculada: revisa los supuestos de atenuación y de pares',
+} as const;
+
+const dbmInput = {
+  type: 'number',
+  step: '0.01',
+  inputMode: 'decimal',
+} as const;
+
+function DbmField({
+  label,
+  registration,
+  placeholder,
+}: {
+  label: string;
+  registration: UseFormRegisterReturn;
+  placeholder?: string;
+}) {
+  // NumberField forces min=0; transmit and receive levels in dBm are usually negative.
+  return (
+    <label className="number-field">
+      <span>{label}</span>
+      <span className="input-unit">
+        <input aria-label={label} placeholder={placeholder} {...dbmInput} {...registration} />
+        <span>dBm</span>
+      </span>
+    </label>
+  );
+}
 
 const linkStatusView: Record<LinkStatus, { label: string; tone: string; Icon: typeof Zap }> = {
   ok: { label: 'Cumple', tone: 'ok', Icon: CheckCircle2 },
@@ -155,9 +217,12 @@ export default function Calculator() {
   const form = useWatch({ control }) as Scenario;
   const connections = useFieldArray({ control, name: 'connections' });
   const splitters = useFieldArray({ control, name: 'splitters' });
-  const result = calculate(form);
-  const link = calculateLink(form);
-  const compared = compare ? calculate(compare) : null;
+  // Empty optional inputs are NaN in the form: only the sanitized scenario leaves the editor.
+  const clean = sanitizeLinkInputs(form);
+  const mode: LinkMode = clean.linkMode ?? 'conservative';
+  const result = calculate(clean);
+  const link = calculateLink(clean);
+  const compared = compare ? calculate(sanitizeLinkInputs(compare)) : null;
   const number = (value: number) =>
     value.toLocaleString('es-CO', {
       minimumFractionDigits: 2,
@@ -207,6 +272,8 @@ export default function Calculator() {
       setValue('minBudget', OPTICAL_CLASSES[value].min);
       setValue('maxBudget', OPTICAL_CLASSES[value].max);
       setValue('power', presetPower(value));
+      // A typical Tx entered for another class may fall outside the new guaranteed range.
+      setValue('nominal', { oltTx: Number.NaN, onuTx: Number.NaN });
     }
   }
   function loadExample() {
@@ -227,7 +294,7 @@ export default function Calculator() {
   }
   function save() {
     try {
-      setSaved(saveScenario(getValues()));
+      setSaved(saveScenario(sanitizeLinkInputs(getValues())));
       setNotice('Escenario guardado en este dispositivo.');
     } catch {
       showError();
@@ -238,7 +305,7 @@ export default function Calculator() {
     try {
       if (file.size > 131072) throw new Error('size');
       const imported = parseScenarioJson(await file.text());
-      reset(withPower(imported));
+      reset(prepare(imported));
       setNotice('Escenario validado e importado.');
     } catch {
       showError();
@@ -255,7 +322,7 @@ export default function Calculator() {
     </option>
   ));
   const dbm = (value: number) => `${number(value)} dBm`;
-  function linkRow(d: LinkDirection) {
+  function linkRow(d: LinkDirection, single = false) {
     const down = d.direction === 'downstream';
     const { label, tone, Icon } = linkStatusView[d.status];
     return (
@@ -271,7 +338,9 @@ export default function Calculator() {
           <div>
             <dt>Potencia recibida</dt>
             <dd>
-              Prx {number(d.prxMin)} … {number(d.prxMax)} dBm
+              {single
+                ? `Prx ${number(d.prxMin)} dBm (Tx típica ${number(d.txMin)} dBm)`
+                : `Prx ${number(d.prxMin)} … ${number(d.prxMax)} dBm`}
             </dd>
           </div>
           <div>
@@ -293,16 +362,65 @@ export default function Calculator() {
       </div>
     );
   }
-  function linkVerdict() {
-    if (!link.valid || !link.available) return '';
-    if (link.ok) return 'El enlace funciona en ambos sentidos.';
-    const failing = [link.downstream, link.upstream].filter((d) => d.status !== 'ok');
+  function linkVerdict(pair: { downstream: LinkDirection; upstream: LinkDirection }) {
+    const failing = [pair.downstream, pair.upstream].filter((d) => d.status !== 'ok');
+    if (failing.length === 0) return 'El enlace funciona en ambos sentidos.';
     const name = (d: LinkDirection) =>
       d.direction === 'downstream' ? 'descendente (1490 nm)' : 'ascendente (1310 nm)';
     const broken = failing.filter((d) => d.status !== 'reserve-low');
     if (broken.length === 0)
       return `El enlace funciona, pero sin reserva suficiente en sentido ${failing.map(name).join(' y ')}.`;
     return `No funciona en sentido ${broken.map(name).join(' ni en sentido ')}.`;
+  }
+  function measuredRow(m: MeasuredDirection) {
+    const down = m.direction === 'downstream';
+    const status = m.rxStatus ? measuredStatusView[m.rxStatus] : null;
+    return (
+      <div className="link-row" key={m.direction} data-testid={`measured-${m.direction}`}>
+        <h4>
+          {down
+            ? '↓ Descendente · 1490 nm · OLT Tx → ONU Rx'
+            : '↑ Ascendente · 1310 nm · ONU Tx → OLT Rx'}
+        </h4>
+        <dl>
+          {m.measuredLoss !== undefined && m.delta !== undefined && (
+            <>
+              <div>
+                <dt>Pérdida medida (Tx − Rx)</dt>
+                <dd>{number(m.measuredLoss)} dB</dd>
+              </div>
+              <div>
+                <dt>Pérdida calculada</dt>
+                <dd>{number(m.calculatedLoss)} dB</dd>
+              </div>
+              <div>
+                <dt>Diferencia (Δ)</dt>
+                <dd>{number(m.delta)} dB</dd>
+              </div>
+            </>
+          )}
+          {m.rx !== undefined && (
+            <div>
+              <dt>Nivel recibido</dt>
+              <dd>{dbm(m.rx)}</dd>
+            </div>
+          )}
+        </dl>
+        {m.verdict && (
+          <p
+            className={`link-verdict ${m.verdict === 'consistent' ? 'link-verdict-ok' : 'link-verdict-bad'}`}
+          >
+            {verdictText[m.verdict]}
+          </p>
+        )}
+        {status && (
+          <span className={`link-chip link-chip-${status.tone}`}>
+            <status.Icon size={15} aria-hidden="true" />
+            {status.label}
+          </span>
+        )}
+      </div>
+    );
   }
   const losses = result.valid ? result.byLocation : {};
   const splitAssumptions: Record<number, number> = {
@@ -377,7 +495,7 @@ export default function Calculator() {
             disabled={!result.valid}
             onClick={() => {
               try {
-                downloadScenario(getValues());
+                downloadScenario(sanitizeLinkInputs(getValues()));
               } catch {
                 showError();
               }
@@ -511,7 +629,7 @@ export default function Calculator() {
                   stage={displayedStage}
                   title={locations[displayedStage]}
                   description={descriptions[displayedStage]}
-                  scenario={form}
+                  scenario={clean}
                   result={result}
                   preview={previewed !== null}
                   onReferences={() => {
@@ -519,7 +637,7 @@ export default function Calculator() {
                     setTab('references');
                   }}
                 />
-                <BudgetFormulaPanel scenario={form} result={result} />
+                <BudgetFormulaPanel scenario={clean} result={result} />
               </section>
               <aside
                 id="budget-results"
@@ -587,15 +705,123 @@ export default function Calculator() {
                 {result.valid && (
                   <section className="link-card" data-testid="bidirectional-link">
                     <h3>Enlace bidireccional</h3>
+                    <fieldset className="mode-fieldset">
+                      <legend>Modo de cálculo del enlace</legend>
+                      {LINK_MODES.map((m) => (
+                        <label className="mode-option" key={m.id}>
+                          <input type="radio" value={m.id} {...register('linkMode')} />
+                          <span>
+                            <strong>{m.label}</strong>
+                            <small>{m.hint}</small>
+                          </span>
+                        </label>
+                      ))}
+                    </fieldset>
                     {link.valid && link.available ? (
                       <>
-                        {linkRow(link.downstream)}
-                        {linkRow(link.upstream)}
-                        <p
-                          className={`link-verdict ${link.ok ? 'link-verdict-ok' : 'link-verdict-bad'}`}
-                        >
-                          {linkVerdict()}
-                        </p>
+                        {mode === 'conservative' && (
+                          <>
+                            {linkRow(link.downstream)}
+                            {linkRow(link.upstream)}
+                            <p
+                              className={`link-verdict ${link.ok ? 'link-verdict-ok' : 'link-verdict-bad'}`}
+                            >
+                              {linkVerdict(link)}
+                            </p>
+                          </>
+                        )}
+                        {mode === 'nominal' && (
+                          <>
+                            <fieldset className="power-fieldset">
+                              <legend>Potencia típica de transmisión (dBm)</legend>
+                              <div className="power-grid">
+                                <DbmField
+                                  label="OLT · potencia típica de transmisión (dBm)"
+                                  placeholder="p. ej. 3"
+                                  registration={register('nominal.oltTx', { valueAsNumber: true })}
+                                />
+                                <DbmField
+                                  label="ONU · potencia típica de transmisión (dBm)"
+                                  placeholder="p. ej. 3"
+                                  registration={register('nominal.onuTx', { valueAsNumber: true })}
+                                />
+                              </div>
+                            </fieldset>
+                            {link.nominal ? (
+                              <>
+                                {linkRow(link.nominal.downstream, true)}
+                                {linkRow(link.nominal.upstream, true)}
+                                <p
+                                  className={`link-verdict ${link.nominal.downstream.status === 'ok' && link.nominal.upstream.status === 'ok' ? 'link-verdict-ok' : 'link-verdict-bad'}`}
+                                >
+                                  {linkVerdict(link.nominal)}
+                                </p>
+                              </>
+                            ) : (
+                              <p className="field-note">
+                                Introduce la potencia típica del fabricante o de tus mediciones; las
+                                hojas de datos solo publican mínimo y máximo.
+                              </p>
+                            )}
+                          </>
+                        )}
+                        {mode === 'measured' && (
+                          <>
+                            <fieldset className="power-fieldset">
+                              <legend>Lecturas del enlace existente (dBm)</legend>
+                              <div className="power-grid">
+                                <DbmField
+                                  label="OLT Tx (dBm)"
+                                  registration={register('measured.olt.tx', {
+                                    valueAsNumber: true,
+                                  })}
+                                />
+                                <DbmField
+                                  label="OLT Rx (dBm, por ONU)"
+                                  registration={register('measured.olt.rx', {
+                                    valueAsNumber: true,
+                                  })}
+                                />
+                                <DbmField
+                                  label="ONU Tx (dBm)"
+                                  registration={register('measured.onu.tx', {
+                                    valueAsNumber: true,
+                                  })}
+                                />
+                                <DbmField
+                                  label="ONU Rx (dBm)"
+                                  registration={register('measured.onu.rx', {
+                                    valueAsNumber: true,
+                                  })}
+                                />
+                                <NumberField
+                                  label="Exactitud de la lectura (dB)"
+                                  unit="dB"
+                                  step="0.1"
+                                  registration={register('measured.uncertainty', {
+                                    valueAsNumber: true,
+                                  })}
+                                />
+                              </div>
+                              <p className="field-note">
+                                ≈3 dB si lees el equipo (DDM/OMCI); ≈0,5 dB con medidor de potencia
+                                calibrado.
+                              </p>
+                            </fieldset>
+                            {link.measured &&
+                            (link.measured.downstream || link.measured.upstream) ? (
+                              <>
+                                {link.measured.downstream && measuredRow(link.measured.downstream)}
+                                {link.measured.upstream && measuredRow(link.measured.upstream)}
+                              </>
+                            ) : (
+                              <p className="field-note">
+                                Introduce al menos una lectura (Tx y Rx de un sentido) para
+                                compararla con el cálculo.
+                              </p>
+                            )}
+                          </>
+                        )}
                       </>
                     ) : (
                       <p className="field-note">
@@ -675,7 +901,7 @@ export default function Calculator() {
                   Un EDFA de banda C no amplifica 1490/1310 nm; para extender el alcance se usa un
                   extensor OA/SOA u OEO (UIT-T G.984.6). No entra en el cálculo.
                 </p>
-                <LinkBlockDiagram scenario={form} showExtender={showExtender} />
+                <LinkBlockDiagram scenario={clean} showExtender={showExtender} />
               </div>
             </section>
             <section className="panel parameters" id="parameters" tabIndex={-1}>
@@ -696,6 +922,7 @@ export default function Calculator() {
                     >
                       <option value="B+">GPON B+ · 13–28 dB</option>
                       <option value="C+">GPON C+ · 17–32 dB</option>
+                      <option value="D">GPON D (UIT-T, informativo) · 20–35 dB</option>
                       <option value="custom">Límites de equipo personalizados</option>
                     </select>
                   </label>
@@ -737,14 +964,26 @@ export default function Calculator() {
                 <p className="field-note">
                   {form.opticalClass === 'custom'
                     ? 'Los límites personalizados son supuestos editables: verifica las fichas de la OLT/ONT antes de usarlos.'
-                    : 'ITU-T G.984.2 (2019): B+ tabla A.2; C+ tabla V.3 (apéndice informativo). Son intervalos ODN, no una combinación de equipos homologada.'}
+                    : 'ITU-T G.984.2 (2019): B+ tabla A.2; C+ tabla V.3 y D tabla V.4 (apéndice informativo). Son intervalos ODN, no una combinación de equipos homologada.'}
+                </p>
+                <p className="field-note">
+                  “C++” no es una clase de la UIT-T: es una etiqueta de fabricantes con rangos
+                  distintos. Para ese módulo usa «personalizado» con los datos de su hoja de datos
+                  (UIT-T G.984.2 define B+, C+ y D).
+                </p>
+                <p className="field-note">
+                  C+ y D suponen FEC (BER previo 10⁻⁴); B+ se especifica para BER 10⁻¹⁰.
                 </p>
                 <fieldset className="power-fieldset">
                   <legend>Potencias de los transceptores (dBm)</legend>
                   <p className="field-note">
                     dBm es potencia absoluta; la penalización de camino va en dB. Valores por
-                    defecto de ITU-T G.984.2 (B+: tabla A.1; C+: tabla V.1). Solo se editan con el
-                    perfil personalizado; verifica la hoja de datos del SFP/ONT.
+                    defecto de ITU-T G.984.2 (B+: tabla A.1; C+: tabla V.1; D: tabla V.2). Solo se
+                    editan con el perfil personalizado; verifica la hoja de datos del SFP/ONT.
+                  </p>
+                  <p className="field-note">
+                    32 dB (presupuesto, pérdida) no es −32 dBm (sensibilidad): la sensibilidad es un
+                    nivel de potencia absoluto; el presupuesto es una diferencia entre niveles.
                   </p>
                   <div className="power-grid">
                     {POWER_FIELDS.map((field) => (
@@ -987,7 +1226,7 @@ export default function Calculator() {
                     {saved.map((scenario, i) => (
                       <div key={`${scenario.name}-${i}`}>
                         <strong>{scenario.name}</strong>
-                        <Button onClick={() => reset(withPower(structuredClone(scenario)))}>
+                        <Button onClick={() => reset(prepare(structuredClone(scenario)))}>
                           Cargar
                         </Button>
                         <Button onClick={() => setCompare(scenario)}>
@@ -1099,6 +1338,29 @@ export default function Calculator() {
                   sola fibra mediante multiplexación por longitud de onda (WDM).
                 </p>
               </article>
+              <article data-testid="modes-note">
+                <h3>Teórico, conservador y medido</h3>
+                <p>
+                  Hay tres formas de calcular el enlace: <strong>conservador</strong> (Tx mínima
+                  garantizada, sensibilidad y pérdidas máximas), <strong>nominal</strong> (con la
+                  potencia típica que tú introduces) y <strong>medido</strong> (lecturas de un
+                  enlace ya instalado comparadas con la pérdida calculada).
+                </p>
+                <p>
+                  Los límites de la norma son valores garantizados de peor caso que ya incluyen
+                  temperatura y envejecimiento (UIT-T G.984.2, 8.2). Un módulo real transmite dentro
+                  del intervalo; las hojas de datos no publican un valor típico.
+                </p>
+                <p>32 dB (presupuesto, pérdida) no es −32 dBm (sensibilidad).</p>
+                <p>
+                  Lectura del equipo: ±2–3 dB (G.984.2 Anexo B; SFF-8472); certifica con un medidor
+                  calibrado.
+                </p>
+                <p>
+                  La reserva (≈3 dB según la FOA) cubre la degradación del enlace; el envejecimiento
+                  del transceptor ya está en los límites, no lo cuentes dos veces.
+                </p>
+              </article>
               <article>
                 <h3>Prueba un segundo diseño</h3>
                 <p>
@@ -1128,6 +1390,14 @@ export default function Calculator() {
                 [
                   'Potencia recibida (Prx)',
                   'Potencia en dBm que llega al receptor: Prx = Ptx − pérdida. Debe estar entre la sensibilidad y la sobrecarga.',
+                ],
+                [
+                  'Sensibilidad vs presupuesto',
+                  'La sensibilidad es un nivel absoluto en dBm (p. ej. −28 dBm); el presupuesto es una pérdida en dB (p. ej. 28 dB). 32 dB no es −32 dBm.',
+                ],
+                [
+                  'Mínimo garantizado vs típico',
+                  'La norma y las hojas de datos garantizan un mínimo y un máximo de potencia; el valor típico no se publica y debe medirlo o aportarlo el usuario.',
                 ],
                 ['SC/APC', 'Formato de conector óptico de contacto físico angular.'],
               ].map(([term, definition]) => (
@@ -1180,7 +1450,7 @@ export default function Calculator() {
         <ReportPreviewModal
           open={previewOpen}
           onOpenChange={setPreviewOpen}
-          scenario={form}
+          scenario={clean}
           result={result}
           info={reportInfo}
           generatedAt={reportDate}

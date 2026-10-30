@@ -5,6 +5,8 @@ import {
   POWER_PRESETS,
   presetPower,
   type LinkDirection,
+  type MeasuredDirection,
+  type MeasuredVerdict,
   type PowerParameters,
   type Calculation,
   type Mechanism,
@@ -39,6 +41,104 @@ const linkStatusLabels: Record<LinkDirection['status'], string> = {
   overload: 'Sobrecarga',
 };
 
+const modeLabels = {
+  conservative: 'conservador',
+  nominal: 'nominal',
+  measured: 'medido',
+} as const;
+const verdictLabels: Record<MeasuredVerdict, string> = {
+  consistent: 'Coherente con el cálculo',
+  higher:
+    'La pérdida real es mayor que la calculada: limpiar e inspeccionar conectores y revisar curvaturas',
+  lower: 'La pérdida real es menor que la calculada: revisar supuestos',
+};
+const rxStatusLabels = {
+  ok: 'Cumple',
+  'below-sensitivity': 'Por debajo de la sensibilidad',
+  overload: 'Sobrecarga',
+} as const;
+const directionLabels = {
+  downstream: '↓ 1490 nm OLT → ONU',
+  upstream: '↑ 1310 nm ONU → OLT',
+} as const;
+const dbmOrDash = (value: number | undefined) => (value === undefined ? '—' : signed(value));
+
+function DirectionTable({ rows }: { rows: readonly LinkDirection[] }) {
+  return (
+    <table className="report-table">
+      <thead>
+        <tr>
+          <th>Sentido</th>
+          <th className="num">Pérdida (dB)</th>
+          <th className="num">Ptx mín … máx (dBm)</th>
+          <th className="num">Prx mín … máx (dBm)</th>
+          <th className="num">Sensibilidad + penalización (dBm)</th>
+          <th className="num">Sobrecarga (dBm)</th>
+          <th className="num">Margen tras reserva (dB)</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.direction}>
+            <td>{directionLabels[row.direction]}</td>
+            <td className="num">{nf(row.loss)}</td>
+            <td className="num">{range(row.txMin, row.txMax)}</td>
+            <td className="num">{range(row.prxMin, row.prxMax)}</td>
+            <td className="num">
+              {signed(row.sensitivity)} + {nf(row.penalty)}
+            </td>
+            <td className="num">{signed(row.overload)}</td>
+            <td className="num">{signed(row.margin)}</td>
+            <td>{linkStatusLabels[row.status]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function MeasuredTable({
+  rows,
+  uncertainty,
+}: {
+  rows: readonly MeasuredDirection[];
+  uncertainty: number;
+}) {
+  return (
+    <table className="report-table">
+      <thead>
+        <tr>
+          <th>Sentido</th>
+          <th className="num">Tx (dBm)</th>
+          <th className="num">Rx (dBm)</th>
+          <th className="num">Pérdida medida (dB)</th>
+          <th className="num">Pérdida calculada (dB)</th>
+          <th className="num">Δ (dB)</th>
+          <th>Veredicto</th>
+          <th>Estado Rx</th>
+          <th className="num">Incertidumbre (dB)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.direction}>
+            <td>{directionLabels[row.direction]}</td>
+            <td className="num">{dbmOrDash(row.tx)}</td>
+            <td className="num">{dbmOrDash(row.rx)}</td>
+            <td className="num">{row.measuredLoss === undefined ? '—' : nf(row.measuredLoss)}</td>
+            <td className="num">{nf(row.calculatedLoss)}</td>
+            <td className="num">{row.delta === undefined ? '—' : signed(row.delta)}</td>
+            <td>{row.verdict ? verdictLabels[row.verdict] : '—'}</td>
+            <td>{row.rxStatus ? rxStatusLabels[row.rxStatus] : '—'}</td>
+            <td className="num">±{nf(uncertainty)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 /** Cite the standard table only while the values still equal the class preset. */
 function powerSource(scenario: Scenario, power: PowerParameters): string {
   const cls = scenario.opticalClass;
@@ -66,6 +166,12 @@ export default function Report({
 }: ReportProps) {
   const members = info.members.filter((member) => member.name.trim());
   const link = result.valid ? calculateLink(scenario) : null;
+  const measuredRows: MeasuredDirection[] =
+    link?.valid && link.available && link.measured
+      ? [link.measured.downstream, link.measured.upstream].filter(
+          (row): row is MeasuredDirection => row !== undefined,
+        )
+      : [];
   const sharedLine = info.sharedProgram && (info.program.trim() || info.ficha.trim());
   return (
     <div className="report-sheet" data-testid="report-sheet">
@@ -170,41 +276,23 @@ export default function Report({
             <h2>2. Enlace bidireccional (potencias)</h2>
             {link?.valid && link.available ? (
               <>
-                <table className="report-table">
-                  <thead>
-                    <tr>
-                      <th>Sentido</th>
-                      <th className="num">Pérdida (dB)</th>
-                      <th className="num">Ptx mín … máx (dBm)</th>
-                      <th className="num">Prx mín … máx (dBm)</th>
-                      <th className="num">Sensibilidad + penalización (dBm)</th>
-                      <th className="num">Sobrecarga (dBm)</th>
-                      <th className="num">Margen tras reserva (dB)</th>
-                      <th>Estado</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(
-                      [
-                        ['↓ 1490 nm OLT → ONU', link.downstream],
-                        ['↑ 1310 nm ONU → OLT', link.upstream],
-                      ] as const
-                    ).map(([label, row]) => (
-                      <tr key={row.direction}>
-                        <td>{label}</td>
-                        <td className="num">{nf(row.loss)}</td>
-                        <td className="num">{range(row.txMin, row.txMax)}</td>
-                        <td className="num">{range(row.prxMin, row.prxMax)}</td>
-                        <td className="num">
-                          {signed(row.sensitivity)} + {nf(row.penalty)}
-                        </td>
-                        <td className="num">{signed(row.overload)}</td>
-                        <td className="num">{signed(row.margin)}</td>
-                        <td>{linkStatusLabels[row.status]}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <p className="report-note">
+                  Modo: {modeLabels[scenario.linkMode ?? 'conservative']}
+                </p>
+                <p className="report-note">Peor caso garantizado (conservador)</p>
+                <DirectionTable rows={[link.downstream, link.upstream]} />
+                {link.nominal && (
+                  <>
+                    <h3>Potencia típica (nominal)</h3>
+                    <DirectionTable rows={[link.nominal.downstream, link.nominal.upstream]} />
+                  </>
+                )}
+                {measuredRows.length > 0 && link.measured && (
+                  <>
+                    <h3>Lecturas medidas del enlace existente</h3>
+                    <MeasuredTable rows={measuredRows} uncertainty={link.measured.uncertainty} />
+                  </>
+                )}
                 <p className="report-note">Potencias: {powerSource(scenario, link.power)}</p>
                 <p className="report-note">
                   {link.ok
@@ -214,6 +302,24 @@ export default function Report({
                 <div data-pdf-keep="true">
                   <LinkBlockDiagram scenario={scenario} />
                 </div>
+                {(scenario.opticalClass === 'C+' || scenario.opticalClass === 'D') && (
+                  <p className="report-note">
+                    Sensibilidad especificada con FEC (BER previo 10⁻⁴).
+                  </p>
+                )}
+                <p className="report-note">
+                  Los límites de la norma son valores garantizados de peor caso que incluyen
+                  temperatura y envejecimiento (UIT-T G.984.2, 8.2).
+                </p>
+                <p className="report-note">
+                  “C++” no es una clase de la UIT-T; usa «personalizado» con la hoja de datos del
+                  fabricante.
+                </p>
+                <p className="report-note">32 dB (pérdida máxima) no es −32 dBm (sensibilidad).</p>
+                <p className="report-note">
+                  Las lecturas del equipo (DDM/OMCI) tienen ±2–3 dB; certificar requiere un medidor
+                  calibrado.
+                </p>
                 <p className="report-note">dBm = potencia absoluta; dB = pérdida o razón.</p>
                 <p className="report-note">
                   0,5 dB por par acoplado, no por conector; el conector del puerto del SFP forma
@@ -389,9 +495,9 @@ export default function Report({
           </li>
           <li>
             El presupuesto B es la ventana de pérdida del perfil óptico: B+ de 13 a 28 dB (ITU-T
-            G.984.2, anexo A, tabla A.2) y C+ de 17 a 32 dB (apéndice V, tabla V.3, informativo), o
-            límites personalizados. Son intervalos de la red de distribución óptica, no una
-            combinación de equipos homologada.
+            G.984.2, anexo A, tabla A.2), C+ de 17 a 32 dB (apéndice V, tabla V.3, informativo) y D
+            de 20 a 35 dB (tabla V.4, informativo), o límites personalizados. Son intervalos de la
+            red de distribución óptica, no una combinación de equipos homologada.
           </li>
           <li>
             Se comprueban el mínimo y el máximo de pérdida, no solo que el margen sea positivo: B

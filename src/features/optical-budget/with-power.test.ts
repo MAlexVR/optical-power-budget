@@ -12,6 +12,7 @@ describe('withPower', () => {
   it('fills the class preset when power is missing', () => {
     expect(withPower(legacy('B+')).power).toEqual(presetPower('B+'));
     expect(withPower(legacy('C+')).power).toEqual(presetPower('C+'));
+    expect(withPower(legacy('D')).power).toEqual(presetPower('D'));
   });
 
   it('falls back to the B+ values for a custom class without power', () => {

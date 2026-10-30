@@ -2626,3 +2626,24 @@ legend + .field-note {
     padding: 0 16px 18px;
   }
 }
+
+/* ---- Link calculation modes ---- */
+.mode-fieldset {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 6px;
+}
+.mode-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+}
+.mode-option span {
+  display: grid;
+  gap: 1px;
+}
+.mode-option small {
+  color: var(--muted);
+}

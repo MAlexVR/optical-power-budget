@@ -17,7 +17,7 @@ const concepts = [
   ],
   [
     'Un sentido y una longitud de onda',
-    'Cada escenario modela una dirección (descendente 1490 nm o ascendente 1310 nm). La superposición de vídeo en 1550 nm no se certifica.',
+    'La ventana de pérdida se comprueba en un sentido (descendente 1490 nm o ascendente 1310 nm) y la potencia recibida en dBm se evalúa en ambos. La superposición de vídeo en 1550 nm no se certifica.',
   ],
   [
     'Clases B+ / C+',

@@ -48,11 +48,19 @@ Pasa el cursor sobre un equipo para ver un recuadro centrado y una etiqueta con 
 
 Estado, pérdida total (22,10 dB frente al límite de 28 dB), margen restante (2,90 dB) y reserva de ingeniería (3,00 dB, un margen aparte). El desglose se agrupa por mecanismo o por ubicación.
 
+![Enlace bidireccional](images/04b-enlace-bidireccional.png)
+
+La tarjeta «Enlace bidireccional» calcula la potencia recibida en dBm hacia abajo (1490 nm, OLT → ONU) y hacia arriba (1310 nm, ONU → OLT) frente a la sensibilidad (más la penalización de camino) y la sobrecarga del receptor. «Modo de cálculo del enlace»: **Conservador** (mínimo garantizado), **Nominal** (potencia típica que introduces) y **Medido** (lecturas de un enlace existente; compara la pérdida medida, Tx − Rx, con la calculada). Una pérdida real mayor suele indicar conectores sucios o curvaturas. Recuerda: 32 dB (presupuesto) no es −32 dBm (sensibilidad).
+
+![Diagrama de bloques del enlace](images/04c-diagrama-de-bloques.png)
+
+El diagrama de bloques (referencia UIT-T G.984.1, Fig. 2) muestra los equipos, los puntos S/R, la pérdida por tramo y el nivel de potencia; el extensor de alcance (OA/SOA u OEO, G.984.6) es informativo: un EDFA no amplifica 1490 ni 1310 nm.
+
 ## 5. Editar los parámetros
 
 ![Parámetros](images/05-parametros.png)
 
-Elige el perfil óptico, el sentido y la reserva, y edita las fibras, los conectores, los empalmes y los splitters. Cada tarjeta muestra la pérdida de su sección. La potencia de salida del SFP del OLT no se ingresa: ya está incorporada en la ventana de pérdida del perfil (ver [metodología](calculation-methodology.md#potencia-de-salida-del-transmisor-sfpolt)).
+Elige el perfil óptico, el sentido y la reserva, y edita las fibras, los conectores, los empalmes y los splitters. Cada tarjeta muestra la pérdida de su sección. Las potencias de transmisión, la sensibilidad y la sobrecarga de la OLT y la ONU (en dBm) se muestran en «Potencias de los transceptores»: B+, C+ y D usan los valores de la UIT-T G.984.2 y solo el perfil personalizado los deja editar («C++» no es una clase de la UIT-T: usa «personalizado» con la hoja de datos). Cada par acoplado de conectores cuenta 0,5 dB, no cada conector.
 
 ## 6. Barra de herramientas
 

@@ -61,6 +61,11 @@ export const OPTICAL_CLASSES = {
     max: 32,
     source: 'ITU-T G.984.2 (08/2019), Apéndice V, Tabla V.3, p. 39 (informativo)',
   },
+  D: {
+    min: 20,
+    max: 35,
+    source: 'ITU-T G.984.2 (08/2019), Apéndice V, Tabla V.4, p. 40 (informativo)',
+  },
 } as const;
 
 const dbm = z.number().finite().min(-60).max(30);
@@ -84,12 +89,21 @@ const powerSchema = z.strictObject({
 });
 export type PowerParameters = z.infer<typeof powerSchema>;
 
+const reading = z.strictObject({ tx: dbm.optional(), rx: dbm.optional() });
+const measuredSchema = z.strictObject({
+  olt: reading,
+  onu: reading,
+  /** Combined reading accuracy in dB (about 3 dB for DDM/OMCI, about 0.5 dB for a power meter). */
+  uncertainty: z.number().finite().min(0).max(10),
+});
+export type MeasuredReadings = z.infer<typeof measuredSchema>;
+
 /**
  * Mean launched power, receiver sensitivity/overload and optical path penalty at 2.488 Gbit/s
  * downstream (1490 nm, OLT to ONU) and 1.244 Gbit/s upstream (1310 nm, ONU to OLT). Sensitivity is
  * specified at the receiver reference point and the path penalty is allocated separately.
  */
-export const POWER_PRESETS: Record<'B+' | 'C+', PowerParameters & { source: string }> = {
+export const POWER_PRESETS: Record<'B+' | 'C+' | 'D', PowerParameters & { source: string }> = {
   'B+': {
     olt: { txMin: 1.5, txMax: 5, rxSensitivity: -28, rxOverload: -8 },
     onu: { txMin: 0.5, txMax: 5, rxSensitivity: -27, rxOverload: -8 },
@@ -102,10 +116,16 @@ export const POWER_PRESETS: Record<'B+' | 'C+', PowerParameters & { source: stri
     pathPenalty: { downstream: 1, upstream: 0.5 },
     source: 'ITU-T G.984.2 (08/2019), Apéndice V, Tabla V.1, p. 38 (informativo)',
   },
+  D: {
+    olt: { txMin: 6, txMax: 10, rxSensitivity: -35, rxOverload: -15 },
+    onu: { txMin: 0.5, txMax: 5, rxSensitivity: -30, rxOverload: -8 },
+    pathPenalty: { downstream: 1, upstream: 0.5 },
+    source: 'ITU-T G.984.2 (08/2019), Apéndice V, Tabla V.2, p. 39 (informativo)',
+  },
 };
 
 /** A fresh editable copy of the preset values (without the source note). */
-export function presetPower(opticalClass: 'B+' | 'C+'): PowerParameters {
+export function presetPower(opticalClass: 'B+' | 'C+' | 'D'): PowerParameters {
   const { source: _source, ...values } = POWER_PRESETS[opticalClass];
   void _source;
   return structuredClone(values);
@@ -120,7 +140,7 @@ export const scenarioSchema = z
     name: z.string().trim().min(1).max(120),
     direction: z.enum(['downstream', 'upstream']),
     wavelength: z.union([z.literal(1310), z.literal(1490), z.literal(1550)]),
-    opticalClass: z.enum(['B+', 'C+', 'custom']),
+    opticalClass: z.enum(['B+', 'C+', 'D', 'custom']),
     minBudget: nonnegative(100),
     maxBudget: nonnegative(100),
     reserve: nonnegative(100),
@@ -128,6 +148,12 @@ export const scenarioSchema = z
     connections: z.array(connectionSchema).max(200),
     splitters: z.array(splitterSchema).min(1).max(2),
     power: powerSchema.optional(),
+    /** Which result the UI foregrounds; every available mode is always computed. */
+    linkMode: z.enum(['conservative', 'nominal', 'measured']).optional(),
+    /** Typical (datasheet or field) transmit power; must lie inside the guaranteed range. */
+    nominal: z.strictObject({ oltTx: dbm, onuTx: dbm }).optional(),
+    /** Readings from a power meter, OLT/ONU diagnostics (DDM/OMCI) of an existing link. */
+    measured: measuredSchema.optional(),
   })
   .superRefine((scenario, context) => {
     scenario.splitters.forEach((splitter, index) => {
@@ -198,6 +224,26 @@ export const scenarioSchema = z
             path: ['power'],
             message: `${scenario.opticalClass} requiere las potencias de la Tabla de la UIT-T G.984.2. Usa «personalizado» para otros transceptores.`,
           });
+        }
+      }
+    }
+
+    if (scenario.nominal) {
+      const resolvedRange =
+        scenario.power ??
+        (scenario.opticalClass === 'custom' ? null : presetPower(scenario.opticalClass));
+      if (resolvedRange) {
+        for (const [equipment, value, range] of [
+          ['oltTx', scenario.nominal.oltTx, resolvedRange.olt],
+          ['onuTx', scenario.nominal.onuTx, resolvedRange.onu],
+        ] as const) {
+          if (value < range.txMin || value > range.txMax) {
+            context.addIssue({
+              code: 'custom',
+              path: ['nominal', equipment],
+              message: `La potencia nominal debe estar dentro del intervalo garantizado ${range.txMin}…${range.txMax} dBm.`,
+            });
+          }
         }
       }
     }
@@ -429,7 +475,37 @@ export type LinkCalculation =
       downstream: LinkDirection;
       upstream: LinkDirection;
       ok: boolean;
+      /** Typical transmit power instead of the guaranteed minimum (only when provided). */
+      nominal?: { downstream: LinkDirection; upstream: LinkDirection };
+      /** Readings of an existing link compared with the calculated loss (only when provided). */
+      measured?: {
+        uncertainty: number;
+        downstream?: MeasuredDirection;
+        upstream?: MeasuredDirection;
+      };
     };
+
+type LinkCalculationMeasured = {
+  uncertainty: number;
+  downstream?: MeasuredDirection;
+  upstream?: MeasuredDirection;
+};
+
+export type MeasuredVerdict = 'consistent' | 'higher' | 'lower';
+export type MeasuredDirection = {
+  direction: 'downstream' | 'upstream';
+  tx?: number;
+  rx?: number;
+  /** Tx − Rx when both readings exist (dB). */
+  measuredLoss?: number;
+  calculatedLoss: number;
+  /** measuredLoss − calculatedLoss (dB). */
+  delta?: number;
+  /** Outside the reading uncertainty the measured loss is higher/lower than calculated. */
+  verdict?: MeasuredVerdict;
+  /** The measured receive level against sensitivity (+ path penalty) and overload. */
+  rxStatus?: 'ok' | 'below-sensitivity' | 'overload';
+};
 
 const WAVELENGTH = { downstream: 1490, upstream: 1310 } as const;
 
@@ -501,13 +577,62 @@ export function calculateLink(input: unknown): LinkCalculation {
   const scenario = parsed.data;
   const resolved = resolvePower(scenario);
   if (!resolved) return { valid: true, available: false };
-  const downstream = evaluate(
-    'downstream',
-    lossAt(scenario, 1490),
-    resolved.power,
-    scenario.reserve,
-  );
-  const upstream = evaluate('upstream', lossAt(scenario, 1310), resolved.power, scenario.reserve);
+  const lossDown = lossAt(scenario, 1490);
+  const lossUp = lossAt(scenario, 1310);
+  const downstream = evaluate('downstream', lossDown, resolved.power, scenario.reserve);
+  const upstream = evaluate('upstream', lossUp, resolved.power, scenario.reserve);
+
+  let nominal: { downstream: LinkDirection; upstream: LinkDirection } | undefined;
+  if (scenario.nominal) {
+    const { oltTx, onuTx } = scenario.nominal;
+    const typical: PowerParameters = {
+      ...resolved.power,
+      olt: { ...resolved.power.olt, txMin: oltTx, txMax: oltTx },
+      onu: { ...resolved.power.onu, txMin: onuTx, txMax: onuTx },
+    };
+    nominal = {
+      downstream: evaluate('downstream', lossDown, typical, scenario.reserve),
+      upstream: evaluate('upstream', lossUp, typical, scenario.reserve),
+    };
+  }
+
+  let measured: LinkCalculationMeasured | undefined;
+  if (scenario.measured) {
+    const { olt, onu, uncertainty } = scenario.measured;
+    const direction = (
+      name: 'downstream' | 'upstream',
+      tx: number | undefined,
+      rx: number | undefined,
+      calculatedLoss: number,
+    ): MeasuredDirection | undefined => {
+      if (tx === undefined && rx === undefined) return undefined;
+      const receiver = name === 'downstream' ? resolved.power.onu : resolved.power.olt;
+      const result: MeasuredDirection = { direction: name, tx, rx, calculatedLoss };
+      if (tx !== undefined && rx !== undefined) {
+        result.measuredLoss = tx - rx;
+        result.delta = normalizeZero(result.measuredLoss - calculatedLoss);
+        result.verdict =
+          Math.abs(result.delta) <= uncertainty + COMPARISON_EPSILON
+            ? 'consistent'
+            : result.delta > 0
+              ? 'higher'
+              : 'lower';
+      }
+      if (rx !== undefined) {
+        const required = receiver.rxSensitivity + resolved.power.pathPenalty[name];
+        if (rx < required - COMPARISON_EPSILON) result.rxStatus = 'below-sensitivity';
+        else if (rx > receiver.rxOverload + COMPARISON_EPSILON) result.rxStatus = 'overload';
+        else result.rxStatus = 'ok';
+      }
+      return result;
+    };
+    measured = {
+      uncertainty,
+      downstream: direction('downstream', olt.tx, onu.rx, lossDown),
+      upstream: direction('upstream', onu.tx, olt.rx, lossUp),
+    };
+  }
+
   return {
     valid: true,
     available: true,
@@ -516,6 +641,8 @@ export function calculateLink(input: unknown): LinkCalculation {
     downstream,
     upstream,
     ok: downstream.status === 'ok' && upstream.status === 'ok',
+    ...(nominal ? { nominal } : {}),
+    ...(measured ? { measured } : {}),
   };
 }
 

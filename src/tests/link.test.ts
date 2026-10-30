@@ -5,6 +5,7 @@ import {
   calculate,
   calculateLink,
   powerProfile,
+  presetPower,
   scenarioSchema,
   type Scenario,
 } from '@/domain/optical-budget';
@@ -168,5 +169,118 @@ describe('bidirectional power link', () => {
   it('never invents a link for an invalid scenario', () => {
     const link = calculateLink({ ...DEFAULT_SCENARIO, fibres: [] });
     expect(link.valid).toBe(false);
+  });
+});
+
+describe('calculation modes: nominal and measured', () => {
+  const withNominal = (): Scenario => {
+    const scenario = clone();
+    scenario.nominal = { oltTx: 3, onuTx: 2 };
+    return scenario;
+  };
+
+  it('evaluates a nominal (typical) transmit power next to the guaranteed worst case', () => {
+    const link = calculateLink(withNominal());
+    if (!link.valid || !link.available || !link.nominal) throw new Error('expected nominal');
+    expect(link.nominal.downstream.prxMin).toBeCloseTo(3 - 22.1, 9);
+    expect(link.nominal.downstream.margin).toBeCloseTo(3 + 27 - 22.1 - 0.5 - 3, 9);
+    expect(link.nominal.upstream.prxMin).toBeCloseTo(2 - 22.6, 9);
+    expect(link.nominal.downstream.status).toBe('ok');
+    // The guaranteed worst case is unchanged by the nominal values.
+    expect(link.downstream.prxMin).toBeCloseTo(-20.6, 9);
+  });
+
+  it('rejects a nominal power outside the guaranteed transmit range', () => {
+    const low = clone();
+    low.nominal = { oltTx: 1, onuTx: 2 };
+    expect(scenarioSchema.safeParse(low).success).toBe(false);
+    const high = clone();
+    high.nominal = { oltTx: 3, onuTx: 6 };
+    expect(scenarioSchema.safeParse(high).success).toBe(false);
+  });
+
+  it('compares measured readings with the calculated loss in each direction', () => {
+    const scenario = clone();
+    scenario.measured = {
+      olt: { tx: 3, rx: -24 },
+      onu: { tx: 2, rx: -20.5 },
+      uncertainty: 0.5,
+    };
+    const link = calculateLink(scenario);
+    if (!link.valid || !link.available || !link.measured) throw new Error('expected measured');
+    // Downstream: OLT Tx 3 dBm -> ONU Rx -20.5 dBm = 23.5 dB measured vs 22.1 dB calculated.
+    expect(link.measured.downstream?.measuredLoss).toBeCloseTo(23.5, 9);
+    expect(link.measured.downstream?.calculatedLoss).toBeCloseTo(22.1, 9);
+    expect(link.measured.downstream?.delta).toBeCloseTo(1.4, 9);
+    expect(link.measured.downstream?.verdict).toBe('higher');
+    // Upstream: ONU Tx 2 dBm -> OLT Rx -24 dBm = 26 dB vs 22.6 dB calculated.
+    expect(link.measured.upstream?.measuredLoss).toBeCloseTo(26, 9);
+    expect(link.measured.upstream?.verdict).toBe('higher');
+    expect(link.measured.downstream?.rxStatus).toBe('ok');
+  });
+
+  it('treats a difference within the reading uncertainty as consistent', () => {
+    const scenario = clone();
+    scenario.measured = {
+      olt: { tx: 3 },
+      onu: { rx: -19.4 },
+      uncertainty: 3,
+    };
+    const link = calculateLink(scenario);
+    if (!link.valid || !link.available || !link.measured) throw new Error('expected measured');
+    expect(link.measured.downstream?.measuredLoss).toBeCloseTo(22.4, 9);
+    expect(link.measured.downstream?.verdict).toBe('consistent');
+    expect(link.measured.upstream).toBeUndefined();
+  });
+
+  it('flags a measured receive level below sensitivity or above overload', () => {
+    const scenario = clone();
+    scenario.measured = { olt: { rx: -29 }, onu: { rx: -7 }, uncertainty: 0.5 };
+    const link = calculateLink(scenario);
+    if (!link.valid || !link.available || !link.measured) throw new Error('expected measured');
+    expect(link.measured.upstream?.rxStatus).toBe('below-sensitivity'); // OLT Rx -29 < -28 + 0.5
+    expect(link.measured.downstream?.rxStatus).toBe('overload'); // ONU Rx -7 > -8
+    expect(link.measured.downstream?.measuredLoss).toBeUndefined();
+  });
+
+  it('accepts the optional mode field and keeps older scenarios valid', () => {
+    const scenario = withNominal();
+    scenario.linkMode = 'nominal';
+    expect(scenarioSchema.safeParse(scenario).success).toBe(true);
+    expect(scenarioSchema.safeParse({ ...scenario, linkMode: 'typical' }).success).toBe(false);
+    expect(scenarioSchema.safeParse(clone()).success).toBe(true);
+  });
+});
+
+describe('class D (ITU-T G.984.2 Appendix V, informative)', () => {
+  const classD = (): Scenario => {
+    const scenario = clone();
+    Object.assign(scenario, {
+      opticalClass: 'D',
+      minBudget: 20,
+      maxBudget: 35,
+      power: presetPower('D'),
+    });
+    return scenario;
+  };
+
+  it('uses the verified class D values and the 20–35 dB loss window', () => {
+    expect(POWER_PRESETS.D).toMatchObject({
+      olt: { txMin: 6, txMax: 10, rxSensitivity: -35, rxOverload: -15 },
+      onu: { txMin: 0.5, txMax: 5, rxSensitivity: -30, rxOverload: -8 },
+      pathPenalty: { downstream: 1, upstream: 0.5 },
+    });
+    expect(scenarioSchema.safeParse(classD()).success).toBe(true);
+    expect(scenarioSchema.safeParse({ ...classD(), maxBudget: 32 }).success).toBe(false);
+  });
+
+  it('evaluates class D links including the 15 dBm overload margin of the OLT receiver', () => {
+    const link = calculateLink(classD());
+    if (!link.valid || !link.available) throw new Error('expected valid');
+    expect(link.downstream.prxMin).toBeCloseTo(6 - 22.1, 9);
+    // ONU Rx overload is -8 dBm: 10 - 22.1 = -12.1 is fine.
+    expect(link.downstream.status).toBe('ok');
+    // OLT Rx overload is -15 dBm: ONU Tx max 5 - 22.6 = -17.6 is below the overload level.
+    expect(link.upstream.status).toBe('ok');
   });
 });

@@ -471,6 +471,52 @@ small {
 .invalid ul {
   padding-left: 16px;
 }
+.invalid-groups {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+.invalid-group h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a2433;
+}
+.invalid-group .section-number {
+  background: #fde3df;
+  color: #7a1d12;
+  font-weight: 700;
+}
+.invalid-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fde3df;
+  position: relative;
+}
+.invalid-dot::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: var(--red);
+}
+.invalid-group > ul {
+  margin: 0;
+  padding-left: 30px;
+  list-style: disc;
+}
+.invalid-group > ul > li > strong {
+  color: #1a2433;
+}
+.invalid-group li ul {
+  margin: 2px 0 6px;
+  padding-left: 18px;
+  list-style: circle;
+}
 .parameters {
   margin-top: 24px;
 }

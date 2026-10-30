@@ -711,12 +711,32 @@ export default function Calculator() {
                         cuanto todos los campos tengan un valor válido. Si prefieres empezar con
                         datos de prueba, usa «Cargar ejemplo».
                       </p>
-                      <ul>
-                        {problems.slice(0, 8).map((text) => (
-                          <li key={text}>{text}</li>
+                      <div className="invalid-groups">
+                        {problems.map((group) => (
+                          <section key={group.section} className="invalid-group">
+                            <h4>
+                              {group.number ? (
+                                <span className="section-number">{group.number}</span>
+                              ) : (
+                                <span className="invalid-dot" aria-hidden="true" />
+                              )}
+                              {group.title}
+                            </h4>
+                            <ul>
+                              {group.entries.map((entry) => (
+                                <li key={entry.place}>
+                                  <strong>{entry.place}</strong>
+                                  <ul>
+                                    {entry.actions.map((todo) => (
+                                      <li key={todo}>{todo}</li>
+                                    ))}
+                                  </ul>
+                                </li>
+                              ))}
+                            </ul>
+                          </section>
                         ))}
-                      </ul>
-                      {problems.length > 8 && <p>…y {problems.length - 8} lugares más.</p>}
+                      </div>
                     </div>
                   )}
                 </div>

@@ -208,9 +208,8 @@ export function Shrub({ t, s, size = 1, variant = 1 }: TreeSpec) {
         fill="#2f4a3a"
         fillOpacity={0.16}
       />
-      <Blob cx={px - 10 * size} cy={py - 8 * size} rx={14 * size} ry={10 * size} tone={tone} />
-      <Blob cx={px + 10 * size} cy={py - 9 * size} rx={14 * size} ry={10 * size} tone={tone} />
-      <Blob cx={px} cy={py - 15 * size} rx={13 * size} ry={10 * size} tone={tone} />
+      <Blob cx={px - 9 * size} cy={py - 8 * size} rx={14 * size} ry={10 * size} tone={tone} />
+      <Blob cx={px + 8 * size} cy={py - 11 * size} rx={14 * size} ry={11 * size} tone={tone} />
     </g>
   );
 }
@@ -221,7 +220,93 @@ export function shrubBox({ t, s, size = 1 }: TreeSpec): readonly [number, number
 }
 
 /** Wooden planter box (three faces) holding a small bush. */
-export function Planter({ t, s }: { t: number; s: number }) {
+const BLOSSOMS = [
+  { petal: '#d9453f', heart: '#f6d55c' },
+  { petal: '#f2c230', heart: '#d9822b' },
+  { petal: '#ec7fa8', heart: '#f6d55c' },
+  { petal: '#ffffff', heart: '#e8a93a' },
+  { petal: '#8a63c9', heart: '#f6d55c' },
+] as const;
+const BLOOM_SLOTS = [
+  [-12, 1],
+  [-6, -3],
+  [-1, 3],
+  [5, -2],
+  [10, 2],
+  [14, -3],
+  [-8, 5],
+  [2, -5],
+  [8, 5],
+] as const;
+
+/** Decorative cluster of tiny blossoms on short stems; colours are fixed, never data. */
+export function FlowerBed({
+  t,
+  s,
+  z = 0,
+  count = 6,
+  hue = 0,
+}: {
+  t: number;
+  s: number;
+  z?: number;
+  count?: number;
+  hue?: number;
+}) {
+  const [px, py] = screen(t, s, z);
+  const slots = BLOOM_SLOTS.slice(0, count);
+  const stems = slots
+    .map(([dx, dy]) => `M${n(px + dx)} ${n(py + dy + 1)}V${n(py + dy - 6)}`)
+    .join('');
+  const circle = (cx: number, cy: number, r: number) =>
+    `M${n(cx - r)} ${n(cy)}a${r} ${r} 0 1 0 ${n(2 * r)} 0a${r} ${r} 0 1 0 ${n(-2 * r)} 0Z`;
+  const petals = BLOSSOMS.map((blossom, colour) => ({
+    blossom,
+    d: slots
+      .map(([dx, dy], i) =>
+        (i + hue) % BLOSSOMS.length === colour ? circle(px + dx, py + dy - 8, 2.7) : '',
+      )
+      .join(''),
+  })).filter((group) => group.d);
+  return (
+    <g data-env="flowers">
+      <ellipse cx={px} cy={n(py + 1)} rx={17} ry={4} fill="#5fa76b" />
+      <path d={stems} stroke="#4c8a50" strokeWidth={0.9} fill="none" />
+      {petals.map(({ blossom, d }) => (
+        <path key={blossom.petal} d={d} fill={blossom.petal} stroke="#c9d1d6" strokeWidth={0.3} />
+      ))}
+      <path d={slots.map(([dx, dy]) => circle(px + dx, py + dy - 8, 1)).join('')} fill="#e8923a" />
+    </g>
+  );
+}
+
+export function flowerBox({ t, s, z = 0 }: { t: number; s: number; z?: number }) {
+  const [px, py] = screen(t, s, z);
+  return [n(px - 20), n(py - 16), n(px + 20), n(py + 6)] as const;
+}
+
+/** Park bench: slab seat, backrest and two legs, lying along the street. */
+export function Bench({ t, s }: { t: number; s: number }) {
+  const z = SIDEWALK_Z;
+  const t1 = t + 0.045;
+  const s1 = s + 0.1;
+  return (
+    <g data-env="bench">
+      <polygon points={faceAcross(t, t1, s1, z, z + 6)} fill="#7a5a44" />
+      <polygon points={faceAlong(t, s, s1, z, z + 6)} fill="#5f4534" />
+      <polygon points={faceAcross(t, t1, s, z + 8, z + 18)} fill="#b98a64" />
+      <polygon points={faceAlong(t1, s, s1, z + 6, z + 8)} fill="#8a6247" />
+      <polygon points={quad(t, t1, s, s1, z + 8)} fill="#d3a679" />
+    </g>
+  );
+}
+
+export function benchBox({ t, s }: { t: number; s: number }) {
+  const [px, py] = screen(t + 0.022, s + 0.05, SIDEWALK_Z);
+  return [n(px - 34), n(py - 26), n(px + 34), n(py + 8)] as const;
+}
+
+export function Planter({ t, s, hue = 0 }: { t: number; s: number; hue?: number }) {
   const along = 0.04;
   const across = 0.28;
   const z = SIDEWALK_Z;
@@ -237,7 +322,7 @@ export function Planter({ t, s }: { t: number; s: number }) {
         points={quad(t + 0.004, t1 - 0.004, s + 0.03, s1 - 0.03, z + height + 0.2)}
         fill="#6b5a45"
       />
-      <Shrub t={t + along / 2} s={s + across / 2} size={0.55} variant={0} />
+      <FlowerBed t={t + along / 2} s={s + across / 2} z={z + height} count={7} hue={hue} />
     </g>
   );
 }
@@ -322,30 +407,81 @@ function Hedge({
 }
 
 const farTrees: readonly TreeSpec[] = [
-  { t: 0.04, s: -1.5, size: 1.05, variant: 0 },
-  { t: 0.16, s: -1.3, size: 0.9, variant: 1 },
-  { t: 0.27, s: -1.65, size: 1.1, variant: 2 },
-  { t: 0.39, s: -1.3, size: 0.95, variant: 0 },
+  { t: 0.05, s: -1.5, size: 1.05, variant: 0 },
+  { t: 0.165, s: -1.3, size: 0.9, variant: 1 },
+  { t: 0.28, s: -1.65, size: 1.1, variant: 2 },
+  { t: 0.395, s: -1.3, size: 0.95, variant: 0 },
   { t: 0.51, s: -1.6, size: 1.05, variant: 1 },
-  { t: 0.62, s: -1.3, size: 0.9, variant: 2 },
-  { t: 0.72, s: -1.7, size: 1.1, variant: 0 },
+  { t: 0.625, s: -1.3, size: 0.9, variant: 2 },
+  { t: 0.74, s: -1.7, size: 1.1, variant: 0 },
 ];
-const nearTrees: readonly TreeSpec[] = [{ t: 0.455, s: 2.98, size: 0.72, variant: 0 }];
+const nearTrees: readonly TreeSpec[] = [
+  { t: 0.3, s: 3.08, size: 0.72, variant: 2 },
+  { t: 0.53, s: 3.08, size: 0.72, variant: 0 },
+];
+/** Shrubs come in groups of two or three, never alone. */
 const lawnShrubs: readonly TreeSpec[] = [
-  { t: 0.3, s: 2.95, size: 1, variant: 2 },
-  { t: 0.58, s: 3.0, size: 0.95, variant: 1 },
-  { t: 0.72, s: 2.95, size: 1.05, variant: 0 },
+  { t: 0.12, s: 3.04, size: 0.9, variant: 1 },
+  { t: 0.15, s: 3.12, size: 1, variant: 2 },
+  { t: 0.18, s: 3.04, size: 0.85, variant: 0 },
+  { t: 0.67, s: 3.04, size: 0.95, variant: 1 },
+  { t: 0.7, s: 3.12, size: 0.85, variant: 0 },
+  { t: 0.76, s: 3.04, size: 0.9, variant: 2 },
+  { t: 0.79, s: 3.1, size: 1, variant: 1 },
 ];
 const planters = [
-  { t: 0.32, s: 1.22 },
-  { t: 0.4, s: 1.22 },
+  { t: 0.3, s: 1.22, hue: 0 },
+  { t: 0.15, s: 2.38, hue: 1 },
+  { t: 0.61, s: 2.38, hue: 2 },
+  { t: 0.76, s: 2.38, hue: 4 },
 ];
-const lamps = [{ t: 0.43, s: 1.4 }];
+const benches = [
+  { t: 0.215, s: 2.52 },
+  { t: 0.69, s: 2.52 },
+];
+const lamps = [
+  { t: 0.08, s: -0.25 },
+  { t: 0.22, s: -0.25 },
+];
 const bollards = [
-  { t: 0.355, s: 2.4 },
-  { t: 0.5, s: 2.4 },
+  { t: 0.03, s: 2.36 },
+  { t: 0.8, s: 2.36 },
 ];
-const foregroundShrubs: readonly TreeSpec[] = [{ t: 0.82, s: 3.0, size: 0.85, variant: 0 }];
+/** Flowerbeds on the lawn strips (z=0) in front of the hedge and along the near lawn. */
+const flowerBeds = [
+  { t: 0.24, s: -0.85, count: 7, hue: 1 },
+  { t: 0.5, s: -0.85, count: 6, hue: 3 },
+  { t: 0.7, s: -0.85, count: 7, hue: 0 },
+  { t: 0.22, s: 3.12, count: 5, hue: 2 },
+  { t: 0.6, s: 3.14, count: 5, hue: 4 },
+  { t: 0.95, s: 3.1, count: 5, hue: 1 },
+];
+
+/** Pedestrian corridor of the zebra crossing: the bars plus ~12 units either side, kerb to kerb. */
+export const crosswalkClearance = {
+  t: [0.381, 0.474],
+  s: [1.1, 3.2],
+} as const;
+
+type Footprint = { kind: string; t0: number; t1: number; s0: number; s1: number };
+const around = (kind: string, t: number, s: number, dt: number, ds: number): Footprint => ({
+  kind,
+  t0: t - dt,
+  t1: t + dt,
+  s0: s - ds,
+  s1: s + ds,
+});
+/** Ground footprint of every decorative item in road coordinates (canopies included). */
+export const environmentFootprints: readonly Footprint[] = [
+  ...farTrees.map((e) => around('tree', e.t, e.s, 0.036 * (e.size ?? 1), 0.1)),
+  ...nearTrees.map((e) => around('tree', e.t, e.s, 0.036 * (e.size ?? 1), 0.1)),
+  ...lawnShrubs.map((e) => around('shrub', e.t, e.s, 0.024 * (e.size ?? 1), 0.06)),
+  ...planters.map((e) => ({ kind: 'planter', t0: e.t, t1: e.t + 0.04, s0: e.s, s1: e.s + 0.28 })),
+  ...benches.map((e) => ({ kind: 'bench', t0: e.t, t1: e.t + 0.045, s0: e.s, s1: e.s + 0.1 })),
+  ...lamps.map((e) => around('lamp', e.t, e.s, 0.02, 0.05)),
+  ...bollards.map((e) => around('bollard', e.t, e.s, 0.01, 0.04)),
+  ...flowerBeds.map((e) => around('flowers', e.t, e.s, 0.017, 0.06)),
+];
 
 const byDepth = <T extends { t: number; s: number }>(items: readonly T[]) =>
   [...items].sort((a, b) => screen(a.t, a.s)[1] - screen(b.t, b.s)[1]);
@@ -358,10 +494,11 @@ export const environmentBoxes: readonly {
   ...farTrees.map((tree) => ({ kind: 'tree', box: treeBox(tree) })),
   ...nearTrees.map((tree) => ({ kind: 'tree', box: treeBox(tree) })),
   ...lawnShrubs.map((shrub) => ({ kind: 'shrub', box: shrubBox(shrub) })),
-  ...foregroundShrubs.map((shrub) => ({ kind: 'shrub', box: shrubBox(shrub) })),
   ...planters.map((p) => ({ kind: 'planter', box: planterBox(p) })),
   ...lamps.map((p) => ({ kind: 'lamp', box: lampBox(p) })),
   ...bollards.map((p) => ({ kind: 'bollard', box: bollardBox(p) })),
+  ...benches.map((p) => ({ kind: 'bench', box: benchBox(p) })),
+  ...flowerBeds.map((p) => ({ kind: 'flowers', box: flowerBox(p) })),
 ];
 
 /** Conservative caption rectangle for a stage label and its loss line. */
@@ -490,8 +627,14 @@ export function Ground() {
       />
       <polygon points={faceAcross(T0, T1, NEAR_WALK_END, 0, SIDEWALK_Z)} fill="#aab3b8" />
       <polygon points={quad(T0, T1, NEAR_WALK_END, NEAR_EDGE)} fill="#d7e8c9" />
+      {flowerBeds.map((bed) => (
+        <FlowerBed key={`${bed.t}-${bed.s}`} {...bed} />
+      ))}
       {planters.map((planter) => (
-        <Planter key={planter.t} {...planter} />
+        <Planter key={`${planter.t}-${planter.s}`} {...planter} />
+      ))}
+      {benches.map((bench) => (
+        <Bench key={bench.t} {...bench} />
       ))}
       {byDepth([
         ...lawnShrubs.map((spec) => ({ ...spec, kind: 'shrub' as const })),
@@ -516,9 +659,6 @@ export function Foreground() {
     <g aria-hidden="true" pointerEvents="none" data-scene-environment="foreground">
       {bollards.map((bollard) => (
         <Bollard key={bollard.t} {...bollard} />
-      ))}
-      {foregroundShrubs.map((shrub) => (
-        <Shrub key={shrub.t} {...shrub} />
       ))}
     </g>
   );

@@ -8,6 +8,8 @@ import {
   roadCoords,
   ROAD_CLEARANCE_UNITS,
   captionBoxes,
+  crosswalkClearance,
+  environmentFootprints,
   environmentBoxes,
   Foreground,
   Ground,
@@ -48,7 +50,7 @@ describe('scene environment', () => {
     expect(
       container.querySelectorAll('filter, mask, animate, animateTransform, style').length,
     ).toBe(0);
-    expect(container.querySelectorAll('*').length).toBeLessThanOrEqual(400);
+    expect(container.querySelectorAll('*').length).toBeLessThanOrEqual(450);
     expect(container.innerHTML).not.toMatch(/NaN|undefined/);
   });
 
@@ -116,5 +118,33 @@ describe('scene environment', () => {
     const along = asphaltPolygon.map(([x, y]) => roadCoords(x, y)[0]);
     expect(Math.min(...along)).toBeLessThan(0);
     expect(Math.max(...along)).toBeGreaterThan(1);
+  });
+
+  it('keeps the zebra crossing corridor clear of every tree, shrub, planter, bench, lamp, bollard and flowerbed', () => {
+    const [t0, t1] = crosswalkClearance.t;
+    const [s0, s1] = crosswalkClearance.s;
+    const inside = environmentFootprints.filter(
+      (item) => item.t0 < t1 && item.t1 > t0 && item.s0 < s1 && item.s1 > s0,
+    );
+    expect(inside.map((item) => item.kind)).toEqual([]);
+    expect(new Set(environmentFootprints.map((item) => item.kind))).toEqual(
+      new Set(['tree', 'shrub', 'planter', 'bench', 'lamp', 'bollard', 'flowers']),
+    );
+  });
+
+  it('draws decorative flowers: several beds of coloured blossoms inside the hidden scenery group', () => {
+    const { container } = render(scene());
+    const beds = container.querySelectorAll('[data-scene-environment] [data-env="flowers"]');
+    expect(beds.length).toBeGreaterThanOrEqual(8);
+    const colours = new Set(
+      [...container.querySelectorAll('[data-env="flowers"] path[fill]:not([fill="none"])')].map(
+        (c) => c.getAttribute('fill'),
+      ),
+    );
+    expect(colours.size).toBeGreaterThanOrEqual(5);
+    expect(
+      container.querySelectorAll('[data-env="flowers"] [aria-label], [data-env="flowers"] title')
+        .length,
+    ).toBe(0);
   });
 });

@@ -11,7 +11,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Diagrama de bloques del enlace (referencia UIT-T G.984.1, Fig. 2) con puntos S/R, niveles en dBm por tramo y extensor de alcance opcional e informativo (UIT-T G.984.6).
 - Animación de la red con pulsos descendente (1490 nm) y ascendente (1310 nm), leyenda y selector de sentido.
 - Informe PDF: sección «Enlace bidireccional (potencias)» con tablas por modo, diagrama y notas.
-- Escena de la red con entorno: vía con carriles y cruce peatonal, aceras, árboles, setos, jardineras, farolas y bolardos (solo decorativo, sin efecto en el cálculo ni en la accesibilidad).
+- Escena de la red con entorno: vía con carriles y cruce peatonal, aceras, árboles, setos, jardineras con flores, bancos, farolas y bolardos, con el paso peatonal despejado y la calzada delante de la central y de la casa (solo decorativo, sin efecto en el cálculo ni en la accesibilidad).
 - Glosario y notas de aprendizaje: «Trayecto óptico», «Presupuesto de potencia», EDFA, extensor de alcance, puntos S/R, DDM/OMCI y clases B+, C+ y D; «EDFA y extensores de alcance».
 - Módulos SFP explícitos: roles de la OLT (Tx 1490 nm continuo, Rx 1310 nm en ráfaga) y de la ONU/ONT (integrada o stick), una fibra (BiDi), clases B+/C+/D y «C++» como etiqueta de fabricantes, parámetros de la hoja de datos y conectores SC/UPC y SC/APC; en la aplicación, el glosario, las notas de aprendizaje, el diagrama, el informe y el manual.
 - Notas pedagógicas: 0,5 dB por par acoplado (no por conector), conector del SFP, sensibilidad (dBm) frente a presupuesto (dB), «C++» no es una clase UIT-T.

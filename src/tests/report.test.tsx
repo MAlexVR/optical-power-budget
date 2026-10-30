@@ -280,3 +280,13 @@ it('lists the new bibliography entries in the report references', () => {
   ])
     expect(text).toContain(needle);
 });
+
+it('warns instead of inventing powers for a custom class without a power block', () => {
+  const scenario: Scenario = { ...structuredClone(DEFAULT_SCENARIO), opticalClass: 'custom' };
+  delete scenario.power;
+  const section = sectionText(scenario);
+  expect(section.textContent).toContain('no se evalúa el enlace bidireccional en dBm');
+  expect(section.textContent).not.toContain('Peor caso garantizado');
+  expect(within(section).queryByTestId('link-diagram')).toBeNull();
+  expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
+});

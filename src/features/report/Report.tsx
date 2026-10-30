@@ -13,7 +13,12 @@ import {
   type Scenario,
 } from '@/domain/optical-budget';
 import LinkBlockDiagram from '@/features/ftth-visualization/LinkBlockDiagram';
-import { locations, mechanismLabels, statusLabels } from '@/features/optical-budget/labels';
+import {
+  linkStatusLabels,
+  locations,
+  mechanismLabels,
+  statusLabels,
+} from '@/features/optical-budget/labels';
 import { apaParts, apaSources } from '@/features/references/sources';
 import { APP_NAME, APP_VERSION } from '@/lib/version';
 import { hasTeam, type ReportInfo } from './report-info';
@@ -34,13 +39,6 @@ const nf = (value: number, digits = 2) =>
 
 const signed = (value: number) => nf(value).replace('-', '−');
 const range = (min: number, max: number) => `${signed(min)} … ${signed(max)}`;
-const linkStatusLabels: Record<LinkDirection['status'], string> = {
-  ok: 'Cumple',
-  'reserve-low': 'Reserva baja',
-  'below-sensitivity': 'Bajo sensibilidad',
-  overload: 'Sobrecarga',
-};
-
 const modeLabels = {
   conservative: 'conservador',
   nominal: 'nominal',

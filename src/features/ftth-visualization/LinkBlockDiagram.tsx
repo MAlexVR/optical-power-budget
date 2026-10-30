@@ -7,7 +7,7 @@ import {
   type Location,
   type Scenario,
 } from '@/domain/optical-budget';
-import { locations } from '@/features/optical-budget/labels';
+import { linkStatusLabels, locations } from '@/features/optical-budget/labels';
 import styles from './LinkBlockDiagram.module.css';
 
 type Props = { scenario: Scenario; showExtender?: boolean };
@@ -19,10 +19,10 @@ const fmt = (value: number, digits = 2) =>
 const dbm = (value: number) => `${fmt(value)} dBm`;
 
 const STATUS: Record<LinkStatus, { text: string; icon: string; tone: string }> = {
-  ok: { text: 'Cumple', icon: '✓', tone: 'ok' },
-  'reserve-low': { text: 'Reserva baja', icon: '!', tone: 'warn' },
-  'below-sensitivity': { text: 'Bajo sensibilidad', icon: '✕', tone: 'bad' },
-  overload: { text: 'Sobrecarga', icon: '✕', tone: 'bad' },
+  ok: { text: linkStatusLabels.ok, icon: '✓', tone: 'ok' },
+  'reserve-low': { text: linkStatusLabels['reserve-low'], icon: '!', tone: 'warn' },
+  'below-sensitivity': { text: linkStatusLabels['below-sensitivity'], icon: '✕', tone: 'bad' },
+  overload: { text: linkStatusLabels.overload, icon: '✕', tone: 'bad' },
 };
 
 type Node = { key: string; location?: Location; title: string[]; sub?: string[]; dashed?: boolean };
@@ -125,8 +125,12 @@ export default function LinkBlockDiagram({ scenario, showExtender = false }: Pro
     link.available ? link[dir] : null;
 
   return (
-    <figure className={styles.figure} data-testid="link-diagram" aria-labelledby="link-diagram-cap">
-      <figcaption id="link-diagram-cap" className="sr-only">
+    <figure
+      className={styles.figure}
+      data-testid="link-diagram"
+      aria-labelledby={`link-diagram-cap-${uid}`}
+    >
+      <figcaption id={`link-diagram-cap-${uid}`} className="sr-only">
         Diagrama de bloques del enlace
       </figcaption>
       <div className={styles.viewport} tabIndex={0} role="group" aria-label="Diagrama desplazable">

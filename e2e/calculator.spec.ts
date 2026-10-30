@@ -196,7 +196,7 @@ test('bidirectional link: both directions, modes, class D and the block diagram'
   await card.getByRole('radio', { name: /Nominal/ }).check();
   await expect(card.getByText('Potencia típica de transmisión (dBm)').first()).toBeVisible();
 
-  await page.getByRole('combobox', { name: /Clase óptica/ }).selectOption('D');
+  await page.getByRole('combobox', { name: 'Perfil óptico' }).selectOption('D');
   await expect(page.getByTestId('total-loss')).toContainText('22,10');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

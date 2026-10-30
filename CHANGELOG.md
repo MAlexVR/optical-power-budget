@@ -10,6 +10,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ### Cambiado
 
+- La ayuda incluye el enlace bidireccional, los modos de cálculo, dB/dBm y sensibilidad, los pares de conectores, las clases B+/C+/D y «C++», el EDFA y los extensores, FIG. 01 y FIG. 02, y términos nuevos del glosario (ODN, SFP, modo ráfaga, EDFA, presupuesto de potencia, SC/UPC y SC/APC).
 - El aviso de datos incompletos ahora dice «Faltan datos para calcular» y lista, por lugar y en lenguaje claro, lo que hay que escribir (antes mostraba mensajes técnicos de validación como «Too small: expected string to have >=1 characters»); el dominio devuelve además `issues` estructurados.
 - La etiqueta de despliegue ahora dice «Planta externa - Colombia».
 

@@ -126,3 +126,22 @@ it('no longer repeats the numbered how-to steps inside the help dialog', () => {
   expect(text).toContain('Abrir el manual');
   expect(text).toContain('Glosario');
 });
+
+it('covers the bidirectional link, the modes, SFP modules, EDFA and the figures in the help', () => {
+  render(<Header />);
+  fireEvent.click(screen.getByRole('button', { name: 'Ayuda' }));
+  const text = openDialog()!.textContent!;
+  for (const phrase of [
+    'Enlace bidireccional',
+    'Modos de cálculo',
+    'Módulos SFP',
+    'Pares de conectores',
+    '«C++» no es una clase UIT-T',
+    'EDFA y extensores de alcance',
+    'FIG. 01 y FIG. 02',
+    'Modo ráfaga',
+    'SC/UPC y SC/APC',
+  ]) {
+    expect(text).toContain(phrase);
+  }
+});

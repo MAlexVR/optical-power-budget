@@ -49,7 +49,21 @@ Para cada sentido: `Prx = Ptx − L` (dBm = dBm − dB).
 
 Valores por defecto (UIT-T G.984.2, 08/2019): B+ (Anexo A, Tabla A.1, p. 27) OLT Tx +1,5…+5 dBm, ONU Tx +0,5…+5 dBm, OLT Rx −28/−8 dBm, ONU Rx **−27**/−8 dBm, penalización 0,5/0,5 dB. C+ (Apéndice V, Tabla V.1, p. 38; no forma parte integral) OLT Tx +3…+7, OLT Rx −32/−12, ONU Rx −30/−8, penalización 1/0,5. La sensibilidad se especifica en el punto de referencia del receptor; la penalización de camino (dispersión, reflexiones…) se asigna aparte y se suma a la sensibilidad. Con estos valores el margen descendente de B+ coincide con `Bmax − L − R` (1,5 − (−27) − 0,5 = 28) y el ascendente (0,5 − (−28) − 0,5 = 28), lo que confirma la coherencia con la ventana de 28 dB.
 
+Clase D (informativa, G.984.2 Apéndice V, Tablas V.2 y V.4): OLT Tx +6…+10 dBm, OLT Rx −35/−15 dBm, ONU Tx +0,5…+5, ONU Rx −30/−8, penalización 1/0,5 dB, ODN 20–35 dB. Las sensibilidades de C+ y D suponen FEC RS(255,239) con BER previo 10⁻⁴; B+ se especifica para BER ≤ 10⁻¹⁰.
+
 Los valores son editables solo en la clase «personalizado». Verifica siempre la hoja de datos del SFP y de la ONT concretos.
+
+### Modos: conservador, nominal y medido
+
+| Modo                      | Transmisión usada                                              | Receptor                                | Para qué sirve                                                                |
+| ------------------------- | -------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------- |
+| Conservador (por defecto) | mínimo garantizado (y máximo para sobrecarga)                  | sensibilidad + penalización − reserva   | Diseño: lo que se puede garantizar                                            |
+| Nominal                   | potencia típica introducida (dentro del intervalo garantizado) | igual                                   | Estimar el comportamiento esperado; el fabricante no publica valores típicos  |
+| Medido                    | lecturas Tx y Rx del enlace existente                          | sensibilidad + penalización; sobrecarga | Comparar la pérdida medida (Tx − Rx) con la calculada y localizar diferencias |
+
+Los límites de la norma son valores de peor caso que incluyen temperatura, humedad y **envejecimiento** (G.984.2, 8.2): por eso el cálculo conservador usa el mínimo, y por eso la reserva de ingeniería (≈ 3 dB según la FOA) cubre la degradación del enlace y no debe volver a contar el envejecimiento del transceptor. Las lecturas de un equipo (DDM/OMCI) tienen una exactitud de ±2–3 dB (G.984.2 Anexo B; SFF-8472): sirven para tendencias; para certificar se usa un medidor calibrado (≈ ±0,5 dB). Si la pérdida medida supera a la calculada más allá de la incertidumbre, el FTTH Handbook (pp. 204 y 264) señala conectores sucios o dañados y curvaturas como causas habituales.
+
+**«C++» no es una clase de la UIT-T.** G.984.2 define A, B, C, B+, C+ y D; los fabricantes usan «C++» con rangos distintos. Para esos módulos se usa la clase «personalizado». Y **32 dB** (pérdida máxima de C+) **no es −32 dBm** (sensibilidad del OLT C+): una es una razón (dB) y la otra una potencia absoluta (dBm).
 
 ### Qué cuenta como conexión
 

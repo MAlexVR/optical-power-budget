@@ -27,6 +27,28 @@ Hallazgos que corrigen el material de partida:
 5. Los 0,5 dB son por **par acoplado** (FTTH Handbook, 9.ª ed., p. 62), no por conector. El conector del puerto del SFP queda del lado del equipo respecto de los puntos S/R (UIT-T G.984.1, Fig. 2) y su degradación está incluida en la potencia especificada (G.983.1, 8.2.6.3 y 8.2.8.1): no se cuenta dentro de los 13–28 dB. Un diseño conservador puede añadir un par en «Central».
 6. Los valores de 1490 nm de α no están tabulados en G.652; el valor por defecto es un supuesto educativo editable.
 
+## Modos de cálculo y clase D (segundo audio)
+
+Un segundo comentario del instructor pidió distinguir lo que garantiza el fabricante de lo que ocurre en la práctica. Contraste con fuentes primarias:
+
+| Afirmación                                                                    | Veredicto                                                                                                                                                                                                                                                                             | Fuente                                                                                                                  |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| «B+ sale con 1,5 dB mínimo; en la práctica 2 o 3; baja con el envejecimiento» | **Parcialmente de acuerdo.** Los límites UIT son valores de peor caso que **ya incluyen temperatura, humedad y envejecimiento**; un módulo real transmite dentro del intervalo y 1,5 dBm es el mínimo garantizado. No hay valores típicos publicados en las hojas de datos revisadas. | UIT-T G.984.2 (08/2019) 8.2 (p. 5) y 8.2.6.3 (p. 7); G.983.1 8.2; hojas de datos de Cisco, FS.com, Precision OT, NADDOD |
+| «Las ONT transmiten en 2, 3, 5, 1,5»                                          | El intervalo de la ONU B+ es +0,5…+5 dBm; 1,5 dBm no es su mínimo.                                                                                                                                                                                                                    | G.984.2 Tabla A.1 (p. 27)                                                                                               |
+| «C, C+ o C++: sube la potencia y la sensibilidad»                             | **De acuerdo en la tendencia** (B+ → C+ → D: Tx mínima 1,5 → 3 → 6 dBm; sensibilidad OLT −28 → −32 → −35 dBm).                                                                                                                                                                        | G.984.2 Tablas A.1, V.1, V.2                                                                                            |
+| «C++ … 32 dB de sensibilidad»                                                 | **En desacuerdo.** «C++» no es una clase UIT-T (G.984.2 define A, B, C, B+, C+ y D); los fabricantes lo usan con rangos distintos. 32 dB es la pérdida máxima de C+ y −32 dBm la sensibilidad del OLT C+: coinciden los números, no las magnitudes.                                   | G.984.2 Apéndice V; FS.com y TP-Link (secundarias)                                                                      |
+| «Un software da potencias en tiempo real»                                     | **De acuerdo.** La UIT-T define la monitorización (Anexo B, Tabla B.1) y G.988 ANI-G reporta nivel de señal y potencia de transmisión en dBm; exactitud ±3 dB (ONT) y ±2 dB (OLT); SFF-8472 ±3 dB.                                                                                    | G.984.2 Anexo B (p. 30); G.988 9.2.1 (p. 103); SFF-8472 §9.2                                                            |
+| Tres escenarios (teórico, conservador, enlace existente)                      | **De acuerdo.** El diseño de peor caso (determinista) es la práctica de la UIT; el diseño estadístico es complementario; medir de extremo a extremo y comparar con el cálculo es el método del FTTH Handbook y de la FOA.                                                             | G.Sup39 (02/2016) 10.1 (p. 75); FTTH Handbook pp. 200, 204, 264; FOA                                                    |
+
+Decisiones:
+
+- Modo **conservador** (por defecto): potencia mínima garantizada, sensibilidad más penalización, reserva (como hasta ahora).
+- Modo **nominal**: el aprendiz introduce una potencia típica por equipo (debe estar dentro del intervalo garantizado); no se inventan valores típicos.
+- Modo **medido**: lecturas Tx/Rx de un medidor o del equipo (DDM/OMCI) con su exactitud; se compara la pérdida medida (Tx − Rx) con la calculada. Una pérdida mayor suele indicar conectores sucios o curvaturas.
+- Clase **D** (informativa, UIT-T G.984.2 Apéndice V, Tablas V.2 y V.4): OLT Tx +6…+10 dBm, OLT Rx −35/−15 dBm, ONU Tx +0,5…+5, ONU Rx −30/−8, penalización 1/0,5 dB, ODN 20–35 dB. C+ y D suponen FEC (BER previo 10⁻⁴).
+- «C++» y módulos de fabricante: clase «personalizado» con la hoja de datos.
+- La reserva (≈ 3 dB según la FOA) cubre la degradación del enlace; el envejecimiento del transceptor ya está en los límites y no debe contarse dos veces.
+
 ## Consecuencias
 
 - Cambio de contrato aditivo: un archivo nuevo con `power` no lo entienden versiones anteriores; los archivos anteriores siguen importándose.

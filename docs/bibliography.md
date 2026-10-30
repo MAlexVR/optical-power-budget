@@ -20,6 +20,18 @@ International Telecommunication Union. (2016). _Optical system design and engine
 
 International Telecommunication Union. (2015). _Use of the decibel and the neper in telecommunications_ (Recommendation ITU-R V.574-5, 08/2015). https://www.itu.int/rec/R-REC-V.574. Consulted: §4.1–4.2 and §6.1 (dB as a ratio; dBm relative to 1 mW).
 
+International Telecommunication Union. (2022). _ONU management and control interface (OMCI) specification_ (Recommendation ITU-T G.988, 11/2022). https://www.itu.int/rec/T-REC-G.988-202211-I/en. Consulted: cl. 9.2.1 ANI-G (p. 103), optical signal level and transmit optical level in dBm.
+
+SNIA SFF Committee. (2026). _SFF-8472: Management interface for SFP+_ (Rev. 12.5a, 16 January 2026). https://www.snia.org/sff/specifications. Consulted: §9.2 (p. 36), digital diagnostic Tx/Rx power accuracy better than ±3 dB.
+
+Foundation for Optical Fiber Applications. (n.d.). _Calculating fiber optic loss budgets_. https://www.thefoa.org/tech/lossbudg.htm. Consulted: link loss margin of about 3 dB; measurement uncertainty. Secondary (association) source.
+
+Cisco. (2020, October 23). _Cisco GPON SFP data sheet_. https://www.cisco.com/c/en/us/products/collateral/interfaces-modules/transceiver-modules/datasheet-c78-736392.html. Commercial datasheet: B+ and C+ ranges, no typical column. Secondary source.
+
+FS.com. (n.d.). _GPON OLT SFP datasheet_. https://img-en.fs.com//file/datasheet/gsfp-43-20b-datasheet.pdf. Commercial datasheet showing vendor B+/C+/C++/D ranges. Secondary source.
+
+TP-Link. (n.d.). _DS-PMA-C++_. https://service-provider.tp-link.com/es/gpon/ds-pma-c++/. Commercial product page showing a vendor "C++" range. Secondary source.
+
 Corning Optical Communications. (n.d.). _PLC optical splitters_ (CRR-1060-AEN). https://www.corning.com/catalog/coc/documents/product-specifications/CRR-1060-AEN.pdf. Consulted: PLC specifications table. Values apply to that product document, not every PLC. Document date and table page were not independently established, so neither is invented.
 
 Cisco. (2005, April20). _Introduction to optical fibers, dB, attenuation and measurements_. https://www.cisco.com/c/en/us/support/docs/optical/synchronous-digital-hierarchy-sdh/29000-db-29000.html. Cited for “Optical Power” and “Calculate a Power Budget”; date inherited from supplied project bibliography, not independently revalidated here.

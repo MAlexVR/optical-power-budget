@@ -624,7 +624,7 @@ export default function Calculator() {
                     <span className="eyebrow">01 / EXPLORADOR DE RED</span>
                     <h2>Trayecto óptico de la OLT a la ONT</h2>
                   </div>
-                  <span className="subtle-tag">Planta aérea · Colombia</span>
+                  <span className="subtle-tag">Planta externa - Colombia</span>
                 </div>
                 <FtthScene
                   selected={selected}

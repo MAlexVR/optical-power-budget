@@ -43,8 +43,8 @@ it('clears only the current draft, preserving the saved library and optical prof
     (screen.getByRole('spinbutton', { name: 'Pérdida máxima' }) as HTMLInputElement).value,
   ).toBe('31');
   for (const input of screen.getAllByRole('spinbutton')) {
-    if (input.getAttribute('name') === 'minBudget' || input.getAttribute('name') === 'maxBudget')
-      continue;
+    const name = input.getAttribute('name') ?? '';
+    if (name === 'minBudget' || name === 'maxBudget' || name.startsWith('power.')) continue;
     expect((input as HTMLInputElement).value).toBe('');
   }
   expect(screen.queryByTestId('total-loss')).toBeNull();
@@ -67,7 +67,7 @@ it('loads the exact example after clearing and still recalculates edits', () => 
   fireEvent.click(screen.getByRole('button', { name: 'Borrar datos' }));
   fireEvent.click(screen.getByRole('button', { name: 'Cargar ejemplo' }));
   expect(screen.getByTestId('total-loss').textContent).toContain('22,10');
-  expect(screen.getByText('2,90')).toBeTruthy();
+  expect(screen.getAllByText('2,90').length).toBeGreaterThan(0);
   const feeder = screen.getByRole('spinbutton', { name: 'Cable feeder · longitud' });
   fireEvent.change(feeder, { target: { value: '11' } });
   expect(screen.getByTestId('total-loss').textContent).not.toContain('22,10');

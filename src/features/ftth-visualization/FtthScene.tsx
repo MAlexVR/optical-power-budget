@@ -10,8 +10,9 @@ import {
   type ReactNode,
   type CSSProperties,
 } from 'react';
-import { continuousRoute, line, points, routePaths, routesFor } from './geometry';
-import { Play, Pause, Square, RotateCcw, Route, ZoomIn, ZoomOut } from 'lucide-react';
+import { continuousRoute, routePaths, routesFor, stageLabelPositions } from './geometry';
+import { Foreground, Ground } from './scene-environment';
+import { Play, Pause, Square, RotateCcw, Route, ZoomIn, ZoomOut, ArrowUpDown } from 'lucide-react';
 import { NETWORK_STAGE_PALETTE } from '@/lib/network-stages';
 import styles from './FtthScene.module.css';
 import { Central, Closure, House, Nap, Pole } from './scene-parts';
@@ -30,16 +31,18 @@ export interface FtthSceneProps {
 type StageId = keyof typeof routePaths;
 type Bounds = readonly [number, number, number, number];
 const text = {
-  title: 'Una fibra. Una ruta óptica seleccionada.',
+  title: 'Un trayecto de la red óptica de distribución (ODN).',
   hint: 'Selecciona equipos en la escena o en la lista de etapas. Usa la barra horizontal para explorar.',
   play: 'Reproducir ruta',
   pause: 'Pausar',
   reset: 'Reiniciar',
   stop: 'Detener',
+  signals: '↓ 1490 nm descendente (OLT → ONU) · ↑ 1310 nm ascendente (ONU → OLT)',
   zoomIn: 'Acercar',
   zoomOut: 'Alejar',
   route: 'Resaltar ruta completa',
-  caption: 'Recorrido conceptual de la señal: no simula el campo óptico real. No está a escala.',
+  caption:
+    'Ilustración de un trayecto de la ODN, no un diagrama de topología: la FIG. 02 lo muestra como diagrama de bloques. El recorrido de la señal es conceptual, no simula el campo óptico y no está a escala.',
   selectedPath: 'Ruta seleccionada',
   other: 'Otras salidas del splitter · excluidas del cálculo',
   view: 'Escena de red FTTH',
@@ -74,21 +77,20 @@ const hitAreas: Record<StageId, readonly [number, number, number, number]> = {
   drop: [1068, 442, 94, 62],
   home: [1070, 315, 250, 290],
 };
-const labelPositions: Record<StageId, readonly [number, number]> = {
-  central: [135, 435],
-  feeder: [348, 419],
-  closure: [660, 489],
-  distribution: [826, 520],
-  nap: [990, 566],
-  drop: [1090, 640],
-  home: [1262, 684],
-};
 
 function safeRatio(ratio: number): number {
   return [2, 4, 8, 16, 32, 64].includes(ratio) ? ratio : 2;
 }
 
 const MAX_ZOOM = 3;
+
+type Direction = 'both' | 'down' | 'up';
+const directionLabel: Record<Direction, string> = {
+  both: 'ambos',
+  down: 'descendente',
+  up: 'ascendente',
+};
+const nextDirection: Record<Direction, Direction> = { both: 'down', down: 'up', up: 'both' };
 
 export default function FtthScene({
   selected,
@@ -108,6 +110,7 @@ export default function FtthScene({
   const [playback, setPlayback] = useState<'stopped' | 'playing' | 'paused'>('stopped');
   const [visible, setVisible] = useState(true);
   const [restart, setRestart] = useState(0);
+  const [direction, setDirection] = useState<Direction>('both');
   const [zoom, setZoom] = useState(1);
   const viewport = useRef<HTMLDivElement>(null);
   const zoomRef = useRef(1);
@@ -250,7 +253,7 @@ export default function FtthScene({
     }) as CSSProperties;
   const stage = (stageId: StageId, children: ReactNode, supports?: ReactNode) => {
     const [x, y, width, height] = bounds[stageId] ?? hitAreas[stageId];
-    const [labelX, labelY] = labelPositions[stageId];
+    const [labelX, labelY] = stageLabelPositions[stageId];
     return (
       <g
         key={stageId}
@@ -342,41 +345,14 @@ export default function FtthScene({
       <div className={styles.viewport} ref={viewport}>
         <svg
           className={styles.canvas}
-          viewBox="0 85 1340 640"
+          viewBox="0 85 1340 690"
           width={1340 * zoom}
           style={{ width: `${100 * zoom}%` }}
           aria-label={t.view}
           aria-describedby={`${id}-desc`}
         >
           <desc id={`${id}-desc`}>{t.description}</desc>
-          <polygon
-            points={points([
-              [-55, 70, 0],
-              [900, -408, 0],
-              [930, -349, 0],
-              [-25, 129, 0],
-            ])}
-            fill="#e8edf0"
-          />
-          <path
-            d={line([
-              [-40, 111, 0.2],
-              [915, -367, 0.2],
-            ])}
-            fill="none"
-            stroke="#cad3d9"
-            strokeWidth={1.5}
-          />
-          <path
-            d={line([
-              [-42, 100, 0.2],
-              [913, -378, 0.2],
-            ])}
-            fill="none"
-            stroke="#ffffff"
-            strokeWidth={1.2}
-            strokeDasharray="15 11"
-          />
+          <Ground />
           {stage('central', <Central />)}
           {stage('feeder', <Pole x={190} y={-95} />)}
           {stage('closure', <Closure ratio={ratio} />, <Pole x={440} y={-220} />)}
@@ -384,6 +360,7 @@ export default function FtthScene({
           {stage('nap', <Nap ratio={secondRatio} />, <Pole x={706} y={-353} />)}
           {stage('home', <House />)}
           {stage('drop', null)}
+          <Foreground />
           {wholeRoute && (
             <path
               d={completeRoute}
@@ -395,12 +372,22 @@ export default function FtthScene({
               pointerEvents="none"
             />
           )}
-          {playback !== 'stopped' && (
+          {playback !== 'stopped' && direction !== 'up' && (
             <path
-              key={restart}
+              key={`down-${restart}`}
               d={completeRoute}
               className={styles.signal}
               data-signal-pulse=""
+              data-playing={playback === 'playing'}
+              data-visible={visible}
+            />
+          )}
+          {playback !== 'stopped' && direction !== 'down' && (
+            <path
+              key={`up-${restart}`}
+              d={completeRoute}
+              className={`${styles.signal} ${styles.signalUp}`}
+              data-signal-upstream=""
               data-playing={playback === 'playing'}
               data-visible={visible}
             />
@@ -422,6 +409,11 @@ export default function FtthScene({
           )}
         </svg>
       </div>
+      <p className={styles.signalLegend} data-signal-legend="">
+        <span aria-hidden="true" className={styles.swatchDown} />
+        <span aria-hidden="true" className={styles.swatchUp} />
+        <span>{t.signals}</span>
+      </p>
       <p className={styles.touchHint}>Pellizca para acercar · arrastra para mover</p>
       {showEquipmentNotes && (selected === 'home' || selected === 'nap') && (
         <div className={styles.equipmentNotes} role="note">
@@ -480,6 +472,14 @@ export default function FtthScene({
             {t.reset}
           </button>
         </div>
+        <button
+          type="button"
+          onClick={() => setDirection((value) => nextDirection[value])}
+          aria-pressed={direction !== 'both'}
+        >
+          <ArrowUpDown size={16} aria-hidden="true" />
+          Sentido: {directionLabel[direction]}
+        </button>
         <button
           type="button"
           onClick={() => setWholeRoute((value) => !value)}

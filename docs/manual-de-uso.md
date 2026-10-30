@@ -40,7 +40,9 @@ El encabezado reúne el nombre de la aplicación, la versión y los botones **Ma
 
 ![Explorador de red](images/03-explorador-de-red.png)
 
-Pasa el cursor sobre un equipo para ver un recuadro centrado y una etiqueta con su nombre y su pérdida; haz clic para fijar la sección. La **acometida (cable drop)** es el cable aéreo que baja de la NAP a la vivienda. Debajo de la escena se muestran los componentes de la sección y las ecuaciones con los números del diseño: `Ltotal = Lf + Lc + Ls + Lsplit` y `M = Bmax − Ltotal − R`.
+La **FIG. 01** es una _ilustración de un trayecto de la ODN_ (red óptica de distribución, UIT-T G.984.1, 3.2.6), no un diagrama de topología: la OLT y el ODF en la central, la fibra alimentadora en postería, el cierre con splitter, la distribución, la NAP, la acometida y la ONT en la vivienda; la calle, las aceras, el paso peatonal, los árboles y las flores son entorno decorativo. El mismo trayecto aparece como diagrama de bloques en la **FIG. 02** (sección 4).
+
+Pasa el cursor sobre un equipo para ver un recuadro centrado y una etiqueta con su nombre y su pérdida; haz clic para fijar la sección. La **acometida (cable drop)** es el cable aéreo que baja de la NAP a la vivienda. **Reproducir ruta** lanza el pulso descendente (1490 nm, OLT → ONU) y el ascendente (1310 nm, ONU → OLT); «Sentido: ambos / descendente / ascendente» elige cuál ver. En el móvil, pellizca con dos dedos para acercar.
 
 ## 4. Resultados en vivo
 
@@ -48,11 +50,19 @@ Pasa el cursor sobre un equipo para ver un recuadro centrado y una etiqueta con 
 
 Estado, pérdida total (22,10 dB frente al límite de 28 dB), margen restante (2,90 dB) y reserva de ingeniería (3,00 dB, un margen aparte). El desglose se agrupa por mecanismo o por ubicación.
 
+![Enlace bidireccional](images/04b-enlace-bidireccional.png)
+
+La tarjeta «Enlace bidireccional» calcula la potencia recibida en dBm hacia abajo (1490 nm, OLT → ONU) y hacia arriba (1310 nm, ONU → OLT) frente a la sensibilidad (más la penalización de camino) y la sobrecarga del receptor. «Modo de cálculo del enlace»: **Conservador** (mínimo garantizado), **Nominal** (potencia típica que introduces) y **Medido** (lecturas de un enlace existente; compara la pérdida medida, Tx − Rx, con la calculada). Una pérdida real mayor suele indicar conectores sucios o curvaturas. Recuerda: 32 dB (presupuesto) no es −32 dBm (sensibilidad).
+
+![Diagrama de bloques del enlace](images/04c-diagrama-de-bloques.png)
+
+El diagrama de bloques (referencia UIT-T G.984.1, Fig. 2) muestra los equipos, los puntos S/R, la pérdida por tramo y el nivel de potencia; el extensor de alcance (OA/SOA u OEO, G.984.6) es informativo: un EDFA no amplifica 1490 ni 1310 nm.
+
 ## 5. Editar los parámetros
 
 ![Parámetros](images/05-parametros.png)
 
-Elige el perfil óptico, el sentido y la reserva, y edita las fibras, los conectores, los empalmes y los splitters. Cada tarjeta muestra la pérdida de su sección. La potencia de salida del SFP del OLT no se ingresa: ya está incorporada en la ventana de pérdida del perfil (ver [metodología](calculation-methodology.md#potencia-de-salida-del-transmisor-sfpolt)).
+Elige el perfil óptico, el sentido y la reserva, y edita las fibras, los conectores, los empalmes y los splitters. Cada tarjeta muestra la pérdida de su sección. Las potencias de transmisión, la sensibilidad y la sobrecarga de la OLT y la ONU (en dBm) se muestran en «Potencias de los transceptores»: B+, C+ y D usan los valores de la UIT-T G.984.2 y solo el perfil personalizado los deja editar («C++» no es una clase de la UIT-T: usa «personalizado» con la hoja de datos). Cada par acoplado de conectores cuenta 0,5 dB, no cada conector.
 
 ## 6. Barra de herramientas
 
@@ -88,6 +98,8 @@ Los datos se guardan solo en el navegador; los nombres de las capturas son de ej
 El informe sigue la plantilla institucional del analizador Vester: tamaño carta, encabezado con logo SENA, ciudad y fecha, pie con la institución y barra verde, tarjeta «Equipo de trabajo» y secciones numeradas con tablas. Incluye resumen, pérdidas por mecanismo y ubicación, registros del diseño, ecuaciones, alcance, **metodología** y **fuentes y referencias**.
 
 ## 10. Notas de aprendizaje y fuentes
+
+Las notas explican cada mecanismo de pérdida, el enlace ascendente y descendente, los tres modos de cálculo, los **módulos SFP** (OLT con receptor en ráfaga; ONU/ONT integrada o _stick_ SFP; clases B+, C+ y D; «C++» es una etiqueta de fabricantes; qué leer en la hoja de datos; conectores SC/UPC y SC/APC) y por qué un **EDFA** no amplifica 1490 ni 1310 nm (extensor de alcance OA/SOA u OEO, UIT-T G.984.6). El **glosario** define ODN, trayecto óptico, presupuesto de potencia, SFP, modo ráfaga, BiDi, clase del módulo, SC/UPC y SC/APC, ONU y ONT, tasa de extinción, EDFA, extensor de alcance, S/R y R/S, y DDM/OMCI, entre otros. La pestaña _Fuentes y metodología_ lista las referencias y los supuestos de cada valor por defecto.
 
 ![Notas de aprendizaje](images/11-notas-de-aprendizaje.png)
 

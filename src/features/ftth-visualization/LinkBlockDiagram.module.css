@@ -1,0 +1,134 @@
+.figure {
+  margin: 0;
+  padding: 12px;
+  background: #fff;
+  color: #1a2433;
+  border: 1px solid #c9d2de;
+  border-radius: 12px;
+}
+.caption {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-y: auto;
+  touch-action: pan-x pan-y;
+  max-width: 100%;
+}
+.svg {
+  display: block;
+  min-width: 940px;
+  width: 100%;
+  height: auto;
+  font-family: inherit;
+  font-size: 12px;
+}
+.node {
+  fill: #f1f5fa;
+  stroke: #3a4a60;
+  stroke-width: 1.5;
+}
+.nodeDashed {
+  fill: #fff;
+  stroke: #3a4a60;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.nodeTitle {
+  font-size: 12px;
+  font-weight: 700;
+  fill: #1a2433;
+}
+.nodeSub {
+  font-size: 10px;
+  fill: #3d4b5f;
+}
+.link {
+  stroke: #3a4a60;
+  stroke-width: 2;
+}
+.ref {
+  font-size: 12px;
+  font-weight: 700;
+  fill: #1a2433;
+}
+.refCap {
+  font-size: 11px;
+  fill: #3d4b5f;
+}
+.refLine {
+  stroke: #3a4a60;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+.arrowDown {
+  stroke: #1266bd;
+  stroke-width: 3;
+}
+.arrowUp {
+  stroke: #b45309;
+  stroke-width: 3;
+}
+.markDown {
+  fill: #1266bd;
+}
+.markUp {
+  fill: #b45309;
+}
+.txtDown {
+  fill: #0f5aa6;
+  font-size: 12px;
+}
+.txtUp {
+  fill: #92400e;
+  font-size: 12px;
+}
+.loss {
+  fill: #3d4b5f;
+  font-size: 11px;
+}
+.note {
+  fill: #3d4b5f;
+  font-size: 13px;
+  font-style: italic;
+}
+.badge-ok rect {
+  fill: #dcfce7;
+  stroke: #166534;
+}
+.badge-ok text {
+  fill: #14532d;
+}
+.badge-warn rect {
+  fill: #fef3c7;
+  stroke: #92400e;
+}
+.badge-warn text {
+  fill: #78350f;
+}
+.badge-bad rect {
+  fill: #fee2e2;
+  stroke: #b91c1c;
+}
+.badge-bad text {
+  fill: #7f1d1d;
+}
+.badge-ok text,
+.badge-warn text,
+.badge-bad text {
+  font-size: 12px;
+  font-weight: 700;
+}
+.legend {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  color: #3d4b5f;
+}
+.notes {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 0.8125rem;
+  color: #3d4b5f;
+}

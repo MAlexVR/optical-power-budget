@@ -34,3 +34,11 @@ export const mechanismLabels = {
   splice: 'Empalmes de fusión',
   splitter: 'Splitters',
 };
+
+/** Short text for the power-link status chips (diagram and report); never colour only. */
+export const linkStatusLabels = {
+  ok: 'Cumple',
+  'reserve-low': 'Reserva baja',
+  'below-sensitivity': 'Bajo sensibilidad',
+  overload: 'Sobrecarga',
+} as const;

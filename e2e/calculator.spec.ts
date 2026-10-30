@@ -125,7 +125,9 @@ test('hover previews a section and clicking keeps it selected with live formulas
   await feeder.hover();
   await expect(card).toHaveAttribute('data-stage', 'feeder');
   await feeder.click();
-  await page.getByRole('heading', { name: 'Sigue la fibra. Comprende el presupuesto.' }).hover();
+  await page
+    .getByRole('heading', { name: 'Sigue la fibra. Comprende el presupuesto de potencia óptica.' })
+    .hover();
   await expect(card).toHaveAttribute('data-stage', 'feeder');
   const formulas = page.getByRole('region', { name: 'Cómo se calcula este presupuesto' });
   await expect(formulas).toContainText('7 secciones de red · 4 mecanismos de pérdida');
@@ -177,4 +179,36 @@ test('the manual opens from the tab bar with screenshots and the slogan is gone'
   await expect(manual.locator('.manual-step')).toHaveCount(11);
   await expect(manual.locator('#manual-inicio-rapido .guide-steps li')).toHaveCount(3);
   await expect(page.getByRole('button', { name: 'Inicio rápido' })).toHaveCount(0);
+});
+
+test('bidirectional link: both directions, modes, class D and the block diagram', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 });
+  const card = page.getByTestId('bidirectional-link');
+  await expect(card).toContainText('1490 nm');
+  await expect(card).toContainText('1310 nm');
+  await expect(card).toContainText('-20,60');
+  await expect(card).toContainText('-22,10');
+  await expect(page.getByTestId('link-diagram').first()).toBeVisible();
+
+  await card.getByRole('radio', { name: /Medido/ }).check();
+  await expect(card.getByText('Lecturas del enlace existente (dBm)').first()).toBeVisible();
+  await card.getByRole('radio', { name: /Nominal/ }).check();
+  await expect(card.getByText('Potencia típica de transmisión (dBm)').first()).toBeVisible();
+
+  await page.getByRole('combobox', { name: 'Perfil óptico' }).selectOption('D');
+  await expect(page.getByTestId('total-loss')).toContainText('22,10');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('scene animation shows downstream and upstream pulses with a legend', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 });
+  await page.getByRole('button', { name: 'Reproducir ruta', exact: true }).click();
+  await expect(page.locator('[data-signal-pulse]')).toHaveCount(1);
+  await expect(page.locator('[data-signal-upstream]')).toHaveCount(1);
+  await expect(page.locator('figure[data-playback-state]')).toContainText('1490 nm descendente');
+  await expect(page.locator('figure[data-playback-state]')).toContainText('1310 nm ascendente');
 });

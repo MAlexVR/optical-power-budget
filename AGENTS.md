@@ -13,7 +13,8 @@
 - Four mechanisms only: fibre, mated connector pairs, fusion splices, traversed splitter stages.
 - Derive mechanism/location views from the same records. No generic CTO, rosette or ONT loss.
 - Reserve is separate from physical attenuation. Check minimum and maximum, not just nonnegative margin.
-- Model one GPON direction/wavelength per scenario. No1550nm video overlay certification.
+- The loss window is checked for the selected direction/wavelength; the power link is evaluated for both directions (1490 nm downstream, 1310 nm upstream) from the same records (ADR 0006). No 1550 nm video overlay certification.
+- Absolute power is dBm, losses and penalties are dB. B+/C+ power values must equal ITU-T G.984.2; only the custom class is free. A connector loss is per mated pair.
 - Document source and assumption for every numerical default. Do not infer product qualification from B+/C+ labels.
 - Scene topology supports first splitter at closure and optional second at NAP; imports must preserve it.
 

@@ -2,7 +2,7 @@
 import { createRef } from 'react';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { calculate, DEFAULT_SCENARIO } from '@/domain/optical-budget';
+import { calculate, DEFAULT_SCENARIO, presetPower, type Scenario } from '@/domain/optical-budget';
 import { apaSources, sources } from '@/features/references/sources';
 import Report from '@/features/report/Report';
 import {
@@ -99,8 +99,8 @@ it('warns instead of inventing numbers for an invalid draft', () => {
 it('adds the methodology and the references in APA style, not as a table', () => {
   renderReport(emptyReportInfo());
   const block = screen.getByTestId('report-sources');
-  expect(within(block).getByRole('heading', { name: '8. Metodología' })).toBeTruthy();
-  expect(within(block).getByRole('heading', { name: '9. Fuentes y referencias' })).toBeTruthy();
+  expect(within(block).getByRole('heading', { name: '9. Metodología' })).toBeTruthy();
+  expect(within(block).getByRole('heading', { name: '10. Fuentes y referencias' })).toBeTruthy();
   expect(block.textContent).toContain('B+ de 13 a 28 dB');
   expect(block.textContent).toContain('potencia de lanzamiento del SFP del OLT');
   expect(within(block).queryByRole('table')).toBeNull();
@@ -119,6 +119,30 @@ it('adds the methodology and the references in APA style, not as a table', () =>
   expect(text.join(' ')).toContain('(2024a)');
   expect(text.join(' ')).toContain('(2024b)');
   expect(block.textContent).not.toContain('Project_Task');
+});
+
+it('adds the bidirectional power section after the summary with both directions and the pair note', () => {
+  renderReport(emptyReportInfo());
+  const sheet = screen.getByTestId('report-sheet');
+  const heading = within(sheet).getByRole('heading', {
+    name: '2. Enlace bidireccional (potencias)',
+  });
+  const section = heading.parentElement!;
+  const text = section.textContent!;
+  expect(text).toContain('↓ 1490 nm OLT → ONU');
+  expect(text).toContain('↑ 1310 nm ONU → OLT');
+  expect(text).toContain('ITU-T G.984.2 (08/2019), Anexo A, Tabla A.1, p. 27');
+  expect(text).toContain('dBm = potencia absoluta; dB = pérdida o razón.');
+  expect(text).toContain('0,5 dB por par acoplado, no por conector');
+  expect(text).toContain('UIT-T G.984.1 / G.983.1');
+  expect(
+    within(section)
+      .getAllByRole('columnheader')
+      .map((h) => h.textContent),
+  ).toContain('Margen tras reserva (dB)');
+  expect(within(sheet).getByRole('heading', { name: '3. Pérdidas por mecanismo' })).toBeTruthy();
+  expect(within(sheet).getByRole('heading', { name: '8. Alcance y limitaciones' })).toBeTruthy();
+  expect(screen.getByTestId('report-sources').textContent).toContain('Prx = Ptx − L');
 });
 
 it('no longer lists the course task among the references', () => {
@@ -166,4 +190,128 @@ it('uses a neutral source text for the default classroom values', () => {
   ].map((record) => record.source);
   expect(new Set(sourcesInExample)).toEqual(new Set(['Supuesto ilustrativo de aula']));
   expect(JSON.stringify(DEFAULT_SCENARIO)).not.toMatch(/Project_Task|Task ?3|Tarea 3/);
+});
+
+const sectionText = (scenario: Scenario) => {
+  renderReport(emptyReportInfo(), scenario);
+  const heading = screen.getByRole('heading', { name: '2. Enlace bidireccional (potencias)' });
+  return heading.parentElement!;
+};
+const nominal = { oltTx: 3, onuTx: 2 };
+const measured = {
+  olt: { tx: 3, rx: -20 },
+  onu: { tx: 2, rx: -15 },
+  uncertainty: 0.5,
+};
+
+it('prints only the conservative table when there is no nominal or measured data', () => {
+  const section = sectionText(DEFAULT_SCENARIO);
+  expect(within(section).queryAllByRole('heading', { level: 3 })).toHaveLength(0);
+  expect(section.textContent).toContain('Modo: conservador');
+  expect(section.textContent).not.toContain('Potencia típica (nominal)');
+  expect(section.textContent).not.toContain('Lecturas medidas');
+  expect(section.textContent).toContain('(UIT-T G.984.2, 8.2)');
+  expect(section.textContent).toContain('“C++” no es una clase de la UIT-T');
+  expect(section.textContent).toContain('Módulos ópticos');
+  expect(section.textContent).toContain('OLT (SFP GPON, clase B+)');
+  expect(section.textContent).toContain('1310 nm en ráfaga');
+  expect(section.textContent).toContain('el FTTH Handbook recomienda APC');
+  expect(section.textContent).toContain('32 dB (pérdida máxima) no es −32 dBm (sensibilidad)');
+  expect(section.textContent).toContain('±2–3 dB');
+  expect(section.textContent).not.toContain('BER previo');
+  expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
+});
+
+it('adds the nominal table when typical powers exist', () => {
+  const section = sectionText({ ...DEFAULT_SCENARIO, nominal, linkMode: 'nominal' });
+  expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(1);
+  expect(section.textContent).toContain('Modo: nominal');
+  expect(section.textContent).toContain('Potencia típica (nominal)');
+  expect(section.textContent).not.toContain('Lecturas medidas');
+  expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
+});
+
+it('adds the measured readings table with verdict, receiver status and uncertainty', () => {
+  const section = sectionText({ ...DEFAULT_SCENARIO, measured, linkMode: 'measured' });
+  expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(1);
+  expect(section.textContent).toContain('Modo: medido');
+  expect(section.textContent).toContain('Lecturas medidas del enlace existente');
+  expect(section.textContent).not.toContain('Potencia típica (nominal)');
+  expect(section.textContent).toMatch(
+    /Coherente con el cálculo|La pérdida real es (mayor|menor) que la calculada/,
+  );
+  expect(section.textContent).toMatch(/Cumple|Por debajo de la sensibilidad|Sobrecarga/);
+  expect(section.textContent).toContain('±0,50');
+  expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
+});
+
+it('prints a partial reading with dashes instead of empty values', () => {
+  const section = sectionText({
+    ...DEFAULT_SCENARIO,
+    measured: { olt: { tx: 3 }, onu: {}, uncertainty: 3 },
+  });
+  expect(section.textContent).toContain('—');
+  expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
+});
+
+it('prints both extra tables and supports class D with its FEC note and source', () => {
+  const section = sectionText({
+    ...DEFAULT_SCENARIO,
+    opticalClass: 'D',
+    power: presetPower('D'),
+    minBudget: 20,
+    maxBudget: 35,
+    nominal: { oltTx: 7, onuTx: 2 },
+    measured,
+  });
+  expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(2);
+  expect(section.textContent).toContain('Tabla V.2');
+  expect(section.textContent).toContain('Sensibilidad especificada con FEC (BER previo 10⁻⁴)');
+  expect(screen.getByTestId('report-sheet').textContent).toContain('Perfil D');
+  expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
+});
+
+it('lists the new bibliography entries in the report references', () => {
+  renderReport(emptyReportInfo());
+  const text = screen.getByTestId('report-sources').textContent!;
+  for (const needle of [
+    'ONU management and control interface',
+    'SFF-8472',
+    'Calculating fiber optic loss budgets',
+    'GPON SFP data sheet',
+    'GPON OLT SFP datasheet',
+    'DS-PMA-C++',
+  ])
+    expect(text).toContain(needle);
+});
+
+it('warns instead of inventing powers for a custom class without a power block', () => {
+  const scenario: Scenario = { ...structuredClone(DEFAULT_SCENARIO), opticalClass: 'custom' };
+  delete scenario.power;
+  const section = sectionText(scenario);
+  expect(section.textContent).toContain('no se evalúa el enlace bidireccional en dBm');
+  expect(section.textContent).not.toContain('Peor caso garantizado');
+  expect(within(section).queryByTestId('link-diagram')).toBeNull();
+  expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
+});
+
+it('lists the optical modules for classes D and custom without NaN', () => {
+  for (const [scenario, label] of [
+    [
+      {
+        ...DEFAULT_SCENARIO,
+        opticalClass: 'D',
+        power: presetPower('D'),
+        minBudget: 20,
+        maxBudget: 35,
+      },
+      'clase D',
+    ],
+    [{ ...DEFAULT_SCENARIO, opticalClass: 'custom' }, 'clase personalizada'],
+  ] as const) {
+    cleanup();
+    const section = sectionText(scenario as Scenario);
+    expect(section.textContent).toContain(`OLT (SFP GPON, ${label})`);
+    expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
+  }
 });

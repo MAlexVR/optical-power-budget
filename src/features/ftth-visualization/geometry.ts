@@ -77,6 +77,17 @@ export const selectedRoute = [
   .map((path, index) => (index ? path.replace(/^M/, 'L') : path))
   .join(' ');
 
+/** Where each stage caption is drawn (title baseline); the scenery keeps clear of these spots. */
+export const stageLabelPositions: Record<keyof typeof routePaths, readonly [number, number]> = {
+  central: [135, 435],
+  feeder: [348, 419],
+  closure: [660, 489],
+  distribution: [826, 520],
+  nap: [990, 566],
+  drop: [1090, 640],
+  home: [1262, 684],
+};
+
 export function routesFor(secondSplitter: boolean) {
   return {
     ...routePaths,

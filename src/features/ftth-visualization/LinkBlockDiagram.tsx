@@ -1,0 +1,394 @@
+import { useId } from 'react';
+import {
+  calculateLink,
+  powerProfile,
+  type LinkDirection,
+  type LinkStatus,
+  type Location,
+  type Scenario,
+} from '@/domain/optical-budget';
+import { linkStatusLabels, locations } from '@/features/optical-budget/labels';
+import styles from './LinkBlockDiagram.module.css';
+
+type Props = { scenario: Scenario; showExtender?: boolean };
+
+const fmt = (value: number, digits = 2) =>
+  value
+    .toLocaleString('es-CO', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+    .replace('-', '−');
+const dbm = (value: number) => `${fmt(value)} dBm`;
+
+const STATUS: Record<LinkStatus, { text: string; icon: string; tone: string }> = {
+  ok: { text: linkStatusLabels.ok, icon: '✓', tone: 'ok' },
+  'reserve-low': { text: linkStatusLabels['reserve-low'], icon: '!', tone: 'warn' },
+  'below-sensitivity': { text: linkStatusLabels['below-sensitivity'], icon: '✕', tone: 'bad' },
+  overload: { text: linkStatusLabels.overload, icon: '✕', tone: 'bad' },
+};
+
+type Node = { key: string; location?: Location; title: string[]; sub?: string[]; dashed?: boolean };
+
+const WIDTH = 1180;
+const MARGIN = 135;
+const NODE_W = 90;
+const NODE_Y = 52;
+const NODE_H = 84;
+
+function Badge({ x, y, status }: { x: number; y: number; status: LinkStatus }) {
+  const s = STATUS[status];
+  return (
+    <g className={styles[`badge-${s.tone}`]} data-status={status}>
+      <rect x={x} y={y} width={126} height={22} rx={11} />
+      <text x={x + 63} y={y + 15} textAnchor="middle">
+        {`${s.icon} ${s.text}`}
+      </text>
+    </g>
+  );
+}
+
+export default function LinkBlockDiagram({ scenario, showExtender = false }: Props) {
+  // Unique marker ids: the page and the report preview can both render this diagram.
+  const uid = useId().replace(/:/g, '');
+  const link = calculateLink(scenario);
+  if (!link.valid) return null;
+  const profile = link.available ? powerProfile(scenario) : null;
+  const ratio = (index: number) => scenario.splitters[index]?.ratio;
+  const km = (location: Location) =>
+    scenario.fibres.filter((f) => f.location === location).reduce((sum, f) => sum + f.lengthKm, 0);
+  const lossAt = (direction: 'downstream' | 'upstream', location: Location): number => {
+    const wl = direction === 'downstream' ? '1490' : '1310';
+    let loss = 0;
+    for (const f of scenario.fibres)
+      if (f.location === location) loss += f.lengthKm * f.attenuation[wl];
+    for (const c of scenario.connections) if (c.location === location) loss += c.count * c.lossDb;
+    for (const s of scenario.splitters) if (s.location === location) loss += s.lossDb;
+    return loss;
+  };
+  const step = (direction: 'downstream' | 'upstream', location: Location) =>
+    profile?.[direction].steps.find((s) => s.location === location);
+
+  const nodes: Node[] = [
+    {
+      key: 'olt',
+      title: ['OLT · SFP'],
+      sub: [
+        scenario.opticalClass === 'custom' ? 'personalizado' : `clase ${scenario.opticalClass}`,
+        'Tx 1490',
+        'Rx 1310 ráfaga',
+      ],
+    },
+    ...(showExtender
+      ? [
+          {
+            key: 'extender',
+            title: ['Extensor', 'de alcance'],
+            sub: ['OA/SOA u OEO', 'G.984.6'],
+            dashed: true,
+          },
+        ]
+      : []),
+    { key: 'central', location: 'central', title: ['ODF'], sub: ['pares ODF'] },
+    {
+      key: 'feeder',
+      location: 'feeder',
+      title: ['Cable', 'alimentador'],
+      sub: [`${fmt(km('feeder'))} km`],
+    },
+    {
+      key: 'closure',
+      location: 'closure',
+      title: ['Cierre', `divisor 1:${ratio(0) ?? '—'}`],
+      sub: ['empalmes'],
+    },
+    {
+      key: 'distribution',
+      location: 'distribution',
+      title: ['Distribución'],
+      sub: [`${fmt(km('distribution'))} km`],
+    },
+    {
+      key: 'nap',
+      location: 'nap',
+      title: ratio(1) ? ['NAP', `divisor 1:${ratio(1)}`] : ['NAP'],
+      sub: ratio(1) ? undefined : ['sin 2.º divisor'],
+    },
+    { key: 'drop', location: 'drop', title: ['Acometida'], sub: [`${fmt(km('drop'))} km`] },
+    {
+      key: 'home',
+      location: 'home',
+      title: ['ONU/ONT', '· SFP'],
+      sub: ['Tx 1310 ráfaga', 'Rx 1490'],
+    },
+  ];
+  const gap = (WIDTH - 2 * MARGIN - nodes.length * NODE_W) / (nodes.length - 1);
+  const xOf = (i: number) => MARGIN + i * (NODE_W + gap);
+  const cx = (i: number) => xOf(i) + NODE_W / 2;
+
+  const rows = [
+    {
+      dir: 'downstream' as const,
+      y: 196,
+      label: '↓ Descendente 1490 nm · OLT → ONU',
+      tone: 'down',
+    },
+    { dir: 'upstream' as const, y: 290, label: '↑ Ascendente 1310 nm · ONU → OLT', tone: 'up' },
+  ];
+  const first = 0;
+  const last = nodes.length - 1;
+  const dirData = (dir: 'downstream' | 'upstream'): LinkDirection | null =>
+    link.available ? link[dir] : null;
+
+  return (
+    <figure
+      className={styles.figure}
+      data-testid="link-diagram"
+      aria-labelledby={`link-diagram-cap-${uid}`}
+    >
+      <figcaption id={`link-diagram-cap-${uid}`} className="sr-only">
+        Diagrama de bloques del enlace
+      </figcaption>
+      <div className={styles.viewport} tabIndex={0} role="group" aria-label="Diagrama desplazable">
+        <svg
+          viewBox={`0 0 ${WIDTH} ${link.available ? 335 : 360}`}
+          className={styles.svg}
+          aria-hidden="true"
+        >
+          <defs>
+            <marker
+              id={`ld-down-${uid}`}
+              markerWidth="8"
+              markerHeight="8"
+              refX="7"
+              refY="4"
+              orient="auto"
+            >
+              <path d="M0 0 L8 4 L0 8 z" className={styles.markDown} />
+            </marker>
+            <marker
+              id={`ld-up-${uid}`}
+              markerWidth="8"
+              markerHeight="8"
+              refX="7"
+              refY="4"
+              orient="auto"
+            >
+              <path d="M0 0 L8 4 L0 8 z" className={styles.markUp} />
+            </marker>
+          </defs>
+          {nodes.slice(0, -1).map((n, i) => (
+            <line
+              key={`c-${n.key}`}
+              className={styles.link}
+              x1={xOf(i) + NODE_W}
+              y1={NODE_Y + NODE_H / 2}
+              x2={xOf(i + 1)}
+              y2={NODE_Y + NODE_H / 2}
+            />
+          ))}
+          {nodes.map((n, i) => (
+            <g key={n.key} data-node={n.key}>
+              <rect
+                className={n.dashed ? styles.nodeDashed : styles.node}
+                x={xOf(i)}
+                y={NODE_Y}
+                width={NODE_W}
+                height={NODE_H}
+                rx={8}
+              />
+              {n.title.map((t, k) => (
+                <text
+                  key={t}
+                  className={styles.nodeTitle}
+                  x={cx(i)}
+                  y={NODE_Y + 24 + k * 15}
+                  textAnchor="middle"
+                >
+                  {t}
+                </text>
+              ))}
+              {n.sub?.map((t, k) => (
+                <text
+                  key={t}
+                  className={styles.nodeSub}
+                  x={cx(i)}
+                  y={NODE_Y + NODE_H - 8 - ((n.sub?.length ?? 1) - 1 - k) * 12}
+                  textAnchor="middle"
+                >
+                  {t}
+                </text>
+              ))}
+            </g>
+          ))}
+          <text
+            className={styles.ref}
+            x={xOf(first) + NODE_W / 2}
+            y={NODE_Y - 24}
+            textAnchor="middle"
+          >
+            S/R-CG
+          </text>
+          <text
+            className={styles.ref}
+            x={xOf(last) + NODE_W / 2}
+            y={NODE_Y - 24}
+            textAnchor="middle"
+          >
+            R/S-CG
+          </text>
+          <text className={styles.refCap} x={WIDTH / 2} y={16} textAnchor="middle">
+            Puntos de referencia según la figura 2 de la UIT-T G.984.1: S/R-CG en la OLT, R/S-CG en
+            la ONU
+          </text>
+          <line
+            className={styles.refLine}
+            x1={cx(first)}
+            y1={NODE_Y - 18}
+            x2={cx(first)}
+            y2={NODE_Y}
+          />
+          <line
+            className={styles.refLine}
+            x1={cx(last)}
+            y1={NODE_Y - 18}
+            x2={cx(last)}
+            y2={NODE_Y}
+          />
+
+          {rows.map(({ dir, y, label, tone }) => {
+            const down = dir === 'downstream';
+            const d = dirData(dir);
+            const tx = down ? link.available && link.power.olt : link.available && link.power.onu;
+            return (
+              <g key={dir} data-direction={dir}>
+                <text
+                  className={tone === 'down' ? styles.txtDown : styles.txtUp}
+                  x={WIDTH / 2}
+                  y={y - 14}
+                  textAnchor="middle"
+                  fontWeight={700}
+                >
+                  {label}
+                </text>
+                <line
+                  className={tone === 'down' ? styles.arrowDown : styles.arrowUp}
+                  x1={down ? MARGIN - 6 : WIDTH - MARGIN + 6}
+                  y1={y}
+                  x2={down ? WIDTH - MARGIN + 6 : MARGIN - 6}
+                  y2={y}
+                  markerEnd={`url(#ld-${down ? 'down' : 'up'}-${uid})`}
+                />
+                {nodes.map((n, i) => {
+                  if (!n.location) return null;
+                  const loss = lossAt(dir, n.location);
+                  const s = step(dir, n.location);
+                  return (
+                    <g key={n.key} data-step={n.location}>
+                      <text className={styles.loss} x={cx(i)} y={y + 20} textAnchor="middle">
+                        {loss === 0 ? `${fmt(0)} dB` : `−${fmt(loss)} dB`}
+                      </text>
+                      {s ? (
+                        <text
+                          className={tone === 'down' ? styles.txtDown : styles.txtUp}
+                          x={cx(i)}
+                          y={y + 36}
+                          textAnchor="middle"
+                        >
+                          {dbm(s.minLevel)}
+                        </text>
+                      ) : null}
+                    </g>
+                  );
+                })}
+                {d && tx ? (
+                  <>
+                    <text
+                      className={tone === 'down' ? styles.txtDown : styles.txtUp}
+                      x={down ? MARGIN / 2 - 4 : WIDTH - MARGIN / 2 + 4}
+                      y={y + 4}
+                      textAnchor="middle"
+                    >
+                      {`Tx ${dbm(tx.txMin)}`}
+                    </text>
+                    <text
+                      className={tone === 'down' ? styles.txtDown : styles.txtUp}
+                      x={down ? WIDTH - MARGIN / 2 + 4 : MARGIN / 2 - 4}
+                      y={y + 4}
+                      textAnchor="middle"
+                      fontWeight={700}
+                    >
+                      {`Rx ${dbm(d.prxMin)}`}
+                    </text>
+                    <Badge
+                      x={down ? WIDTH - MARGIN / 2 + 4 - 63 : MARGIN / 2 - 4 - 63}
+                      y={y + 12}
+                      status={d.status}
+                    />
+                  </>
+                ) : null}
+              </g>
+            );
+          })}
+          {!link.available ? (
+            <text className={styles.note} x={WIDTH / 2} y={345} textAnchor="middle">
+              Introduce las potencias de los transceptores para ver los niveles en dBm
+            </text>
+          ) : null}
+        </svg>
+      </div>
+      <p className={styles.legend}>
+        Nivel = potencia tras cada tramo con la potencia mínima de transmisión (caso peor).
+      </p>
+      <ul className={styles.notes}>
+        <li>Cada par acoplado (conector–adaptador–conector) cuenta 0,5 dB, no cada conector.</li>
+        <li>
+          Los módulos SFP de la OLT y de la ONU/ONT (clase y hoja de datos) fijan Tx, sensibilidad y
+          sobrecarga.
+        </li>
+        {showExtender ? (
+          <li>
+            Un EDFA amplifica la banda C (1530–1565 nm): no amplifica 1490 ni 1310 nm. En GPON solo
+            aparece en la superposición de vídeo a 1550 nm; para alargar el alcance se usa un
+            extensor a mitad de tramo (OA/SOA u OEO, G.984.6).
+          </li>
+        ) : null}
+      </ul>
+      {/* A hidden table is not clipped by itself: wrap it so it cannot widen the page. */}
+      <div className="sr-only">
+        <table>
+          <caption>Pérdidas y niveles de potencia por ubicación</caption>
+          <thead>
+            <tr>
+              <th scope="col">Ubicación</th>
+              <th scope="col">Pérdida descendente (dB)</th>
+              <th scope="col">Nivel descendente (dBm)</th>
+              <th scope="col">Pérdida ascendente (dB)</th>
+              <th scope="col">Nivel ascendente (dBm)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {nodes
+              .filter((n) => n.location)
+              .map((n) => {
+                const l = n.location as Location;
+                const d = step('downstream', l);
+                const u = step('upstream', l);
+                return (
+                  <tr key={l}>
+                    <th scope="row">{locations[l]}</th>
+                    <td>{fmt(lossAt('downstream', l))}</td>
+                    <td>{d ? fmt(d.minLevel) : 'sin datos'}</td>
+                    <td>{fmt(lossAt('upstream', l))}</td>
+                    <td>{u ? fmt(u.minLevel) : 'sin datos'}</td>
+                  </tr>
+                );
+              })}
+          </tbody>
+        </table>
+      </div>
+      {link.available ? (
+        <p className="sr-only">
+          {`Descendente: recibe ${dbm(link.downstream.prxMin)}, ${STATUS[link.downstream.status].text}. Ascendente: recibe ${dbm(link.upstream.prxMin)}, ${STATUS[link.upstream.status].text}.`}
+        </p>
+      ) : null}
+    </figure>
+  );
+}

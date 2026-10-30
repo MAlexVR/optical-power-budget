@@ -47,6 +47,48 @@ describe('scene playback and stage navigation', () => {
     expect(pulse()).not.toBe(runningPulse);
   });
 
+  it('animates the upstream pulse (1310 nm) alongside the downstream one and lets the direction be chosen', () => {
+    const { container } = render(<FtthScene {...props} />);
+    const down = () => container.querySelector('[data-signal-pulse]');
+    const up = () => container.querySelector('[data-signal-upstream]');
+    expect(up()).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Reproducir ruta' }));
+    expect(down()).not.toBeNull();
+    expect(up()).not.toBeNull();
+    expect(up()!.getAttribute('d')).toBe(down()!.getAttribute('d'));
+    expect(down()!.hasAttribute('data-signal-upstream')).toBe(false);
+    const [d0, u0] = [down(), up()];
+    fireEvent.click(screen.getByRole('button', { name: 'Pausar' }));
+    expect(down()).toBe(d0);
+    expect(up()).toBe(u0);
+    expect(up()!.getAttribute('data-playing')).toBe('false');
+    fireEvent.click(screen.getByRole('button', { name: 'Reiniciar' }));
+    expect(down()).not.toBe(d0);
+    expect(up()).not.toBe(u0);
+    const mode = screen.getByRole('button', { name: /Sentido: ambos/ });
+    fireEvent.click(mode);
+    expect(down()).not.toBeNull();
+    expect(up()).toBeNull();
+    expect(screen.getByRole('button', { name: /Sentido: descendente/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Sentido: descendente/ }));
+    expect(down()).toBeNull();
+    expect(up()).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Sentido: ascendente/ }));
+    expect(down()).not.toBeNull();
+    expect(up()).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Detener' }));
+    expect(down()).toBeNull();
+    expect(up()).toBeNull();
+  });
+
+  it('explains both wavelengths in text, playing or not', () => {
+    render(<FtthScene {...props} />);
+    const legend = /↓ 1490 nm descendente \(OLT → ONU\) · ↑ 1310 nm ascendente \(ONU → OLT\)/;
+    expect(screen.getAllByText(legend).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Reproducir ruta' }));
+    expect(screen.getAllByText(legend).length).toBeGreaterThan(0);
+  });
+
   it('localizes Stop and gives numbered stage cards and SVG matching accents and keyboard selection', () => {
     const onSelect = vi.fn();
     const { container } = render(<FtthScene {...props} onSelect={onSelect} />);
@@ -208,5 +250,25 @@ describe('coherent solids and equipment-focused interaction', () => {
     } finally {
       Reflect.deleteProperty(SVGElement.prototype, 'getBBox');
     }
+  });
+
+  it('draws the street scenery behind the equipment without adding anything focusable or announced', () => {
+    const { container } = render(<FtthScene {...props} />);
+    const svg = container.querySelector('svg[aria-label]')!;
+    const environment = svg.querySelectorAll('[data-scene-environment]');
+    expect(environment.length).toBe(2);
+    for (const group of environment) {
+      expect(group.getAttribute('aria-hidden')).toBe('true');
+      expect(group.getAttribute('pointer-events')).toBe('none');
+      expect(group.querySelector('[tabindex], text, a, button')).toBeNull();
+    }
+    const children = [...svg.children];
+    const firstStage = children.findIndex((child) => child.hasAttribute('data-stage'));
+    expect(children.indexOf(environment[0]!)).toBeLessThan(firstStage);
+    expect(svg.querySelectorAll('[data-stage]').length).toBe(7);
+    const again = render(<FtthScene {...props} />).container.querySelector('svg[aria-label]')!;
+    expect(again.querySelector('[data-scene-environment="ground"]')!.outerHTML).toBe(
+      environment[0]!.outerHTML,
+    );
   });
 });

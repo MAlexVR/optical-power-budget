@@ -1,6 +1,6 @@
 # Estado de la implementación
 
-**Versión 1.0.1 · 2026-10-23.** La aplicación está completa para el alcance definido (calculadora educativa de una ruta GPON/FTTH, local y sin telemetría) y verificada con las pruebas de la sección siguiente. Los límites conocidos están en «Pendientes y decisiones».
+**Versión 1.1.0 · 2026-10-30.** La aplicación está completa para el alcance definido (calculadora educativa de una ruta GPON/FTTH, local y sin telemetría) y verificada con las pruebas de la sección siguiente. Los límites conocidos están en «Pendientes y decisiones».
 
 ## Qué incluye
 
@@ -16,10 +16,10 @@
 | Comprobación                                                      | Resultado                            |
 | ----------------------------------------------------------------- | ------------------------------------ |
 | `tsc --noEmit`, `eslint .`, `prettier --check .`                  | sin diagnósticos                     |
-| `vitest run`                                                      | 106 pruebas superadas                |
-| E2E sobre la compilación de producción (sin reintentos)           | 55 superadas                         |
-| Responsivo 320–1440 px y táctil (sin desbordamiento, diálogos)    | incluido en las 55                   |
-| Accesibilidad WCAG 2.2 AA con axe-core (excepción documentada)    | incluido en las 55                   |
+| `vitest run`                                                      | 181 pruebas superadas                |
+| E2E sobre la compilación de producción (sin reintentos)           | 58 superadas                         |
+| Responsivo 320–1440 px y táctil (sin desbordamiento, diálogos)    | incluido en las 58                   |
+| Accesibilidad WCAG 2.2 AA con axe-core (excepción documentada)    | incluido en las 58                   |
 | PWA en Chromium: instalabilidad, uso sin conexión, manual y PDF   | 3 superadas                          |
 | `pnpm build` (exportación estática + service worker, 71 recursos) | correcto                             |
 | `pnpm audit --prod`                                               | sin vulnerabilidades conocidas       |
@@ -35,6 +35,6 @@
 
 1. **Instalación en dispositivos reales** (Android/iOS/escritorio) y prueba de actualización de la PWA: la instalabilidad y el uso sin conexión se verificaron con Chromium, no en dispositivos.
 2. **Contraste de la cabecera y el pie:** se mantienen los colores institucionales SENA (`#39a900` con texto blanco, ≈3,1:1). Es una excepción consciente y documentada en [accessibility.md](accessibility.md); el resto de la interfaz cumple AA.
-3. **Potencia del SFP del OLT:** no se ingresa; ver [decisión 0003](decisions/0003-sfp-power-out-of-scope.md).
+3. **Potencia de los transceptores:** se evalúa en ambos sentidos con valores de la UIT-T G.984.2 (B+, C+, D); ver [decisión 0006](decisions/0006-bidirectional-power-link.md), que reemplaza a la 0003. Los valores de fabricante (por ejemplo «C++») se introducen como perfil personalizado y deben verificarse con su hoja de datos.
 4. **Revisión nativa de código (RDD):** habilitada con Git; ver el registro en «Revisión nativa».
 5. **Licencia:** [CC BY-NC-ND 4.0](../LICENSE) (decisión [0005](decisions/0005-license.md)); los documentos originales (PDF, DOCX, imágenes) no se redistribuyen en el repositorio.

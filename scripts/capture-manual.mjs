@@ -1,5 +1,5 @@
 // Captures the manual screenshots (Spanish UI) and writes docs/images/*.png, public/manual/*.webp
-// and public/manual/sizes.json. Usage:
+// and docs/images/sizes.json (git-ignored: copy the sizes into the images of ManualModal.tsx). Usage:
 //   CHROME=<chromium> E2E_BASE_URL=http://127.0.0.1:3101 node scripts/capture-manual.mjs
 import { chromium } from '@playwright/test';
 import fs from 'node:fs/promises';

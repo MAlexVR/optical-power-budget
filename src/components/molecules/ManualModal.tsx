@@ -43,8 +43,9 @@ const steps: ManualStep[] = [
     id: 'explorar-la-red',
     title: '3. Explorar la red',
     body: [
-      'Pasa el cursor sobre un equipo: aparece un recuadro centrado y una etiqueta con su nombre y su pérdida. Haz clic para fijar la sección y ver sus componentes y ecuaciones.',
-      'La acometida (cable drop) es el cable aéreo que baja de la NAP a la vivienda. Usa Reproducir ruta, Pausar, Detener, Reiniciar y el zoom para seguir la señal.',
+      'La FIG. 01 es una ilustración de un trayecto de la ODN (la red óptica de distribución): la OLT y el ODF en la central, la fibra alimentadora en postería, el cierre con splitter, la distribución, la NAP, la acometida y la ONT en la vivienda, con la calle, las aceras y el paso peatonal como entorno decorativo. No es un diagrama de topología: el mismo trayecto aparece como diagrama de bloques en la FIG. 02.',
+      'Pasa el cursor sobre un equipo: aparece un recuadro centrado y una etiqueta con su nombre y su pérdida. Haz clic para fijar la sección y ver sus componentes y ecuaciones. La acometida (cable drop) es el cable aéreo que baja de la NAP a la vivienda.',
+      'Reproducir ruta lanza dos pulsos: el descendente (1490 nm, OLT → ONU) y el ascendente (1310 nm, ONU → OLT); «Sentido: ambos / descendente / ascendente» elige cuál ver y la leyenda los distingue. Usa también Pausar, Detener, Reiniciar y el zoom (en el móvil, pellizca con dos dedos).',
     ],
     images: [
       {
@@ -157,7 +158,7 @@ const steps: ManualStep[] = [
     id: 'informe-pdf',
     title: '9. Informe en PDF',
     body: [
-      'Generar informe PDF abre una vista previa. Pulsa «Descargar PDF» para obtener el informe en tamaño carta con el encabezado institucional, el equipo de trabajo, el resumen, las tablas por mecanismo y ubicación, los registros del diseño, las ecuaciones, el alcance, la metodología y las fuentes y referencias.',
+      'Generar informe PDF abre una vista previa. Pulsa «Descargar PDF» para obtener el informe en tamaño carta con el encabezado institucional, el equipo de trabajo, el resumen, la sección «Enlace bidireccional (potencias)» (tablas del modo conservador, nominal o medido, módulos ópticos y diagrama de bloques), las tablas por mecanismo y ubicación, los registros del diseño, las ecuaciones, el alcance, la metodología y las fuentes y referencias.',
     ],
     images: [
       {
@@ -173,7 +174,7 @@ const steps: ManualStep[] = [
     id: 'notas-y-fuentes',
     title: '10. Notas de aprendizaje y fuentes',
     body: [
-      'Las notas explican cada mecanismo de pérdida y la pestaña Fuentes y metodología lista las referencias (ITU-T G.984.x, FTTH Handbook) y los supuestos de cada valor por defecto.',
+      'Las notas explican cada mecanismo de pérdida, el enlace ascendente y descendente, los tres modos de cálculo, los módulos SFP y sus tipos, y por qué un EDFA no amplifica 1490 ni 1310 nm; el glosario define ODN, trayecto óptico, presupuesto de potencia, SFP, modo ráfaga, clases B+/C+/D, SC/UPC y SC/APC, EDFA y extensor de alcance, entre otros. La pestaña Fuentes y metodología lista las referencias (UIT-T G.984.x, G.983.1, G.988, G.Sup39, SFF-8472, FTTH Handbook y hojas de datos de fabricantes como fuentes secundarias) y los supuestos de cada valor por defecto.',
     ],
     images: [
       {

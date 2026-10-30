@@ -136,6 +136,15 @@ describe('bidirectional power link', () => {
     expect(scenarioSchema.safeParse(reordered).success).toBe(true);
   });
 
+  it('rejects a class power block that differs in a single field', () => {
+    const altered = clone();
+    altered.power!.pathPenalty.upstream = 0.6;
+    expect(scenarioSchema.safeParse(altered).success).toBe(false);
+    const other = clone();
+    other.power!.olt.rxOverload = -9;
+    expect(scenarioSchema.safeParse(other).success).toBe(false);
+  });
+
   it('has no power evaluation for a custom class without power values', () => {
     const legacy = clone();
     delete legacy.power;

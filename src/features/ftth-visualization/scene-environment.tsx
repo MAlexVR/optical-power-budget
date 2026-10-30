@@ -219,7 +219,7 @@ export function shrubBox({ t, s, size = 1 }: TreeSpec): readonly [number, number
   return [n(px - 26 * size), n(py - 27 * size), n(px + 26 * size), n(py + 6)];
 }
 
-/** Wooden planter box (three faces) holding a small bush. */
+/** Fixed blossom palette (decorative only): petal and heart colours. */
 const BLOSSOMS = [
   { petal: '#d9453f', heart: '#f6d55c' },
   { petal: '#f2c230', heart: '#d9822b' },

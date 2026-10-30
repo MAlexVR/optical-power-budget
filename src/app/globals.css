@@ -388,6 +388,26 @@ small {
 .breakdown h3 {
   font-size: 14px;
 }
+.breakdown-group {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.breakdown-group label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1a2433;
+}
+.breakdown .breakdown-group select {
+  width: 100%;
+}
+.breakdown-help {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #3d4b5f;
+}
+
 .breakdown select {
   width: 110px;
   min-height: 32px;

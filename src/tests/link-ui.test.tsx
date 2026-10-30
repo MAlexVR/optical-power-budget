@@ -297,3 +297,18 @@ it('groups the transceiver fields by SFP module and follows the selected class',
   expect(screen.getByText('Clase del módulo: personalizado (UIT-T G.984.2)')).toBeTruthy();
   expect(screen.getByText(/Un módulo «C\+\+» o de un fabricante concreto/)).toBeTruthy();
 });
+
+it('explains the difference between grouping the loss by mechanism and by location', () => {
+  render(<Calculator />);
+  const help = () => screen.getByTestId('breakdown-help').textContent ?? '';
+  expect(help()).toContain('Por mecanismo: agrupa por la causa física');
+  const select = screen.getByLabelText('Agrupación del desglose') as HTMLSelectElement;
+  expect(select.getAttribute('aria-describedby')).toBe('breakdown-help');
+  expect([...select.options].map((option) => option.textContent)).toEqual([
+    'Por mecanismo (qué la causa)',
+    'Por ubicación (dónde ocurre)',
+  ]);
+  fireEvent.change(select, { target: { value: 'location' } });
+  expect(help()).toContain('Por ubicación: agrupa por el lugar de la red');
+  expect(help()).toContain('la misma pérdida total');
+});

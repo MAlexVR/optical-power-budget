@@ -875,14 +875,24 @@ export default function Calculator() {
                 <div className="breakdown">
                   <div className="breakdown-heading">
                     <h3>Dónde ocurre la pérdida</h3>
+                  </div>
+                  <div className="breakdown-group">
+                    <label htmlFor="breakdown-grouping">Agrupar la pérdida</label>
                     <select
+                      id="breakdown-grouping"
                       aria-label="Agrupación del desglose"
+                      aria-describedby="breakdown-help"
                       value={grouping}
                       onChange={(e) => setGrouping(e.target.value as typeof grouping)}
                     >
-                      <option value="mechanism">Por mecanismo</option>
-                      <option value="location">Por ubicación</option>
+                      <option value="mechanism">Por mecanismo (qué la causa)</option>
+                      <option value="location">Por ubicación (dónde ocurre)</option>
                     </select>
+                    <p className="breakdown-help" id="breakdown-help" data-testid="breakdown-help">
+                      {grouping === 'mechanism'
+                        ? 'Por mecanismo: agrupa por la causa física de la pérdida (fibra, pares de conectores, empalmes de fusión y splitters). Son las cuatro causas que suman la pérdida total.'
+                        : 'Por ubicación: agrupa por el lugar de la red donde ocurre (central, alimentador, cierre, distribución, NAP, acometida y vivienda). Es la misma pérdida total, repartida por tramo.'}
+                    </p>
                   </div>
                   {result.valid &&
                     Object.entries(

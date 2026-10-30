@@ -1,10 +1,16 @@
 import type { RefObject } from 'react';
 import {
+  calculateLink,
   LOCATIONS,
+  POWER_PRESETS,
+  presetPower,
+  type LinkDirection,
+  type PowerParameters,
   type Calculation,
   type Mechanism,
   type Scenario,
 } from '@/domain/optical-budget';
+import LinkBlockDiagram from '@/features/ftth-visualization/LinkBlockDiagram';
 import { locations, mechanismLabels, statusLabels } from '@/features/optical-budget/labels';
 import { apaParts, apaSources } from '@/features/references/sources';
 import { APP_NAME, APP_VERSION } from '@/lib/version';
@@ -24,6 +30,23 @@ interface ReportProps {
 const nf = (value: number, digits = 2) =>
   value.toLocaleString('es-CO', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
+const signed = (value: number) => nf(value).replace('-', '−');
+const range = (min: number, max: number) => `${signed(min)} … ${signed(max)}`;
+const linkStatusLabels: Record<LinkDirection['status'], string> = {
+  ok: 'Cumple',
+  'reserve-low': 'Reserva baja',
+  'below-sensitivity': 'Bajo sensibilidad',
+  overload: 'Sobrecarga',
+};
+
+/** Cite the standard table only while the values still equal the class preset. */
+function powerSource(scenario: Scenario, power: PowerParameters): string {
+  const cls = scenario.opticalClass;
+  if (cls !== 'custom' && JSON.stringify(power) === JSON.stringify(presetPower(cls)))
+    return `${POWER_PRESETS[cls].source}.`;
+  return 'Valores definidos por el usuario (clase personalizada).';
+}
+
 export const reportDate = (date: Date) =>
   date.toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -42,6 +65,7 @@ export default function Report({
   fourthRef,
 }: ReportProps) {
   const members = info.members.filter((member) => member.name.trim());
+  const link = result.valid ? calculateLink(scenario) : null;
   const sharedLine = info.sharedProgram && (info.program.trim() || info.ficha.trim());
   return (
     <div className="report-sheet" data-testid="report-sheet">
@@ -143,7 +167,66 @@ export default function Report({
       <div ref={secondRef} className="report-section">
         {result.valid && (
           <>
-            <h2>2. Pérdidas por mecanismo</h2>
+            <h2>2. Enlace bidireccional (potencias)</h2>
+            {link?.valid && link.available ? (
+              <>
+                <table className="report-table">
+                  <thead>
+                    <tr>
+                      <th>Sentido</th>
+                      <th className="num">Pérdida (dB)</th>
+                      <th className="num">Ptx mín … máx (dBm)</th>
+                      <th className="num">Prx mín … máx (dBm)</th>
+                      <th className="num">Sensibilidad + penalización (dBm)</th>
+                      <th className="num">Sobrecarga (dBm)</th>
+                      <th className="num">Margen tras reserva (dB)</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(
+                      [
+                        ['↓ 1490 nm OLT → ONU', link.downstream],
+                        ['↑ 1310 nm ONU → OLT', link.upstream],
+                      ] as const
+                    ).map(([label, row]) => (
+                      <tr key={row.direction}>
+                        <td>{label}</td>
+                        <td className="num">{nf(row.loss)}</td>
+                        <td className="num">{range(row.txMin, row.txMax)}</td>
+                        <td className="num">{range(row.prxMin, row.prxMax)}</td>
+                        <td className="num">
+                          {signed(row.sensitivity)} + {nf(row.penalty)}
+                        </td>
+                        <td className="num">{signed(row.overload)}</td>
+                        <td className="num">{signed(row.margin)}</td>
+                        <td>{linkStatusLabels[row.status]}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="report-note">Potencias: {powerSource(scenario, link.power)}</p>
+                <p className="report-note">
+                  {link.ok
+                    ? 'El enlace cumple en ambos sentidos: la potencia recibida queda entre la sensibilidad más la penalización y la sobrecarga, con la reserva descontada.'
+                    : 'El enlace no cumple en al menos un sentido: revise el estado de cada fila.'}
+                </p>
+                <div data-pdf-keep="true">
+                  <LinkBlockDiagram scenario={scenario} />
+                </div>
+                <p className="report-note">dBm = potencia absoluta; dB = pérdida o razón.</p>
+                <p className="report-note">
+                  0,5 dB por par acoplado, no por conector; el conector del puerto del SFP forma
+                  parte de la potencia especificada del transceptor (UIT-T G.984.1 / G.983.1).
+                </p>
+              </>
+            ) : (
+              <p className="report-warning">
+                Este escenario no define potencias de transmisión, sensibilidad ni sobrecarga: no se
+                evalúa el enlace bidireccional en dBm.
+              </p>
+            )}
+            <h2>3. Pérdidas por mecanismo</h2>
             <table className="report-table">
               <thead>
                 <tr>
@@ -164,7 +247,7 @@ export default function Report({
                 </tr>
               </tbody>
             </table>
-            <h2>3. Pérdidas por ubicación</h2>
+            <h2>4. Pérdidas por ubicación</h2>
             <table className="report-table">
               <thead>
                 <tr>
@@ -183,7 +266,7 @@ export default function Report({
                 ))}
               </tbody>
             </table>
-            <h2>4. Tramos de fibra</h2>
+            <h2>5. Tramos de fibra</h2>
             <table className="report-table">
               <thead>
                 <tr>
@@ -212,7 +295,7 @@ export default function Report({
                 })}
               </tbody>
             </table>
-            <h2>5. Conectores, empalmes y splitters</h2>
+            <h2>6. Conectores, empalmes y splitters</h2>
             <table className="report-table">
               <thead>
                 <tr>
@@ -253,7 +336,7 @@ export default function Report({
       <div ref={thirdRef} className="report-section">
         {result.valid && (
           <>
-            <h2>6. Ecuaciones aplicadas</h2>
+            <h2>7. Ecuaciones aplicadas</h2>
             <p className="report-equation">
               L<sub>total</sub> = L<sub>f</sub> + L<sub>c</sub> + L<sub>s</sub> + L<sub>split</sub>{' '}
               = {nf(result.byMechanism.fibre)} + {nf(result.byMechanism.connector)} +{' '}
@@ -270,7 +353,7 @@ export default function Report({
             </p>
           </>
         )}
-        <h2>{result.valid ? '7' : '2'}. Alcance y limitaciones</h2>
+        <h2>{result.valid ? '8' : '2'}. Alcance y limitaciones</h2>
         <ul className="report-list">
           <li>
             Informe educativo de planificación preliminar de una ruta óptica; no demuestra
@@ -281,19 +364,22 @@ export default function Report({
             instalado y su longitud de onda.
           </li>
           <li>
-            La potencia de lanzamiento del SFP del OLT no se suma al cálculo: ya está incorporada en
-            la ventana de pérdida del perfil óptico seleccionado.
+            El enlace bidireccional compara la potencia recibida con la sensibilidad y la sobrecarga
+            del receptor en cada sentido; no sustituye la medición de potencia con un medidor
+            calibrado, y los valores de transceptor son típicos de la recomendación, no de un
+            producto concreto.
           </li>
         </ul>
       </div>
 
       <div ref={fourthRef} className="report-section" data-testid="report-sources">
-        <h2>{result.valid ? '8' : '3'}. Metodología</h2>
+        <h2>{result.valid ? '9' : '3'}. Metodología</h2>
         <ul className="report-list">
           <li>
-            Se evalúa una sola ruta óptica, un sentido y una longitud de onda por escenario
-            (descendente a 1490 nm o ascendente a 1310 nm). No se certifica la superposición de
-            vídeo a 1550 nm.
+            La ruta óptica es única y se evalúa en ambos sentidos: descendente a 1490 nm (OLT → ONU)
+            y ascendente a 1310 nm (ONU → OLT), cada uno con la atenuación de la fibra a su propia
+            longitud de onda sobre los mismos registros. No se certifica la superposición de vídeo a
+            1550 nm.
           </li>
           <li>
             La pérdida física es la suma de cuatro mecanismos: fibra (longitud × atenuación a la
@@ -314,10 +400,11 @@ export default function Report({
             inferior al mínimo.
           </li>
           <li>
-            La potencia de lanzamiento del SFP del OLT no se ingresa: ya está implícita en la
-            ventana de pérdida (el máximo queda acotado por la potencia mínima de lanzamiento menos
-            la sensibilidad del receptor, y el mínimo por la potencia máxima menos la sobrecarga).
-            Sumarla de nuevo contaría dos veces.
+            La potencia de lanzamiento del SFP del OLT y de la ONU se ingresa en dBm (potencia
+            absoluta; las pérdidas y razones van en dB). En cada sentido, P<sub>rx</sub> = P
+            <sub>tx</sub> − L; el margen es M = P<sub>rx,mín</sub> − (sensibilidad + penalización) −
+            R y la sobrecarga se comprueba con P<sub>rx,máx</sub> ≤ sobrecarga. Un EDFA de banda C
+            no amplifica 1490 ni 1310 nm, por lo que no se suma al cálculo.
           </li>
           <li>
             Los valores por defecto (atenuaciones, pérdidas de conectores, empalmes y splitters) son
@@ -325,7 +412,7 @@ export default function Report({
             y su longitud de onda antes de usar el resultado.
           </li>
         </ul>
-        <h2>{result.valid ? '9' : '4'}. Fuentes y referencias</h2>
+        <h2>{result.valid ? '10' : '4'}. Fuentes y referencias</h2>
         <ul className="report-apa" aria-label="Referencias en estilo APA">
           {apaSources.map((source) => {
             const ref = apaParts(source);

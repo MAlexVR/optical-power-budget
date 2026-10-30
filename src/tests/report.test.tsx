@@ -99,8 +99,8 @@ it('warns instead of inventing numbers for an invalid draft', () => {
 it('adds the methodology and the references in APA style, not as a table', () => {
   renderReport(emptyReportInfo());
   const block = screen.getByTestId('report-sources');
-  expect(within(block).getByRole('heading', { name: '8. Metodología' })).toBeTruthy();
-  expect(within(block).getByRole('heading', { name: '9. Fuentes y referencias' })).toBeTruthy();
+  expect(within(block).getByRole('heading', { name: '9. Metodología' })).toBeTruthy();
+  expect(within(block).getByRole('heading', { name: '10. Fuentes y referencias' })).toBeTruthy();
   expect(block.textContent).toContain('B+ de 13 a 28 dB');
   expect(block.textContent).toContain('potencia de lanzamiento del SFP del OLT');
   expect(within(block).queryByRole('table')).toBeNull();
@@ -119,6 +119,30 @@ it('adds the methodology and the references in APA style, not as a table', () =>
   expect(text.join(' ')).toContain('(2024a)');
   expect(text.join(' ')).toContain('(2024b)');
   expect(block.textContent).not.toContain('Project_Task');
+});
+
+it('adds the bidirectional power section after the summary with both directions and the pair note', () => {
+  renderReport(emptyReportInfo());
+  const sheet = screen.getByTestId('report-sheet');
+  const heading = within(sheet).getByRole('heading', {
+    name: '2. Enlace bidireccional (potencias)',
+  });
+  const section = heading.parentElement!;
+  const text = section.textContent!;
+  expect(text).toContain('↓ 1490 nm OLT → ONU');
+  expect(text).toContain('↑ 1310 nm ONU → OLT');
+  expect(text).toContain('ITU-T G.984.2 (08/2019), Anexo A, Tabla A.1, p. 27');
+  expect(text).toContain('dBm = potencia absoluta; dB = pérdida o razón.');
+  expect(text).toContain('0,5 dB por par acoplado, no por conector');
+  expect(text).toContain('UIT-T G.984.1 / G.983.1');
+  expect(
+    within(section)
+      .getAllByRole('columnheader')
+      .map((h) => h.textContent),
+  ).toContain('Margen tras reserva (dB)');
+  expect(within(sheet).getByRole('heading', { name: '3. Pérdidas por mecanismo' })).toBeTruthy();
+  expect(within(sheet).getByRole('heading', { name: '8. Alcance y limitaciones' })).toBeTruthy();
+  expect(screen.getByTestId('report-sources').textContent).toContain('Prx = Ptx − L');
 });
 
 it('no longer lists the course task among the references', () => {

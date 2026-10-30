@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versionado semántico.
 
+## [1.1.1] · 2026-10-30
+
+### Corregido
+
+- Informe PDF: el diagrama de bloques se dibujaba con cajas negras, sin texto y cortado, y varias filas y líneas se partían en los saltos de página (una `<caption>` alargaba la tabla «Módulos ópticos» en la captura). El diagrama tiene una variante para el informe con atributos SVG en línea y las tablas usan un encabezado visible en lugar de `<caption>`.
+
+### Cambiado
+
+- La etiqueta de despliegue ahora dice «Planta externa - Colombia».
+
 ## [1.1.0] · 2026-10-30
 
 ### Añadido

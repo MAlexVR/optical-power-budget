@@ -294,8 +294,9 @@ export default function Report({
                     <MeasuredTable rows={measuredRows} uncertainty={link.measured.uncertainty} />
                   </>
                 )}
+                {/* Not a <caption>: html-to-image copies the table's computed height (caption included) and stretches its rows. */}
+                <h4 style={{ fontSize: 13, margin: '10px 0 4px' }}>Módulos ópticos</h4>
                 <table className="report-table" data-testid="report-modules">
-                  <caption>Módulos ópticos</caption>
                   <thead>
                     <tr>
                       <th>Módulo</th>
@@ -329,7 +330,7 @@ export default function Report({
                     : 'El enlace no cumple en al menos un sentido: revise el estado de cada fila.'}
                 </p>
                 <div data-pdf-keep="true">
-                  <LinkBlockDiagram scenario={scenario} />
+                  <LinkBlockDiagram scenario={scenario} variant="report" />
                 </div>
                 {(scenario.opticalClass === 'C+' || scenario.opticalClass === 'D') && (
                   <p className="report-note">

@@ -1,6 +1,6 @@
 {
   "name": "optical-power-budget",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Calculadora de presupuesto de potencia óptica GPON/FTTH: educativa, local y sin telemetría (SENA · CEET).",
   "author": "Mauricio Alexander Vargas Rodríguez",
   "license": "CC-BY-NC-ND-4.0",

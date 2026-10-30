@@ -315,3 +315,8 @@ it('lists the optical modules for classes D and custom without NaN', () => {
     expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
   }
 });
+
+it('keeps report tables free of captions, which html-to-image would stretch into row drift', () => {
+  const { container } = renderReport(emptyReportInfo());
+  expect(container.querySelectorAll('caption')).toHaveLength(0);
+});

@@ -54,6 +54,7 @@ import { createEmptyDraft } from './empty-draft';
 import { withPower } from './with-power';
 import { sanitizeLinkInputs, withLinkDefaults } from './link-inputs';
 import { NETWORK_STAGE_PALETTE } from '@/lib/network-stages';
+import { describeIssues } from './friendly-errors';
 import { descriptions, locations, mechanismLabels, statusLabels } from './labels';
 import ReportInfoModal from '@/features/report/ReportInfoModal';
 import ReportPreviewModal from '@/features/report/ReportPreviewModal';
@@ -235,6 +236,7 @@ export default function Calculator() {
   const clean = sanitizeLinkInputs(form);
   const mode: LinkMode = clean.linkMode ?? 'conservative';
   const result = calculate(clean);
+  const problems = result.valid ? [] : describeIssues(result.issues, clean);
   const link = calculateLink(clean);
   const compared = compare ? calculate(sanitizeLinkInputs(compare)) : null;
   const number = (value: number) =>
@@ -703,16 +705,18 @@ export default function Calculator() {
                     </>
                   ) : (
                     <div className="invalid" role="alert">
-                      <strong>Datos insuficientes o inválidos</strong>
+                      <strong>Faltan datos para calcular</strong>
                       <p>
-                        Completa los campos con valores finitos válidos. Los resultados se ocultan
-                        hasta validar el modelo.
+                        Completa lo que se indica abajo. Los resultados y el informe aparecerán en
+                        cuanto todos los campos tengan un valor válido. Si prefieres empezar con
+                        datos de prueba, usa «Cargar ejemplo».
                       </p>
                       <ul>
-                        {result.errors.slice(0, 4).map((e, i) => (
-                          <li key={i}>{e}</li>
+                        {problems.slice(0, 8).map((text) => (
+                          <li key={text}>{text}</li>
                         ))}
                       </ul>
+                      {problems.length > 8 && <p>…y {problems.length - 8} lugares más.</p>}
                     </div>
                   )}
                 </div>

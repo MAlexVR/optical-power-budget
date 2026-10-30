@@ -273,7 +273,28 @@ export type Scenario = z.infer<typeof scenarioSchema>;
 export type Mechanism = 'fibre' | 'connector' | 'splice' | 'splitter';
 export type PlanningStatus = 'sufficient' | 'reserve-low' | 'too-high' | 'too-low';
 
-export type InvalidCalculation = { valid: false; errors: string[] };
+/** One validation problem with its location, so the UI can explain it in plain words. */
+export type ScenarioIssue = {
+  path: (string | number)[];
+  code: string;
+  message: string;
+  minimum?: number;
+  maximum?: number;
+  origin?: string;
+};
+export type InvalidCalculation = { valid: false; errors: string[]; issues: ScenarioIssue[] };
+
+const toIssues = (error: { issues: readonly unknown[] }): ScenarioIssue[] =>
+  (error.issues as Array<Record<string, unknown>>).map((issue) => ({
+    path: (issue.path as (string | number)[]).map((part) =>
+      typeof part === 'number' ? part : String(part),
+    ),
+    code: String(issue.code),
+    message: String(issue.message),
+    ...(typeof issue.minimum === 'number' ? { minimum: issue.minimum } : {}),
+    ...(typeof issue.maximum === 'number' ? { maximum: issue.maximum } : {}),
+    ...(typeof issue.origin === 'string' ? { origin: issue.origin } : {}),
+  }));
 export type ValidCalculation = {
   valid: true;
   total: number;
@@ -372,6 +393,7 @@ export function calculate(input: unknown): Calculation {
       errors: parsed.error.issues.map(
         (issue) => `${issue.path.join('.') || 'scenario'}: ${issue.message}`,
       ),
+      issues: toIssues(parsed.error),
     };
   }
 
@@ -439,6 +461,7 @@ export function compareScenarios(a: unknown, b: unknown): ScenarioComparison {
         ...(!first.valid ? first.errors.map((error) => `A: ${error}`) : []),
         ...(!second.valid ? second.errors.map((error) => `B: ${error}`) : []),
       ],
+      issues: [...(!first.valid ? first.issues : []), ...(!second.valid ? second.issues : [])],
     };
   }
   return {
@@ -578,6 +601,7 @@ export function calculateLink(input: unknown): LinkCalculation {
       errors: parsed.error.issues.map(
         (issue) => `${issue.path.join('.') || 'scenario'}: ${issue.message}`,
       ),
+      issues: toIssues(parsed.error),
     };
   }
   const scenario = parsed.data;

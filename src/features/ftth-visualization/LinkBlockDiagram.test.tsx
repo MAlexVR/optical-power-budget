@@ -100,4 +100,18 @@ describe('LinkBlockDiagram', () => {
     ).toBeDefined();
     expect(screen.getByTestId('link-diagram').textContent).toContain('17,60');
   });
+
+  it('draws the report variant with inline SVG attributes, no scroll container and a page-wide SVG', () => {
+    render(<LinkBlockDiagram scenario={DEFAULT_SCENARIO} variant="report" />);
+    const figure = screen.getByTestId('link-diagram');
+    // html-to-image drops CSS-module classes and scroll containers, so none may be needed.
+    expect(figure.querySelector('[class]')).toBeNull();
+    expect(figure.querySelector('[tabindex]')).toBeNull();
+    expect(figure.querySelector('[role="group"]')).toBeNull();
+    const boxes = figure.querySelectorAll('rect[fill][stroke]');
+    expect(boxes.length).toBeGreaterThanOrEqual(8);
+    const svg = figure.querySelector('svg')!;
+    expect(svg.getAttribute('style')).toContain('width: 100%');
+    expect(figure.querySelector('text[font-size]')).not.toBeNull();
+  });
 });

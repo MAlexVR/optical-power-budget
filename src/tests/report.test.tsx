@@ -320,3 +320,23 @@ it('keeps report tables free of captions, which html-to-image would stretch into
   const { container } = renderReport(emptyReportInfo());
   expect(container.querySelectorAll('caption')).toHaveLength(0);
 });
+
+it('never renders a table caption in any mode or class (captions break the PDF pagination)', () => {
+  const variants: Scenario[] = [
+    DEFAULT_SCENARIO,
+    { ...DEFAULT_SCENARIO, nominal: nominal },
+    { ...DEFAULT_SCENARIO, measured },
+    {
+      ...DEFAULT_SCENARIO,
+      opticalClass: 'D',
+      minBudget: 20,
+      maxBudget: 35,
+      power: presetPower('D'),
+    },
+  ];
+  for (const scenario of variants) {
+    const { container, unmount } = renderReport(emptyReportInfo(), scenario);
+    expect(container.querySelector('caption')).toBeNull();
+    unmount();
+  }
+});

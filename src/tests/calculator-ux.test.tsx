@@ -48,7 +48,7 @@ it('clears only the current draft, preserving the saved library and optical prof
     expect((input as HTMLInputElement).value).toBe('');
   }
   expect(screen.queryByTestId('total-loss')).toBeNull();
-  expect(screen.getByRole('alert').textContent).toContain('Datos insuficientes o inválidos');
+  expect(screen.getByRole('alert').textContent).toContain('Faltan datos para calcular');
   expect(
     (screen.getByRole('button', { name: 'Guardar localmente' }) as HTMLButtonElement).disabled,
   ).toBe(true);
@@ -77,7 +77,7 @@ it('is Spanish-only: no language selector and Spanish actions', () => {
   render(<Calculator />);
   expect(screen.queryByRole('combobox', { name: /idioma|language/i })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Borrar datos' }));
-  expect(screen.getByRole('alert').textContent).toContain('Datos insuficientes');
+  expect(screen.getByRole('alert').textContent).toContain('Faltan datos para calcular');
   fireEvent.click(screen.getByRole('button', { name: 'Cargar ejemplo' }));
   expect(screen.getByTestId('total-loss').textContent).toContain('22,10');
 });

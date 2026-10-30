@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type CSSProperties } from 'react';
 import {
   calculateLink,
   powerProfile,
@@ -45,6 +45,12 @@ const REPORT_LOOK: Record<string, Look> = {
   txtUp: { fill: '#92400e', fontSize: 12 },
   loss: { fill: MUTED, fontSize: 11 },
   note: { fill: MUTED, fontSize: 13, fontStyle: 'italic' },
+};
+/** Layout of the report variant: the whole viewBox scaled to the page width, nothing scrolls. */
+const REPORT_BOX: Record<string, { style: CSSProperties }> = {
+  figure: { style: { margin: 0 } },
+  viewport: { style: { overflow: 'visible' } },
+  svg: { style: { display: 'block', width: '100%', height: 'auto' } },
 };
 const BADGE_TONES: Record<string, { fill: string; stroke: string; text: string }> = {
   ok: { fill: '#dcfce7', stroke: '#166534', text: '#14532d' },
@@ -102,7 +108,8 @@ export default function LinkBlockDiagram({
 }: Props) {
   const report = variant === 'report';
   // The report is rasterised by html-to-image, which loses CSS-module classes: use presentation attributes.
-  const v = (name: string) => (report ? REPORT_LOOK[name] : { className: styles[name] });
+  const v = (name: string) =>
+    report ? (REPORT_BOX[name] ?? REPORT_LOOK[name]) : { className: styles[name] };
   // Unique marker ids: the page and the report preview can both render this diagram.
   const uid = useId().replace(/:/g, '');
   const link = calculateLink(scenario);
@@ -195,11 +202,20 @@ export default function LinkBlockDiagram({
     link.available ? link[dir] : null;
 
   return (
-    <figure {...v('figure')} data-testid="link-diagram" aria-labelledby={`link-diagram-cap-${uid}`}>
-      <figcaption id={`link-diagram-cap-${uid}`} className="sr-only">
-        Diagrama de bloques del enlace
-      </figcaption>
-      <div {...v('viewport')} tabIndex={0} role="group" aria-label="Diagrama desplazable">
+    <figure
+      {...v('figure')}
+      data-testid="link-diagram"
+      aria-labelledby={report ? undefined : `link-diagram-cap-${uid}`}
+    >
+      {!report && (
+        <figcaption id={`link-diagram-cap-${uid}`} className="sr-only">
+          Diagrama de bloques del enlace
+        </figcaption>
+      )}
+      <div
+        {...v('viewport')}
+        {...(report ? {} : { tabIndex: 0, role: 'group', 'aria-label': 'Diagrama desplazable' })}
+      >
         <svg
           viewBox={`0 0 ${WIDTH} ${link.available ? 335 : 360}`}
           {...v('svg')}

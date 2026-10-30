@@ -17,9 +17,7 @@ test('classroom fixture, live edits and invalid input in Spanish', async ({ page
   await page.getByRole('spinbutton', { name: 'Cable feeder · longitud', exact: true }).fill('13');
   await expect(page.getByTestId('total-loss')).toContainText('23,85');
   await page.getByRole('spinbutton', { name: 'Cable feeder · longitud', exact: true }).fill('-1');
-  await expect(page.locator('[role="alert"].invalid')).toContainText(
-    'Datos insuficientes o inválidos',
-  );
+  await expect(page.locator('[role="alert"].invalid')).toContainText('Faltan datos para calcular');
   await expect(page.getByTestId('total-loss')).toHaveCount(0);
   await page.getByRole('button', { name: 'Cargar ejemplo', exact: true }).first().click();
   await expect(page.getByRole('combobox', { name: 'Idioma' })).toHaveCount(0);

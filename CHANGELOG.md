@@ -10,6 +10,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ### Cambiado
 
+- El aviso de datos incompletos ahora dice «Faltan datos para calcular» y lista, por lugar y en lenguaje claro, lo que hay que escribir (antes mostraba mensajes técnicos de validación como «Too small: expected string to have >=1 characters»); el dominio devuelve además `issues` estructurados.
 - La etiqueta de despliegue ahora dice «Planta externa - Colombia».
 
 ## [1.1.0] · 2026-10-30

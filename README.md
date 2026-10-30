@@ -82,7 +82,7 @@ src/
 
 ## Preguntas frecuentes de diseño
 
-- **¿Se usa la potencia de salida del SFP del OLT?** Sí, desde la versión siguiente a 1.0.1: se evalúa la potencia recibida en dBm en ambos sentidos con los valores de la UIT-T G.984.2 (o los de tu hoja de datos en modo personalizado). Ver [decisión 0006](docs/decisions/0006-bidirectional-power-link.md).
+- **¿Se usa la potencia de salida del SFP del OLT?** Sí (a partir de los cambios posteriores a la 1.0.1): se evalúa la potencia recibida en dBm en ambos sentidos con los valores de la UIT-T G.984.2 (o los de tu hoja de datos en modo personalizado). Ver [decisión 0006](docs/decisions/0006-bidirectional-power-link.md).
 - **¿Por qué la cabecera no cumple contraste AA?** Conserva la paleta institucional SENA; es una excepción documentada en [accesibilidad](docs/accessibility.md).
 
 ## Créditos

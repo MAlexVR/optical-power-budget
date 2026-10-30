@@ -10,7 +10,8 @@ import {
   type ReactNode,
   type CSSProperties,
 } from 'react';
-import { continuousRoute, line, points, routePaths, routesFor } from './geometry';
+import { continuousRoute, routePaths, routesFor, stageLabelPositions } from './geometry';
+import { Foreground, Ground } from './scene-environment';
 import { Play, Pause, Square, RotateCcw, Route, ZoomIn, ZoomOut, ArrowUpDown } from 'lucide-react';
 import { NETWORK_STAGE_PALETTE } from '@/lib/network-stages';
 import styles from './FtthScene.module.css';
@@ -74,15 +75,6 @@ const hitAreas: Record<StageId, readonly [number, number, number, number]> = {
   nap: [956, 343, 120, 179],
   drop: [1068, 442, 94, 62],
   home: [1070, 315, 250, 290],
-};
-const labelPositions: Record<StageId, readonly [number, number]> = {
-  central: [135, 435],
-  feeder: [348, 419],
-  closure: [660, 489],
-  distribution: [826, 520],
-  nap: [990, 566],
-  drop: [1090, 640],
-  home: [1262, 684],
 };
 
 function safeRatio(ratio: number): number {
@@ -260,7 +252,7 @@ export default function FtthScene({
     }) as CSSProperties;
   const stage = (stageId: StageId, children: ReactNode, supports?: ReactNode) => {
     const [x, y, width, height] = bounds[stageId] ?? hitAreas[stageId];
-    const [labelX, labelY] = labelPositions[stageId];
+    const [labelX, labelY] = stageLabelPositions[stageId];
     return (
       <g
         key={stageId}
@@ -359,34 +351,7 @@ export default function FtthScene({
           aria-describedby={`${id}-desc`}
         >
           <desc id={`${id}-desc`}>{t.description}</desc>
-          <polygon
-            points={points([
-              [-55, 70, 0],
-              [900, -408, 0],
-              [930, -349, 0],
-              [-25, 129, 0],
-            ])}
-            fill="#e8edf0"
-          />
-          <path
-            d={line([
-              [-40, 111, 0.2],
-              [915, -367, 0.2],
-            ])}
-            fill="none"
-            stroke="#cad3d9"
-            strokeWidth={1.5}
-          />
-          <path
-            d={line([
-              [-42, 100, 0.2],
-              [913, -378, 0.2],
-            ])}
-            fill="none"
-            stroke="#ffffff"
-            strokeWidth={1.2}
-            strokeDasharray="15 11"
-          />
+          <Ground />
           {stage('central', <Central />)}
           {stage('feeder', <Pole x={190} y={-95} />)}
           {stage('closure', <Closure ratio={ratio} />, <Pole x={440} y={-220} />)}
@@ -394,6 +359,7 @@ export default function FtthScene({
           {stage('nap', <Nap ratio={secondRatio} />, <Pole x={706} y={-353} />)}
           {stage('home', <House />)}
           {stage('drop', null)}
+          <Foreground />
           {wholeRoute && (
             <path
               d={completeRoute}

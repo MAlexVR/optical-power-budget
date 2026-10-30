@@ -481,3 +481,13 @@
   font-weight: 600;
   font-family: var(--font-sans);
 }
+
+/* Captions sit over the street scenery: a paper halo keeps them legible on any ground. */
+.label,
+.loss {
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  stroke-opacity: 0.88;
+}

@@ -251,4 +251,24 @@ describe('coherent solids and equipment-focused interaction', () => {
       Reflect.deleteProperty(SVGElement.prototype, 'getBBox');
     }
   });
+
+  it('draws the street scenery behind the equipment without adding anything focusable or announced', () => {
+    const { container } = render(<FtthScene {...props} />);
+    const svg = container.querySelector('svg[aria-label]')!;
+    const environment = svg.querySelectorAll('[data-scene-environment]');
+    expect(environment.length).toBe(2);
+    for (const group of environment) {
+      expect(group.getAttribute('aria-hidden')).toBe('true');
+      expect(group.getAttribute('pointer-events')).toBe('none');
+      expect(group.querySelector('[tabindex], text, a, button')).toBeNull();
+    }
+    const children = [...svg.children];
+    const firstStage = children.findIndex((child) => child.hasAttribute('data-stage'));
+    expect(children.indexOf(environment[0]!)).toBeLessThan(firstStage);
+    expect(svg.querySelectorAll('[data-stage]').length).toBe(7);
+    const again = render(<FtthScene {...props} />).container.querySelector('svg[aria-label]')!;
+    expect(again.querySelector('[data-scene-environment="ground"]')!.outerHTML).toBe(
+      environment[0]!.outerHTML,
+    );
+  });
 });

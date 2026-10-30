@@ -2,7 +2,7 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versionado semántico.
 
-## [Sin publicar]
+## [1.1.0] · 2026-10-30
 
 ### Añadido
 
@@ -11,6 +11,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Diagrama de bloques del enlace (referencia UIT-T G.984.1, Fig. 2) con puntos S/R, niveles en dBm por tramo y extensor de alcance opcional e informativo (UIT-T G.984.6).
 - Animación de la red con pulsos descendente (1490 nm) y ascendente (1310 nm), leyenda y selector de sentido.
 - Informe PDF: sección «Enlace bidireccional (potencias)» con tablas por modo, diagrama y notas.
+- Escena de la red con entorno: vía con carriles y cruce peatonal, aceras, árboles, setos, jardineras, farolas y bolardos (solo decorativo, sin efecto en el cálculo ni en la accesibilidad).
+- Glosario y notas de aprendizaje: EDFA, extensor de alcance, puntos S/R, DDM/OMCI y clases B+, C+ y D; «EDFA y extensores de alcance».
 - Notas pedagógicas: 0,5 dB por par acoplado (no por conector), conector del SFP, sensibilidad (dBm) frente a presupuesto (dB), «C++» no es una clase UIT-T.
 - Fuentes primarias: G.983.1, G.984.1/.2/.6, G.988, G.Sup39, ITU-R V.574-5, SFF-8472, FTTH Handbook, FOA y hojas de datos de fabricantes (secundarias).
 

@@ -161,6 +161,20 @@ const POWER_FIELDS: { name: PowerKey; label: string; unit: string }[] = [
   },
 ];
 
+const POWER_GROUPS: { id: string; heading?: string; match: (name: PowerKey) => boolean }[] = [
+  {
+    id: 'olt',
+    heading: 'Módulo SFP de la OLT · Tx 1490 nm continuo · Rx 1310 nm en ráfaga',
+    match: (name) => name.startsWith('power.olt.'),
+  },
+  {
+    id: 'onu',
+    heading: 'Módulo de la ONU / ONT · Tx 1310 nm en ráfaga · Rx 1490 nm',
+    match: (name) => name.startsWith('power.onu.'),
+  },
+  { id: 'path', match: (name) => name.startsWith('power.pathPenalty.') },
+];
+
 function ToolButton({
   label,
   tip,
@@ -985,23 +999,44 @@ export default function Calculator() {
                     32 dB (presupuesto, pérdida) no es −32 dBm (sensibilidad): la sensibilidad es un
                     nivel de potencia absoluto; el presupuesto es una diferencia entre niveles.
                   </p>
-                  <div className="power-grid">
-                    {POWER_FIELDS.map((field) => (
-                      <label className="number-field" key={field.name}>
-                        <span>{field.label}</span>
-                        <span className="input-unit">
-                          <input
-                            aria-label={field.label}
-                            type="number"
-                            step="0.01"
-                            disabled={form.opticalClass !== 'custom'}
-                            {...register(field.name, { valueAsNumber: true })}
-                          />
-                          <span>{field.unit}</span>
-                        </span>
-                      </label>
-                    ))}
-                  </div>
+                  <p className="field-note" data-testid="module-class-line">
+                    {`Clase del módulo: ${form.opticalClass === 'custom' ? 'personalizado' : form.opticalClass} (UIT-T G.984.2)`}
+                  </p>
+                  <p className="field-note">
+                    Un módulo «C++» o de un fabricante concreto se introduce como personalizado con
+                    los datos de su hoja.
+                  </p>
+                  {POWER_GROUPS.map((group) => (
+                    <div
+                      className="power-group"
+                      role="group"
+                      aria-labelledby={`power-group-${group.id}`}
+                      key={group.id}
+                    >
+                      {group.heading ? (
+                        <h4 className="power-group-title" id={`power-group-${group.id}`}>
+                          {group.heading}
+                        </h4>
+                      ) : null}
+                      <div className="power-grid">
+                        {POWER_FIELDS.filter((f) => group.match(f.name)).map((field) => (
+                          <label className="number-field" key={field.name}>
+                            <span>{field.label}</span>
+                            <span className="input-unit">
+                              <input
+                                aria-label={field.label}
+                                type="number"
+                                step="0.01"
+                                disabled={form.opticalClass !== 'custom'}
+                                {...register(field.name, { valueAsNumber: true })}
+                              />
+                              <span>{field.unit}</span>
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </fieldset>
                 <fieldset>
                   <legend>
@@ -1324,6 +1359,61 @@ export default function Calculator() {
                   atenuación.
                 </p>
               </article>
+              <article data-testid="sfp-note">
+                <h3>Módulos SFP en GPON</h3>
+                <p>
+                  Los extremos del enlace son transceptores ópticos enchufables (SFP) o equivalentes
+                  integrados. Cada uno transmite y recibe por una sola fibra con distinta longitud
+                  de onda.
+                </p>
+                <div className="table-scroll">
+                  <table className="sfp-table">
+                    <caption className="sr-only">Módulos ópticos de la OLT y de la ONU/ONT</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Módulo</th>
+                        <th scope="col">Transmite</th>
+                        <th scope="col">Recibe</th>
+                        <th scope="col">Qué mirar en su hoja de datos</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">OLT (SFP GPON, SC)</th>
+                        <td>1490 nm continuo</td>
+                        <td>1310 nm en ráfaga (APD)</td>
+                        <td>
+                          Clase, Tx mín./máx., sensibilidad, sobrecarga, rango dinámico de ráfaga,
+                          temperatura, DDM
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row">ONU / ONT (integrado o stick SFP)</th>
+                        <td>1310 nm en ráfaga</td>
+                        <td>1490 nm continuo</td>
+                        <td>Clase, Tx mín./máx., sensibilidad, sobrecarga, conector, DDM</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p>
+                  <strong>Misma clase no es el mismo módulo:</strong> fabricantes distintos publican
+                  los mismos límites B+ (Tx +1,5/+5 dBm, sensibilidad −28 dBm, sobrecarga −8 dBm)
+                  pero difieren en temperatura (comercial o industrial) y en el rango dinámico de
+                  ráfaga. “C++” no figura entre las clases UIT-T: es una etiqueta de fabricantes.
+                </p>
+                <p>
+                  En la hoja de datos localiza: potencia de transmisión media mínima y máxima,
+                  sensibilidad mínima, sobrecarga mínima, penalización, longitud de onda, tasa de
+                  extinción (OLT &gt; 8,2 dB; ONU &gt; 10 dB), clase, temperatura, DDM y conector.
+                </p>
+                <p>
+                  La UIT-T no exige UPC ni APC; el FTTH Handbook señala que en FTTH se usan
+                  generalmente APC por su pérdida de retorno y que un APC no se acopla con un PC. La
+                  ODN debe cumplir ORL &gt; 32 dB. Introduce esos valores en “Potencias de los
+                  transceptores” (perfil personalizado).
+                </p>
+              </article>
               <article data-testid="updown-note">
                 <h3>Ascendente y descendente</h3>
                 <p>
@@ -1442,8 +1532,40 @@ export default function Calculator() {
                   'Monitorización digital del transceptor (SFF-8472) y del ONU (UIT-T G.988): informan la potencia de transmisión y de recepción en dBm con una exactitud de ±2–3 dB; sirven para tendencias, no para certificar.',
                 ],
                 [
-                  'Clases B+, C+ y D',
-                  'Clases de la UIT-T G.984.2: B+ (13–28 dB, anexo normativo), C+ (17–32 dB) y D (20–35 dB) en un apéndice informativo. «C++» no es una clase de la UIT-T: es una etiqueta de fabricantes con rangos distintos.',
+                  'SFP (módulo transceptor)',
+                  'Small Form-factor Pluggable: transceptor óptico enchufable (SFF-8472, origen en el INF-8074 de 2000). SFP+ es la variante de 10 Gbit/s (SFF-8431) y no se usa en GPON.',
+                ],
+                [
+                  'Módulo de la OLT (SFP GPON)',
+                  'Un solo conector SC y una fibra: transmite de forma continua a 1490 nm y recibe a 1310 nm en modo ráfaga con un fotodiodo de avalancha (APD). Su hoja de datos fija Tx, sensibilidad y sobrecarga.',
+                ],
+                [
+                  'Módulo de la ONU / ONT (stick SFP)',
+                  'Transmite a 1310 nm en ráfaga y recibe a 1490 nm de forma continua. Puede ir integrado en la ONT o ser un «stick» SFP enchufable (p. ej. 1310 nm Tx / 1490 nm Rx, SC/APC).',
+                ],
+                [
+                  'Modo ráfaga (burst mode)',
+                  'Cada ONU solo emite en su ventana de tiempo ascendente, así que el receptor de la OLT debe tener alta sensibilidad y gran rango dinámico (UIT-T G.984.2, 8.3.2) para tramas con potencias distintas.',
+                ],
+                [
+                  'BiDi / una fibra (WDM)',
+                  'El multiplexor por longitud de onda va dentro del módulo: 1490 nm baja y 1310 nm sube por la misma fibra. Bandas UIT-T G.984.2, 8.2.5: 1480–1500 nm descendente y 1260–1360 nm ascendente.',
+                ],
+                [
+                  'Clase del módulo (B+, C+, D, «C++»)',
+                  'B+ (anexo normativo), C+ y D (apéndice informativo) son clases de la UIT-T G.984.2. «C++» no es una clase de la UIT-T: es una etiqueta de fabricantes con rangos distintos. Misma clase no implica mismo módulo: compara la hoja de datos.',
+                ],
+                [
+                  'SC/UPC y SC/APC',
+                  'UPC: pulido plano; APC: pulido angular. La UIT-T no exige uno u otro; el FTTH Handbook indica que en FTTH se usa generalmente APC por su pérdida de retorno y que un APC no se acopla con un PC. La ODN exige ORL > 32 dB.',
+                ],
+                [
+                  'ONU y ONT',
+                  'Según la UIT-T G.984.1 (3.2.8), una ONT es un único dispositivo de abonado que termina un extremo de la ODN y es un caso particular de ONU.',
+                ],
+                [
+                  'Tasa de extinción',
+                  'Razón entre la potencia del nivel «1» y del «0» del transmisor. UIT-T G.984.2: OLT Tx > 8,2 dB (Tabla 2c) y ONU Tx > 10 dB (Tabla 2f-1). Es un dato de la hoja de datos del módulo.',
                 ],
                 ['SC/APC', 'Formato de conector óptico de contacto físico angular.'],
               ].map(([term, definition]) => (

@@ -26,7 +26,9 @@ describe('LinkBlockDiagram', () => {
     const svg = figure.querySelector('svg')!;
     const text = svg.textContent ?? '';
     for (const label of [
-      'OLT (SFP)',
+      'OLT · SFP',
+      'clase B+',
+      'Rx 1310 ráfaga',
       'ODF',
       'Cable',
       'alimentador',
@@ -35,7 +37,8 @@ describe('LinkBlockDiagram', () => {
       'Distribución',
       'NAP',
       'Acometida',
-      'ONT (SFP)',
+      'ONU/ONT',
+      'Tx 1310 ráfaga',
       'S/R-CG',
       'R/S-CG',
       'Descendente 1490 nm',
@@ -43,6 +46,7 @@ describe('LinkBlockDiagram', () => {
     ])
       expect(text).toContain(label);
     expect(text).not.toContain('Extensor');
+    expect(figure.textContent).toContain('fijan Tx, sensibilidad y sobrecarga');
     expect(screen.getByText('Diagrama de bloques del enlace')).toBeDefined();
   });
 

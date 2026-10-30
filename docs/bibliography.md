@@ -22,9 +22,13 @@ International Telecommunication Union. (2015). _Use of the decibel and the neper
 
 International Telecommunication Union. (2022). _ONU management and control interface (OMCI) specification_ (Recommendation ITU-T G.988, 11/2022). https://www.itu.int/rec/T-REC-G.988-202211-I/en. Consulted: cl. 9.2.1 ANI-G (p. 103), optical signal level and transmit optical level in dBm.
 
-SNIA SFF Committee. (2026). _SFF-8472: Management interface for SFP+_ (Rev. 12.5a, 16 January 2026). https://www.snia.org/sff/specifications. Consulted: §9.2 (p. 36), digital diagnostic Tx/Rx power accuracy better than ±3 dB.
+SNIA SFF Committee. (2026). _SFF-8472: Management interface for SFP+_ (Rev. 12.5a, 16 January 2026). https://www.snia.org/sff/specifications. Consulted: §2.1 (p. 11) and §4.1 (p. 16), origin of the SFP in INF-8074; §9.2 (p. 36), digital diagnostic Tx/Rx power accuracy better than ±3 dB. The INF-8074i and SFF-8431 texts themselves were not accessible.
 
 Foundation for Optical Fiber Applications. (n.d.). _Calculating fiber optic loss budgets_. https://www.thefoa.org/tech/lossbudg.htm. Consulted: link loss margin of about 3 dB; measurement uncertainty. Secondary (association) source.
+
+NADDOD. (2023, September 26). _SFP-GP43-B GPON OLT SFP datasheet_. https://resource.naddod.com/files/%20products-Optical%20Transceivers%20%26%20Cables/2023-09-26/sfp-gp43-b-datasheet-008215.pdf. Commercial datasheet, pp. 1, 4, 5: SC/UPC receptacle, 1490 nm continuous-mode transmitter, 1310 nm burst-mode receiver, RX_RESET pin. Secondary source.
+
+Precision OT. (n.d.). _PRE-GSFP-B43-20(I) GPON OLT SFP datasheet_. https://www.precisionot.com/wp-content/uploads/pre-gsfp-b43-20.pdf. Commercial datasheet, p. 1: B+ limits, commercial and industrial temperature options. Secondary source.
 
 Cisco. (2020, October 23). _Cisco GPON SFP data sheet_. https://www.cisco.com/c/en/us/products/collateral/interfaces-modules/transceiver-modules/datasheet-c78-736392.html. Commercial datasheet: B+ and C+ ranges, no typical column. Secondary source.
 

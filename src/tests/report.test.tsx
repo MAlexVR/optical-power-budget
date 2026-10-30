@@ -212,6 +212,10 @@ it('prints only the conservative table when there is no nominal or measured data
   expect(section.textContent).not.toContain('Lecturas medidas');
   expect(section.textContent).toContain('(UIT-T G.984.2, 8.2)');
   expect(section.textContent).toContain('“C++” no es una clase de la UIT-T');
+  expect(section.textContent).toContain('Módulos ópticos');
+  expect(section.textContent).toContain('OLT (SFP GPON, clase B+)');
+  expect(section.textContent).toContain('1310 nm en ráfaga');
+  expect(section.textContent).toContain('el FTTH Handbook recomienda APC');
   expect(section.textContent).toContain('32 dB (pérdida máxima) no es −32 dBm (sensibilidad)');
   expect(section.textContent).toContain('±2–3 dB');
   expect(section.textContent).not.toContain('BER previo');
@@ -289,4 +293,25 @@ it('warns instead of inventing powers for a custom class without a power block',
   expect(section.textContent).not.toContain('Peor caso garantizado');
   expect(within(section).queryByTestId('link-diagram')).toBeNull();
   expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
+});
+
+it('lists the optical modules for classes D and custom without NaN', () => {
+  for (const [scenario, label] of [
+    [
+      {
+        ...DEFAULT_SCENARIO,
+        opticalClass: 'D',
+        power: presetPower('D'),
+        minBudget: 20,
+        maxBudget: 35,
+      },
+      'clase D',
+    ],
+    [{ ...DEFAULT_SCENARIO, opticalClass: 'custom' }, 'clase personalizada'],
+  ] as const) {
+    cleanup();
+    const section = sectionText(scenario as Scenario);
+    expect(section.textContent).toContain(`OLT (SFP GPON, ${label})`);
+    expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
+  }
 });

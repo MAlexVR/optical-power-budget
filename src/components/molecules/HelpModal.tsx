@@ -20,6 +20,10 @@ const concepts = [
     'La ventana de pérdida se comprueba en un sentido (descendente 1490 nm o ascendente 1310 nm) y la potencia recibida en dBm se evalúa en ambos. La superposición de vídeo en 1550 nm no se certifica.',
   ],
   [
+    'Módulos SFP',
+    'La OLT usa un SFP GPON (Tx 1490 nm continuo, Rx 1310 nm en ráfaga); la ONU/ONT, un módulo integrado o un stick SFP (Tx 1310 nm en ráfaga, Rx 1490 nm). Su clase y su hoja de datos fijan Tx, sensibilidad y sobrecarga; «C++» es etiqueta de fabricantes, no clase UIT-T.',
+  ],
+  [
     'Clases B+ / C+',
     'Son referencias de presupuesto del enlace; no acreditan que un producto concreto cumpla la clase. Verifica la hoja de datos del OLT y la ONT instalados.',
   ],

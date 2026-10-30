@@ -60,6 +60,21 @@ Clase D (informativa, G.984.2 Apéndice V, Tablas V.2 y V.4): OLT Tx +6…+10 dB
 
 Los valores son editables solo en la clase «personalizado». Verifica siempre la hoja de datos del SFP y de la ONT concretos.
 
+### Módulos SFP: qué son y qué tipos hay
+
+El **SFP** («Small Form-factor Pluggable») es un transceptor óptico enchufable; SFF-8472 (Rev. 12.5a, §2.1) cita su origen en el INF-8074 del SFP MSA (14 de septiembre de 2000). SFP+ es la variante de 10 Gbit/s (SFF-8431) y no se usa en GPON. En un enlace GPON hay dos módulos y de ellos salen los parámetros de potencia de la aplicación:
+
+| Módulo             | Transmite                    | Recibe                           | Notas verificadas                                                                                                                                                                                                                          |
+| ------------------ | ---------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **OLT (SFP GPON)** | 1490 nm, modo continuo (DFB) | 1310 nm, **modo ráfaga** con APD | UIT-T G.984.2 §8.3.2: el receptor del OLT debe tener alta sensibilidad y gran rango dinámico en ráfaga. Hojas de datos (FS.com, NADDOD, Precision OT): receptáculo SC/UPC, pin RX_RESET, 0–70 °C (comercial) o −40–85 °C (industrial), DDM |
+| **ONU / ONT**      | 1310 nm, en **ráfaga**       | 1490 nm, continuo                | Integrado en la ONT o «stick» SFP enchufable (p. ej. FS GPON-ONU-34-20BI, SC/APC, industrial, DDM)                                                                                                                                         |
+
+- **Una fibra (BiDi):** el WDM va dentro del módulo; descendente 1480–1500 nm y ascendente 1260–1360 nm (G.984.2 §8.2.5); las hojas de datos dan los valores nominales 1490/1310 nm.
+- **Clases:** B+ (Anexo A, normativa), C+ y D (Apéndice V, informativa). «C++» no es una clase UIT-T. **Misma clase no es el mismo módulo:** FS.com, NADDOD y Precision OT publican los mismos límites B+ (Tx +1,5/+5 dBm, sensibilidad −28 dBm, sobrecarga −8 dBm) con la columna «típico» vacía, pero difieren en temperatura, rango dinámico de ráfaga y otras opciones.
+- **Qué leer en la hoja de datos:** potencia de transmisión media mínima y máxima, sensibilidad mínima, sobrecarga mínima y penalización (G.984.2, Tabla A.1); longitud de onda de operación; **tasa de extinción** (OLT > 8,2 dB, Tabla 2c; ONU > 10 dB, Tabla 2f-1); clase; temperatura; DDM; conector.
+- **Conectores:** la UIT-T no exige UPC ni APC. Las hojas de datos del SFP de la OLT indican SC/UPC y la del stick de ONU de FS indica SC/APC. El FTTH Handbook (pp. 70, 118, 159) señala que en FTTH se usan en general conectores APC por su pérdida de retorno y que un APC no puede acoplarse con un PC; la G.984.2 (Tablas 2c y 2f-1) exige una ORL del ODN superior a 32 dB.
+- **ONU y ONT:** una ONT es «un único dispositivo de abonado» que termina un extremo de la ODN y es un caso particular de ONU (G.984.1, §3.2.8).
+
 ### Modos: conservador, nominal y medido
 
 | Modo                      | Transmisión usada                                              | Receptor                                | Para qué sirve                                                                |

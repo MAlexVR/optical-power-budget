@@ -245,9 +245,55 @@ it('explains the EDFA and reach extenders in the learning notes and the glossary
     'Extensor de alcance',
     'S/R y R/S',
     'DDM / OMCI',
-    'Clases B+, C+ y D',
+    'Clase del módulo (B+, C+, D, «C++»)',
   ]) {
     expect(screen.getByText(term)).toBeTruthy();
   }
   expect(screen.getByText(/«C\+\+» no es una clase de la UIT-T/)).toBeTruthy();
+});
+
+it('explains the SFP modules in the learning note and the glossary', () => {
+  render(<Calculator />);
+  fireEvent.click(screen.getByRole('button', { name: 'Notas de aprendizaje' }));
+  const note = screen.getByTestId('sfp-note');
+  expect(within(note).getByRole('heading', { name: 'Módulos SFP en GPON' })).toBeTruthy();
+  const table = within(note).getByRole('table');
+  for (const head of ['Módulo', 'Transmite', 'Recibe', 'Qué mirar en su hoja de datos'])
+    expect(within(table).getByRole('columnheader', { name: head })).toBeTruthy();
+  expect(within(table).getAllByRole('row')).toHaveLength(3);
+  const text = note.textContent ?? '';
+  expect(text).toContain('ráfaga');
+  expect(text).toContain('“C++”');
+  expect(text).toContain('tasa de extinción');
+  expect(text).toContain('Misma clase');
+  expect(text).toContain('Potencias de los transceptores');
+  for (const term of [
+    'SFP (módulo transceptor)',
+    'Módulo de la OLT (SFP GPON)',
+    'Módulo de la ONU / ONT (stick SFP)',
+    'Modo ráfaga (burst mode)',
+    'BiDi / una fibra (WDM)',
+    'SC/UPC y SC/APC',
+    'ONU y ONT',
+    'Tasa de extinción',
+  ])
+    expect(screen.getByText(term)).toBeTruthy();
+});
+
+it('groups the transceiver fields by SFP module and follows the selected class', () => {
+  render(<Calculator />);
+  expect(
+    screen.getByText('Módulo SFP de la OLT · Tx 1490 nm continuo · Rx 1310 nm en ráfaga'),
+  ).toBeTruthy();
+  expect(
+    screen.getByText('Módulo de la ONU / ONT · Tx 1310 nm en ráfaga · Rx 1490 nm'),
+  ).toBeTruthy();
+  expect(screen.getByRole('group', { name: /Módulo SFP de la OLT/ })).toBeTruthy();
+  expect(screen.getByText('Clase del módulo: B+ (UIT-T G.984.2)')).toBeTruthy();
+  const select = screen.getByRole('combobox', { name: 'Perfil óptico' });
+  fireEvent.change(select, { target: { value: 'D' } });
+  expect(screen.getByText('Clase del módulo: D (UIT-T G.984.2)')).toBeTruthy();
+  fireEvent.change(select, { target: { value: 'custom' } });
+  expect(screen.getByText('Clase del módulo: personalizado (UIT-T G.984.2)')).toBeTruthy();
+  expect(screen.getByText(/Un módulo «C\+\+» o de un fabricante concreto/)).toBeTruthy();
 });

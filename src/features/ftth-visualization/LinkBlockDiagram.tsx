@@ -67,7 +67,15 @@ export default function LinkBlockDiagram({ scenario, showExtender = false }: Pro
     profile?.[direction].steps.find((s) => s.location === location);
 
   const nodes: Node[] = [
-    { key: 'olt', title: ['OLT (SFP)'], sub: ['Tx 1490', 'Rx 1310'] },
+    {
+      key: 'olt',
+      title: ['OLT · SFP'],
+      sub: [
+        scenario.opticalClass === 'custom' ? 'personalizado' : `clase ${scenario.opticalClass}`,
+        'Tx 1490',
+        'Rx 1310 ráfaga',
+      ],
+    },
     ...(showExtender
       ? [
           {
@@ -104,7 +112,12 @@ export default function LinkBlockDiagram({ scenario, showExtender = false }: Pro
       sub: ratio(1) ? undefined : ['sin 2.º divisor'],
     },
     { key: 'drop', location: 'drop', title: ['Acometida'], sub: [`${fmt(km('drop'))} km`] },
-    { key: 'home', location: 'home', title: ['ONT (SFP)'], sub: ['Tx 1310', 'Rx 1490'] },
+    {
+      key: 'home',
+      location: 'home',
+      title: ['ONU/ONT', '· SFP'],
+      sub: ['Tx 1310 ráfaga', 'Rx 1490'],
+    },
   ];
   const gap = (WIDTH - 2 * MARGIN - nodes.length * NODE_W) / (nodes.length - 1);
   const xOf = (i: number) => MARGIN + i * (NODE_W + gap);
@@ -326,6 +339,10 @@ export default function LinkBlockDiagram({ scenario, showExtender = false }: Pro
       </p>
       <ul className={styles.notes}>
         <li>Cada par acoplado (conector–adaptador–conector) cuenta 0,5 dB, no cada conector.</li>
+        <li>
+          Los módulos SFP de la OLT y de la ONU/ONT (clase y hoja de datos) fijan Tx, sensibilidad y
+          sobrecarga.
+        </li>
         {showExtender ? (
           <li>
             Un EDFA amplifica la banda C (1530–1565 nm): no amplifica 1490 ni 1310 nm. En GPON solo

@@ -12,7 +12,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Animación de la red con pulsos descendente (1490 nm) y ascendente (1310 nm), leyenda y selector de sentido.
 - Informe PDF: sección «Enlace bidireccional (potencias)» con tablas por modo, diagrama y notas.
 - Escena de la red con entorno: vía con carriles y cruce peatonal, aceras, árboles, setos, jardineras, farolas y bolardos (solo decorativo, sin efecto en el cálculo ni en la accesibilidad).
-- Glosario y notas de aprendizaje: EDFA, extensor de alcance, puntos S/R, DDM/OMCI y clases B+, C+ y D; «EDFA y extensores de alcance».
+- Glosario y notas de aprendizaje: «Trayecto óptico», «Presupuesto de potencia», EDFA, extensor de alcance, puntos S/R, DDM/OMCI y clases B+, C+ y D; «EDFA y extensores de alcance».
+- Módulos SFP explícitos: roles de la OLT (Tx 1490 nm continuo, Rx 1310 nm en ráfaga) y de la ONU/ONT (integrada o stick), una fibra (BiDi), clases B+/C+/D y «C++» como etiqueta de fabricantes, parámetros de la hoja de datos y conectores SC/UPC y SC/APC; en la aplicación, el glosario, las notas de aprendizaje, el diagrama, el informe y el manual.
 - Notas pedagógicas: 0,5 dB por par acoplado (no por conector), conector del SFP, sensibilidad (dBm) frente a presupuesto (dB), «C++» no es una clase UIT-T.
 - Fuentes primarias: G.983.1, G.984.1/.2/.6, G.988, G.Sup39, ITU-R V.574-5, SFF-8472, FTTH Handbook, FOA y hojas de datos de fabricantes (secundarias).
 

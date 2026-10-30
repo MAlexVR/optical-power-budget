@@ -8,7 +8,7 @@ export const sources = [
     title: 'FTTH handbook',
     version: '9th edition',
     locator:
-      'Impreso pp. 62–63, splitters y presupuestos de pérdida; p. 62, 0,5 dB por par acoplado; pp. 284–285, grados IEC 61753 y apareamiento aleatorio (random-mated); pp. 197, 200, 204, 249 y 264, medición con fuente y medidor de potencia, conectores sucios y pérdida mayor que la esperada por curvatura o degradación',
+      'Impreso pp. 62–63, splitters y presupuestos de pérdida; p. 62, 0,5 dB por par acoplado; pp. 284–285, grados IEC 61753 y apareamiento aleatorio (random-mated); pp. 197, 200, 204, 249 y 264, medición con fuente y medidor de potencia, conectores sucios y pérdida mayor que la esperada por curvatura o degradación; pp. 70, 118 y 159, en FTTH se usan generalmente conectores APC por su pérdida de retorno y un APC no puede acoplarse con un PC',
     url: 'https://www.ftthcouncil.eu/resources/publications',
     kind: 'Manual técnico; original local en docs',
   },
@@ -21,7 +21,7 @@ export const sources = [
     title: 'Gigabit-capable passive optical networks (GPON): General characteristics',
     version: 'ITU-T G.984.1 (03/2008)',
     locator:
-      'Arquitectura general y servicios; Figura 2, configuración de referencia, puntos S/R y R/S',
+      'Arquitectura general y servicios; Figura 2, configuración de referencia, puntos S/R y R/S; §3.2.7–3.2.8, p. 2, definiciones de ONU y ONT (una ONT es un único dispositivo de abonado y un caso particular de ONU)',
     url: 'https://www.itu.int/rec/T-REC-G.984.1-200803-I/en',
     kind: 'Recomendación',
   },
@@ -85,7 +85,7 @@ export const sources = [
       'Gigabit-capable passive optical networks (GPON): Physical media dependent (PMD) layer specification',
     version: 'ITU-T G.984.2 (08/2019)',
     locator:
-      'Anexo A, Tablas A.1–A.2, p. 27; cl. 8.2, p. 5, valores de peor caso que incluyen el envejecimiento; cl. 8.2.6.3, p. 7; Anexo B, Tabla B.1, p. 30, precisión de monitorización ±3 dB en la ONU y ±2 dB en el OLT; Apéndice V, Tabla V.1, p. 38, Tabla V.2, p. 39 (clase D), Tabla V.3, p. 39 y Tabla V.4, p. 40 (clase D, pérdida de 20 a 35 dB)',
+      '§8.2.5, p. 6, bandas descendente 1480–1500 nm y ascendente 1260–1360 nm; §8.3.2, p. 24, receptores en ráfaga; Tablas 2c, p. 11–12 y 2f-1, p. 16, tasa de extinción y ORL de la ODN > 32 dB; Anexo A, Tablas A.1–A.2, p. 27; cl. 8.2, p. 5, valores de peor caso que incluyen el envejecimiento; cl. 8.2.6.3, p. 7; Anexo B, Tabla B.1, p. 30, precisión de monitorización ±3 dB en la ONU y ±2 dB en el OLT; Apéndice V, Tabla V.1, p. 38, Tabla V.2, p. 39 (clase D), Tabla V.3, p. 39 y Tabla V.4, p. 40 (clase D, pérdida de 20 a 35 dB)',
     url: 'https://www.itu.int/rec/T-REC-G.984.2-201908-I/en',
     kind: 'B+ anexo normativo; C+ apéndice de práctica industrial no integral',
   },
@@ -161,7 +161,8 @@ export const sources = [
     year: '2026',
     title: 'SFF-8472 Management interface for SFP+',
     version: 'SFF-8472 Rev 12.5a, 16 January 2026',
-    locator: '§9.2, p. 36: exactitud de la potencia Tx/Rx del DDM de ±3 dB',
+    locator:
+      '§2.1, p. 11, origen en el INF-8074 (SFP MSA, 14 sep 2000); §4.1, p. 16; §9.2, p. 36: exactitud de la potencia Tx/Rx del DDM de ±3 dB',
     url: 'https://www.snia.org/sff/specifications',
     kind: 'Especificación de comité industrial',
   },
@@ -200,8 +201,34 @@ export const sources = [
     title: 'GPON OLT SFP datasheet',
     version: 's. f.',
     locator:
-      'Rangos del fabricante para B+, C+, C++ y D; C++ con Tx de 4,5 a 10 dBm; sin columna de valor típico',
+      'Rangos del fabricante para B+, C+, C++ y D; C++ con Tx de 4,5 a 10 dBm; sin columna de valor típico; pp. 1, 3, 4 y 8: OLT con receptáculo SC/UPC, ONU stick SC/APC (GPON-ONU-34-20BI, Tx 1310 nm / Rx 1490 nm, industrial, DDM)',
     url: 'https://img-en.fs.com//file/datasheet/gsfp-43-20b-datasheet.pdf',
+    kind: 'Fuente secundaria comercial (hoja de datos del fabricante)',
+  },
+  {
+    id: 'naddod-sfp-gp43-b',
+    apaDate: '2023, September 26',
+    apaNote: '',
+    author: 'NADDOD',
+    year: '2023',
+    title: 'SFP-GP43-B GPON OLT SFP transceiver datasheet',
+    version: '2023-09-26',
+    locator:
+      'pp. 1, 4 y 5: B+, Tx +1,5 a +5 dBm, sensibilidad −28 dBm, sobrecarga −8 dBm; sin columna de valor típico',
+    url: 'https://resource.naddod.com/files/%20products-Optical%20Transceivers%20%26%20Cables/2023-09-26/sfp-gp43-b-datasheet-008215.pdf',
+    kind: 'Fuente secundaria comercial (hoja de datos del fabricante)',
+  },
+  {
+    id: 'precisionot-gsfp-b43',
+    apaDate: 's. f.',
+    apaNote: '',
+    author: 'Precision OT',
+    year: 's. f.',
+    title: 'PRE-GSFP-B43-20(I) GPON OLT SFP datasheet',
+    version: 's. f.',
+    locator:
+      'p. 1: B+, mismos límites de potencia; opciones de temperatura y rango dinámico propios',
+    url: 'https://www.precisionot.com/wp-content/uploads/pre-gsfp-b43-20.pdf',
     kind: 'Fuente secundaria comercial (hoja de datos del fabricante)',
   },
   {

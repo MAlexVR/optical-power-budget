@@ -137,6 +137,9 @@ function MeasuredTable({
   );
 }
 
+const classLabel = (cls: Scenario['opticalClass']) =>
+  cls === 'custom' ? 'clase personalizada' : `clase ${cls}`;
+
 /** Cite the standard table only while the values still equal the class preset. */
 function powerSource(scenario: Scenario, power: PowerParameters): string {
   const cls = scenario.opticalClass;
@@ -291,6 +294,34 @@ export default function Report({
                     <MeasuredTable rows={measuredRows} uncertainty={link.measured.uncertainty} />
                   </>
                 )}
+                <table className="report-table" data-testid="report-modules">
+                  <caption>Módulos ópticos</caption>
+                  <thead>
+                    <tr>
+                      <th>Módulo</th>
+                      <th>Transmite</th>
+                      <th>Recibe</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>{`OLT (SFP GPON, ${classLabel(scenario.opticalClass)})`}</td>
+                      <td>1490 nm continuo</td>
+                      <td>1310 nm en ráfaga</td>
+                    </tr>
+                    <tr>
+                      <td>ONU/ONT (integrada o stick SFP)</td>
+                      <td>1310 nm en ráfaga</td>
+                      <td>1490 nm continuo</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p className="report-note">
+                  Los valores de un módulo «C++» o de un fabricante concreto salen de su hoja de
+                  datos (personalizado). La UIT-T no exige conector UPC ni APC; el FTTH Handbook
+                  recomienda APC en FTTH por su pérdida de retorno (ORL de la ODN &gt; 32 dB, UIT-T
+                  G.984.2).
+                </p>
                 <p className="report-note">Potencias: {powerSource(scenario, link.power)}</p>
                 <p className="report-note">
                   {link.ok

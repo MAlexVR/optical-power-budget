@@ -22,12 +22,12 @@ Rama: feat/bidirectional-power-link · Entrega: commits locales por unidad, sin 
 
 ## Tasks
 
-- [ ] T1 Dominio: esquema `power` opcional, `calculateLink`, perfil de niveles (S1-S4, S9) · inline
-- [ ] T2 UI: panel de potencias, resultados bidireccionales, notas de conexión (S2-S5) · writer
-- [ ] T3 Diagrama de bloques + animación bidireccional + extensor (S6-S7) · writer
-- [ ] T4 Informe PDF, fuentes, glosario (S8) · writer
-- [ ] T6 Modos nominal/medido y clase D: dominio (hecho), UI, informe, fuentes (S10-S13) · dominio inline, UI y informe writers
-- [ ] T5 Documentación: ADR 0006, metodología, bibliografía, manual, README, CHANGELOG, AGENTS (S1-S9) · inline
+- [x] T1 Dominio: esquema `power` opcional, `calculateLink`, perfil de niveles (S1-S4, S9) · inline
+- [x] T2 UI: panel de potencias, resultados bidireccionales, notas de conexión (S2-S5) · writer
+- [x] T3 Diagrama de bloques + animación bidireccional + extensor (S6-S7) · writer
+- [x] T4 Informe PDF, fuentes, glosario (S8) · writer
+- [x] T6 Modos nominal/medido y clase D: dominio (hecho), UI, informe, fuentes (S10-S13) · dominio inline, UI y informe writers
+- [x] T5 Documentación: ADR 0006, metodología, bibliografía, manual, README, CHANGELOG, AGENTS (S1-S9) · inline
 
 ## Log
 

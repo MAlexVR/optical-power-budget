@@ -115,6 +115,27 @@ describe('bidirectional power link', () => {
     expect(link.downstream.prxMin).toBeCloseTo(-20.6, 9);
   });
 
+  it('accepts the class power block regardless of key order', () => {
+    const reordered = clone();
+    const { olt, onu, pathPenalty } = reordered.power!;
+    reordered.power = {
+      pathPenalty: { upstream: pathPenalty.upstream, downstream: pathPenalty.downstream },
+      onu: {
+        rxOverload: onu.rxOverload,
+        rxSensitivity: onu.rxSensitivity,
+        txMax: onu.txMax,
+        txMin: onu.txMin,
+      },
+      olt: {
+        rxOverload: olt.rxOverload,
+        rxSensitivity: olt.rxSensitivity,
+        txMax: olt.txMax,
+        txMin: olt.txMin,
+      },
+    };
+    expect(scenarioSchema.safeParse(reordered).success).toBe(true);
+  });
+
   it('has no power evaluation for a custom class without power values', () => {
     const legacy = clone();
     delete legacy.power;

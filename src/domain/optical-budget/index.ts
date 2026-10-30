@@ -132,7 +132,13 @@ export function presetPower(opticalClass: 'B+' | 'C+' | 'D'): PowerParameters {
 }
 
 const samePower = (a: PowerParameters, b: PowerParameters) =>
-  JSON.stringify(a) === JSON.stringify(b);
+  (['olt', 'onu'] as const).every((side) =>
+    (['txMin', 'txMax', 'rxSensitivity', 'rxOverload'] as const).every(
+      (key) => a[side][key] === b[side][key],
+    ),
+  ) &&
+  a.pathPenalty.downstream === b.pathPenalty.downstream &&
+  a.pathPenalty.upstream === b.pathPenalty.upstream;
 
 export const scenarioSchema = z
   .strictObject({

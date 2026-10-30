@@ -16,10 +16,10 @@
 | Comprobación                                                      | Resultado                            |
 | ----------------------------------------------------------------- | ------------------------------------ |
 | `tsc --noEmit`, `eslint .`, `prettier --check .`                  | sin diagnósticos                     |
-| `vitest run`                                                      | 106 pruebas superadas                |
-| E2E sobre la compilación de producción (sin reintentos)           | 55 superadas                         |
-| Responsivo 320–1440 px y táctil (sin desbordamiento, diálogos)    | incluido en las 55                   |
-| Accesibilidad WCAG 2.2 AA con axe-core (excepción documentada)    | incluido en las 55                   |
+| `vitest run`                                                      | 166 pruebas superadas                |
+| E2E sobre la compilación de producción (sin reintentos)           | 58 superadas                         |
+| Responsivo 320–1440 px y táctil (sin desbordamiento, diálogos)    | incluido en las 58                   |
+| Accesibilidad WCAG 2.2 AA con axe-core (excepción documentada)    | incluido en las 58                   |
 | PWA en Chromium: instalabilidad, uso sin conexión, manual y PDF   | 3 superadas                          |
 | `pnpm build` (exportación estática + service worker, 71 recursos) | correcto                             |
 | `pnpm audit --prod`                                               | sin vulnerabilidades conocidas       |

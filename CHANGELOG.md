@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versionado semántico.
 
+## [Sin publicar]
+
+### Añadido
+
+- Enlace bidireccional con potencias en dBm: descendente a 1490 nm y ascendente a 1310 nm sobre los mismos registros, con la atenuación de la fibra de cada longitud de onda; potencia de transmisión, sensibilidad, sobrecarga y penalización de camino de UIT-T G.984.2 para B+, C+ y la clase D (informativa) ([decisión 0006](docs/decisions/0006-bidirectional-power-link.md), que reemplaza a la 0003).
+- Modos de cálculo: conservador (mínimo garantizado), nominal (potencia típica introducida) y medido (lecturas de un enlace existente con su exactitud, comparadas con la pérdida calculada).
+- Diagrama de bloques del enlace (referencia UIT-T G.984.1, Fig. 2) con puntos S/R, niveles en dBm por tramo y extensor de alcance opcional e informativo (UIT-T G.984.6).
+- Animación de la red con pulsos descendente (1490 nm) y ascendente (1310 nm), leyenda y selector de sentido.
+- Informe PDF: sección «Enlace bidireccional (potencias)» con tablas por modo, diagrama y notas.
+- Notas pedagógicas: 0,5 dB por par acoplado (no por conector), conector del SFP, sensibilidad (dBm) frente a presupuesto (dB), «C++» no es una clase UIT-T.
+- Fuentes primarias: G.983.1, G.984.1/.2/.6, G.988, G.Sup39, ITU-R V.574-5, SFF-8472, FTTH Handbook, FOA y hojas de datos de fabricantes (secundarias).
+
+### Cambiado
+
+- Los archivos de escenario admiten campos opcionales `power`, `nominal`, `measured` y `linkMode`; los archivos anteriores siguen siendo válidos (cambio aditivo). Para B+/C+/D la potencia debe coincidir con la norma.
+
 ## [1.0.1] · 2026-10-23
 
 ### Corregido

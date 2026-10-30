@@ -93,6 +93,8 @@ function describe(issue: ScenarioIssue, scenario: Scenario): Found {
         );
       const side =
         typeof index === 'string' && index in SIDE ? SIDE[index as keyof typeof SIDE] : '';
+      // A whole-block issue (for example a class/power mismatch) has no side to name.
+      if (!side) return found('power', 'Potencias de los transceptores', 'los valores de potencia');
       return found('power', `Módulo de la ${side}`, POWER_FIELD[String(key)] ?? 'este valor');
     }
     case 'nominal':

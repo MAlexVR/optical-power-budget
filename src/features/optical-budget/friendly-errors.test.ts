@@ -73,3 +73,14 @@ describe('describeIssues', () => {
       for (const entry of g.entries) expect(new Set(entry.actions).size).toBe(entry.actions.length);
   });
 });
+
+describe('describeIssues for a power block that contradicts the class', () => {
+  it('names the whole block instead of an empty module', () => {
+    const scenario = structuredClone(DEFAULT_SCENARIO);
+    scenario.power!.olt.rxSensitivity = -20;
+    const groups = describeIssues(issuesOf(scenario), scenario);
+    const entries = groups.find((g) => g.section === 'power')!.entries;
+    expect(entries.map((entry) => entry.place)).toContain('Potencias de los transceptores');
+    expect(JSON.stringify(entries)).not.toContain('Módulo de la "');
+  });
+});

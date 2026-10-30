@@ -13,6 +13,7 @@ import {
   Plus,
   RotateCcw,
   CircleHelp,
+  CircleX,
   Eraser,
   FileText,
   PencilLine,
@@ -20,19 +21,26 @@ import {
   UsersRound,
   Save,
   SlidersHorizontal,
+  TriangleAlert,
   Upload,
   X,
+  Zap,
 } from 'lucide-react';
 import {
   calculate,
+  calculateLink,
   DEFAULT_SCENARIO,
   LOCATIONS,
   OPTICAL_CLASSES,
   parseScenarioJson,
+  presetPower,
+  type LinkDirection,
+  type LinkStatus,
   type Location,
   type Scenario,
 } from '@/domain/optical-budget';
 import FtthScene from '@/features/ftth-visualization/FtthScene';
+import LinkBlockDiagram from '@/features/ftth-visualization/LinkBlockDiagram';
 import StageLearningPanel from '@/features/ftth-visualization/learning/StageLearningPanel';
 import BudgetFormulaPanel from '@/features/ftth-visualization/learning/BudgetFormulaPanel';
 import { sources } from '@/features/references/sources';
@@ -42,6 +50,7 @@ import NumberField from '@/components/molecules/NumberField';
 import Metric from '@/components/atoms/Metric';
 import Workspace from '@/components/templates/Workspace';
 import { createEmptyDraft } from './empty-draft';
+import { withPower } from './with-power';
 import { NETWORK_STAGE_PALETTE } from '@/lib/network-stages';
 import { descriptions, locations, mechanismLabels, statusLabels } from './labels';
 import ReportInfoModal from '@/features/report/ReportInfoModal';
@@ -49,6 +58,46 @@ import ReportPreviewModal from '@/features/report/ReportPreviewModal';
 import { emptyReportInfo, readReportInfo, type ReportInfo } from '@/features/report/report-info';
 
 const cloneDefault = () => structuredClone(DEFAULT_SCENARIO);
+
+const linkStatusView: Record<LinkStatus, { label: string; tone: string; Icon: typeof Zap }> = {
+  ok: { label: 'Cumple', tone: 'ok', Icon: CheckCircle2 },
+  'reserve-low': { label: 'Reserva baja', tone: 'warn', Icon: TriangleAlert },
+  'below-sensitivity': { label: 'Por debajo de la sensibilidad', tone: 'bad', Icon: CircleX },
+  overload: { label: 'Sobrecarga', tone: 'bad', Icon: Zap },
+};
+
+type PowerKey =
+  | `power.${'olt' | 'onu'}.${'txMin' | 'txMax' | 'rxSensitivity' | 'rxOverload'}`
+  | `power.pathPenalty.${'downstream' | 'upstream'}`;
+
+const POWER_FIELDS: { name: PowerKey; label: string; unit: string }[] = [
+  { name: 'power.olt.txMin', label: 'OLT · potencia de transmisión mín. (1490 nm)', unit: 'dBm' },
+  { name: 'power.olt.txMax', label: 'OLT · potencia de transmisión máx. (1490 nm)', unit: 'dBm' },
+  {
+    name: 'power.olt.rxSensitivity',
+    label: 'OLT · sensibilidad del receptor (1310 nm)',
+    unit: 'dBm',
+  },
+  { name: 'power.olt.rxOverload', label: 'OLT · sobrecarga del receptor (1310 nm)', unit: 'dBm' },
+  { name: 'power.onu.txMin', label: 'ONU · potencia de transmisión mín. (1310 nm)', unit: 'dBm' },
+  { name: 'power.onu.txMax', label: 'ONU · potencia de transmisión máx. (1310 nm)', unit: 'dBm' },
+  {
+    name: 'power.onu.rxSensitivity',
+    label: 'ONU · sensibilidad del receptor (1490 nm)',
+    unit: 'dBm',
+  },
+  { name: 'power.onu.rxOverload', label: 'ONU · sobrecarga del receptor (1490 nm)', unit: 'dBm' },
+  {
+    name: 'power.pathPenalty.downstream',
+    label: 'Penalización de camino descendente (dB)',
+    unit: 'dB',
+  },
+  {
+    name: 'power.pathPenalty.upstream',
+    label: 'Penalización de camino ascendente (dB)',
+    unit: 'dB',
+  },
+];
 
 function ToolButton({
   label,
@@ -95,6 +144,7 @@ export default function Calculator() {
   const [reportOpen, setReportOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [reportDate, setReportDate] = useState(() => new Date());
+  const [showExtender, setShowExtender] = useState(false);
   const [grouping, setGrouping] = useState<'mechanism' | 'location'>('mechanism');
   const [update, setUpdate] = useState<ServiceWorker | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -106,6 +156,7 @@ export default function Calculator() {
   const connections = useFieldArray({ control, name: 'connections' });
   const splitters = useFieldArray({ control, name: 'splitters' });
   const result = calculate(form);
+  const link = calculateLink(form);
   const compared = compare ? calculate(compare) : null;
   const number = (value: number) =>
     value.toLocaleString('es-CO', {
@@ -155,6 +206,7 @@ export default function Calculator() {
     if (value !== 'custom') {
       setValue('minBudget', OPTICAL_CLASSES[value].min);
       setValue('maxBudget', OPTICAL_CLASSES[value].max);
+      setValue('power', presetPower(value));
     }
   }
   function loadExample() {
@@ -186,7 +238,7 @@ export default function Calculator() {
     try {
       if (file.size > 131072) throw new Error('size');
       const imported = parseScenarioJson(await file.text());
-      reset(imported);
+      reset(withPower(imported));
       setNotice('Escenario validado e importado.');
     } catch {
       showError();
@@ -202,6 +254,56 @@ export default function Calculator() {
       {locations[id]}
     </option>
   ));
+  const dbm = (value: number) => `${number(value)} dBm`;
+  function linkRow(d: LinkDirection) {
+    const down = d.direction === 'downstream';
+    const { label, tone, Icon } = linkStatusView[d.status];
+    return (
+      <div className="link-row" key={d.direction} data-testid={`link-${d.direction}`}>
+        <h4>
+          {down ? '↓ Descendente · 1490 nm · OLT → ONU' : '↑ Ascendente · 1310 nm · ONU → OLT'}
+        </h4>
+        <dl>
+          <div>
+            <dt>Pérdida a {d.wavelength} nm</dt>
+            <dd>{number(d.loss)} dB</dd>
+          </div>
+          <div>
+            <dt>Potencia recibida</dt>
+            <dd>
+              Prx {number(d.prxMin)} … {number(d.prxMax)} dBm
+            </dd>
+          </div>
+          <div>
+            <dt>Límite del receptor</dt>
+            <dd>
+              sensibilidad {dbm(d.sensitivity)} (+ penalización {number(d.penalty)} dB) · sobrecarga{' '}
+              {dbm(d.overload)}
+            </dd>
+          </div>
+          <div>
+            <dt>Margen tras la reserva</dt>
+            <dd>{number(d.margin)} dB</dd>
+          </div>
+        </dl>
+        <span className={`link-chip link-chip-${tone}`}>
+          <Icon size={15} aria-hidden="true" />
+          {label}
+        </span>
+      </div>
+    );
+  }
+  function linkVerdict() {
+    if (!link.valid || !link.available) return '';
+    if (link.ok) return 'El enlace funciona en ambos sentidos.';
+    const failing = [link.downstream, link.upstream].filter((d) => d.status !== 'ok');
+    const name = (d: LinkDirection) =>
+      d.direction === 'downstream' ? 'descendente (1490 nm)' : 'ascendente (1310 nm)';
+    const broken = failing.filter((d) => d.status !== 'reserve-low');
+    if (broken.length === 0)
+      return `El enlace funciona, pero sin reserva suficiente en sentido ${failing.map(name).join(' y ')}.`;
+    return `No funciona en sentido ${broken.map(name).join(' ni en sentido ')}.`;
+  }
   const losses = result.valid ? result.byLocation : {};
   const splitAssumptions: Record<number, number> = {
     2: 3.8,
@@ -482,6 +584,30 @@ export default function Calculator() {
                     </div>
                   )}
                 </div>
+                {result.valid && (
+                  <section className="link-card" data-testid="bidirectional-link">
+                    <h3>Enlace bidireccional</h3>
+                    {link.valid && link.available ? (
+                      <>
+                        {linkRow(link.downstream)}
+                        {linkRow(link.upstream)}
+                        <p
+                          className={`link-verdict ${link.ok ? 'link-verdict-ok' : 'link-verdict-bad'}`}
+                        >
+                          {linkVerdict()}
+                        </p>
+                      </>
+                    ) : (
+                      <p className="field-note">
+                        Introduce las potencias de los transceptores (clase personalizada) para
+                        evaluar el enlace.
+                      </p>
+                    )}
+                    <a className="link-diagram-anchor" href="#link-diagram">
+                      Ver el diagrama de bloques del enlace
+                    </a>
+                  </section>
+                )}
                 <div className="breakdown">
                   <div className="breakdown-heading">
                     <h3>Dónde ocurre la pérdida</h3>
@@ -529,6 +655,29 @@ export default function Calculator() {
                 </div>
               </aside>
             </div>
+            <section className="panel link-diagram-panel" id="link-diagram">
+              <div className="panel-heading">
+                <div>
+                  <span className="eyebrow">DIAGRAMA DE BLOQUES</span>
+                  <h2>Diagrama de bloques del enlace</h2>
+                </div>
+              </div>
+              <div className="link-diagram-body">
+                <label className="check-field">
+                  <input
+                    type="checkbox"
+                    checked={showExtender}
+                    onChange={(e) => setShowExtender(e.target.checked)}
+                  />
+                  Mostrar extensor de alcance (informativo)
+                </label>
+                <p className="field-note">
+                  Un EDFA de banda C no amplifica 1490/1310 nm; para extender el alcance se usa un
+                  extensor OA/SOA u OEO (UIT-T G.984.6). No entra en el cálculo.
+                </p>
+                <LinkBlockDiagram scenario={form} showExtender={showExtender} />
+              </div>
+            </section>
             <section className="panel parameters" id="parameters" tabIndex={-1}>
               <div className="panel-heading">
                 <div>
@@ -590,6 +739,31 @@ export default function Calculator() {
                     ? 'Los límites personalizados son supuestos editables: verifica las fichas de la OLT/ONT antes de usarlos.'
                     : 'ITU-T G.984.2 (2019): B+ tabla A.2; C+ tabla V.3 (apéndice informativo). Son intervalos ODN, no una combinación de equipos homologada.'}
                 </p>
+                <fieldset className="power-fieldset">
+                  <legend>Potencias de los transceptores (dBm)</legend>
+                  <p className="field-note">
+                    dBm es potencia absoluta; la penalización de camino va en dB. Valores por
+                    defecto de ITU-T G.984.2 (B+: tabla A.1; C+: tabla V.1). Solo se editan con el
+                    perfil personalizado; verifica la hoja de datos del SFP/ONT.
+                  </p>
+                  <div className="power-grid">
+                    {POWER_FIELDS.map((field) => (
+                      <label className="number-field" key={field.name}>
+                        <span>{field.label}</span>
+                        <span className="input-unit">
+                          <input
+                            aria-label={field.label}
+                            type="number"
+                            step="0.01"
+                            disabled={form.opticalClass !== 'custom'}
+                            {...register(field.name, { valueAsNumber: true })}
+                          />
+                          <span>{field.unit}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
                 <fieldset>
                   <legend>
                     <span className="section-number">1</span>
@@ -652,6 +826,15 @@ export default function Calculator() {
                     <p className="field-note">
                       Cuenta cada par de conectores una sola vez. Agrupa por ubicación o usa
                       cantidad = 1 para componentes individuales.
+                    </p>
+                    <p className="callout" role="note">
+                      Cada par acoplado cuenta 0,5 dB — no cada conector. Dos conectores enfrentados
+                      en un adaptador son 1 par = 0,5 dB, no 1 dB.
+                    </p>
+                    <p className="field-note">
+                      El conector del puerto del SFP del OLT forma parte de la potencia especificada
+                      del transceptor (UIT-T G.984.1 / G.983.1): cuenta los pares a partir del ODF.
+                      Para un diseño más conservador añade un par en «Central».
                     </p>
                     {connections.fields.map((field, i) => (
                       <div className="connection-row" key={field.id}>
@@ -804,7 +987,9 @@ export default function Calculator() {
                     {saved.map((scenario, i) => (
                       <div key={`${scenario.name}-${i}`}>
                         <strong>{scenario.name}</strong>
-                        <Button onClick={() => reset(structuredClone(scenario))}>Cargar</Button>
+                        <Button onClick={() => reset(withPower(structuredClone(scenario)))}>
+                          Cargar
+                        </Button>
                         <Button onClick={() => setCompare(scenario)}>
                           <GitCompareArrows size={14} />
                           Comparar
@@ -900,6 +1085,20 @@ export default function Calculator() {
                   atenuación.
                 </p>
               </article>
+              <article data-testid="updown-note">
+                <h3>Ascendente y descendente</h3>
+                <p>
+                  Prx(dBm) = Ptx(dBm) − L(dB). El peor caso usa la Tx mínima y la sensibilidad; el
+                  mejor caso usa la Tx máxima y la sobrecarga. Sensibilidad ≠ sobrecarga: la primera
+                  es la potencia mínima que el receptor necesita; la segunda, la máxima que tolera
+                  sin saturarse.
+                </p>
+                <p>
+                  Cada sentido tiene su propia longitud de onda y su propia atenuación de fibra:
+                  1490 nm hacia abajo (OLT → ONU) y 1310 nm hacia arriba (ONU → OLT) comparten una
+                  sola fibra mediante multiplexación por longitud de onda (WDM).
+                </p>
+              </article>
               <article>
                 <h3>Prueba un segundo diseño</h3>
                 <p>
@@ -922,6 +1121,14 @@ export default function Calculator() {
                   'Terminal de distribución/acceso óptico; una caja, no una pérdida fija.',
                 ],
                 ['ONT', 'Terminal de red óptica en la vivienda.'],
+                [
+                  'Par acoplado',
+                  'Dos conectores enfrentados en un adaptador: cuentan como un solo par (0,5 dB), no como dos conectores.',
+                ],
+                [
+                  'Potencia recibida (Prx)',
+                  'Potencia en dBm que llega al receptor: Prx = Ptx − pérdida. Debe estar entre la sensibilidad y la sobrecarga.',
+                ],
                 ['SC/APC', 'Formato de conector óptico de contacto físico angular.'],
               ].map(([term, definition]) => (
                 <div key={term}>

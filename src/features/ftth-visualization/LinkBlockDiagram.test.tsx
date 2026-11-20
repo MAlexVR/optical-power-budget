@@ -65,8 +65,11 @@ describe('LinkBlockDiagram', () => {
     const { rerender } = render(<LinkBlockDiagram scenario={DEFAULT_SCENARIO} />);
     expect(screen.queryByText(/divisor 1:4/)).toBeNull();
     rerender(<LinkBlockDiagram scenario={twoSplitters} />);
-    expect(screen.getByText(/divisor 1:8/)).toBeDefined();
-    expect(screen.getByText(/divisor 1:4/)).toBeDefined();
+    expect(screen.getByText('divisor 1:8')).toBeDefined();
+    expect(screen.getByText('divisor 1:4')).toBeDefined();
+    const route = screen.getByRole('list', { name: 'Ruta de la OLT a la ONT' });
+    expect(within(route).getByText('Cierre divisor 1:8')).toBeDefined();
+    expect(within(route).getByText('NAP divisor 1:4')).toBeDefined();
   });
 
   it('toggles the extender box and its footnote', () => {

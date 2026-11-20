@@ -216,3 +216,24 @@ test.describe('network scene on a touch phone', () => {
     await expect(page.getByRole('button', { name: /^(Zoom in|Acercar)$/ })).toBeDisabled();
   });
 });
+
+for (const width of [320, 390, 820]) {
+  test(`block diagram fits and shows the complete route at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await ready(page);
+    const diagram = page.getByTestId('link-diagram').first();
+    const route = diagram.getByRole('list', { name: 'Ruta de la OLT a la ONT' });
+    await expect(route).toBeVisible();
+    await expect(route.getByRole('listitem')).toHaveCount(8);
+    await expect(route.getByRole('listitem').first()).toContainText('OLT');
+    await expect(route.getByRole('listitem').last()).toContainText('ONU/ONT');
+    const endpoints = diagram.getByLabel('Potencia en los extremos');
+    await expect(endpoints.getByText('Rx −20,60 dBm', { exact: true })).toBeVisible();
+    await expect(endpoints.getByText('Rx −22,10 dBm', { exact: true })).toBeVisible();
+    await page.getByRole('checkbox', { name: 'Mostrar extensor de alcance (informativo)' }).check();
+    await expect(route.getByRole('listitem')).toHaveCount(9);
+    await expect(route.getByRole('listitem').nth(1)).toContainText('Extensor');
+    expect(await route.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await noOverflow(page)).toBe(true);
+  });
+}

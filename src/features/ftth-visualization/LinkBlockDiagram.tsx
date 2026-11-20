@@ -212,6 +212,68 @@ export default function LinkBlockDiagram({
           Diagrama de bloques del enlace
         </figcaption>
       )}
+      {!report && (
+        <div className={styles.compact}>
+          {link.available ? (
+            <dl className={styles.endpoints} aria-label="Potencia en los extremos">
+              {rows.map(({ dir, label, tone }) => {
+                const result = link[dir];
+                const transmitter = dir === 'downstream' ? link.power.olt : link.power.onu;
+                return (
+                  <div key={dir}>
+                    <dt className={styles[tone]}>{label}</dt>
+                    <dd>
+                      <span>Tx {dbm(transmitter.txMin)}</span>
+                      <strong>Rx {dbm(result.prxMin)}</strong>
+                      <span>{STATUS[result.status].text}</span>
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          ) : (
+            <p className={styles.legend}>Completa las potencias de los módulos para ver los dBm.</p>
+          )}
+          <ol className={styles.route} role="list" aria-label="Ruta de la OLT a la ONT">
+            {nodes.map((node) => {
+              const location = node.location;
+              return (
+                <li className={styles.stage} key={node.key}>
+                  <strong>{node.title.join(' ')}</strong>
+                  {(node.sub || node.key === 'home' || node.key === 'olt') && (
+                    <p className={styles.stageDetail}>
+                      {[
+                        ...(node.sub ?? []),
+                        node.key === 'olt' ? 'S/R-CG' : node.key === 'home' ? 'R/S-CG' : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                  )}
+                  {location && (
+                    <dl className={styles.stageLevels}>
+                      {rows.map(({ dir, tone }) => {
+                        const level = step(dir, location);
+                        return (
+                          <div key={dir}>
+                            <dt className={styles[tone]}>
+                              {dir === 'downstream' ? '↓ 1490 nm' : '↑ 1310 nm'}
+                            </dt>
+                            <dd>
+                              <span>Pérdida {fmt(lossAt(dir, location))} dB</span>
+                              {level && <span>Nivel {dbm(level.minLevel)}</span>}
+                            </dd>
+                          </div>
+                        );
+                      })}
+                    </dl>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      )}
       <div
         {...v('viewport')}
         {...(report ? {} : { tabIndex: 0, role: 'group', 'aria-label': 'Diagrama desplazable' })}
@@ -409,7 +471,7 @@ export default function LinkBlockDiagram({
       </ul>
       {/* A hidden table is not clipped by itself: wrap it so it cannot widen the page. */}
       {report ? null : (
-        <div className="sr-only">
+        <div className={`sr-only ${styles.wideOnly}`}>
           <table>
             <caption>Pérdidas y niveles de potencia por ubicación</caption>
             <thead>
@@ -443,7 +505,7 @@ export default function LinkBlockDiagram({
         </div>
       )}
       {link.available && !report ? (
-        <p className="sr-only">
+        <p className={`sr-only ${styles.wideOnly}`}>
           {`Descendente: recibe ${dbm(link.downstream.prxMin)}, ${STATUS[link.downstream.status].text}. Ascendente: recibe ${dbm(link.upstream.prxMin)}, ${STATUS[link.upstream.status].text}.`}
         </p>
       ) : null}

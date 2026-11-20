@@ -2620,6 +2620,7 @@ legend + .field-note {
 .link-diagram-body {
   padding: 0 24px 24px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   min-width: 0;
 }

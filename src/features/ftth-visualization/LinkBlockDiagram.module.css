@@ -1,4 +1,6 @@
 .figure {
+  container: link-diagram / inline-size;
+  min-width: 0;
   margin: 0;
   padding: 12px;
   background: #fff;
@@ -131,4 +133,85 @@
   padding-left: 18px;
   font-size: 0.8125rem;
   color: #3d4b5f;
+}
+
+.compact {
+  display: none;
+}
+@container link-diagram (width < 940px) {
+  .viewport,
+  .wideOnly {
+    display: none;
+  }
+  .compact {
+    display: block;
+  }
+}
+.endpoints {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.endpoints > div {
+  background: #f1f5fa;
+  padding: 10px;
+  border-radius: 6px;
+}
+.endpoints dt,
+.stageLevels dt {
+  font-weight: 700;
+}
+.endpoints dd,
+.stageLevels dd {
+  margin: 0;
+}
+.endpoints dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.down {
+  color: #0f5aa6;
+}
+.up {
+  color: #92400e;
+}
+.route {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 12px 0;
+  list-style: none;
+}
+.stage {
+  position: relative;
+  border: 1px solid #c9d2de;
+  border-radius: 6px;
+  padding: 10px;
+}
+.stage + .stage::before {
+  content: '';
+  position: absolute;
+  inset: -13px auto auto 16px;
+  width: 1px;
+  height: 12px;
+  background: #7b8798;
+}
+.stageDetail,
+.endpoints,
+.stageLevels {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.stageDetail {
+  color: #3d4b5f;
+}
+.stageLevels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+  margin: 8px 0 0;
+}
+.stageLevels dd span {
+  display: block;
 }

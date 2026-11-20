@@ -198,19 +198,6 @@ p {
   font-size: 15px;
   margin-top: 10px;
 }
-.technology-pill {
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  background: #e8eff4;
-  border: 1px solid #d4e0e8;
-  padding: 7px 12px;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 700;
-  color: #35607b;
-}
 .design-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
@@ -326,28 +313,6 @@ small {
   font-size: 18px;
   letter-spacing: 0;
   color: #607789;
-}
-.total-loss p {
-  font-size: 12px;
-}
-.budget-scale {
-  height: 7px;
-  background: #e9edf1;
-  margin: 0 24px;
-  border-radius: 5px;
-  overflow: hidden;
-}
-.budget-scale > div {
-  height: 100%;
-  background: #3c85a8;
-  border-radius: 5px;
-}
-.scale-labels {
-  display: flex;
-  justify-content: space-between;
-  margin: 5px 24px 0;
-  font-size: 12px;
-  color: var(--muted);
 }
 .metric-row {
   display: grid;
@@ -1000,10 +965,6 @@ legend + .field-note {
   .page-heading {
     align-items: flex-start;
   }
-  .technology-pill {
-    font-size: 12px;
-    margin-top: 10px;
-  }
   .workspace {
     padding: 25px 20px 0;
   }
@@ -1045,10 +1006,6 @@ legend + .field-note {
   }
   .page-heading p:last-child {
     font-size: 14.5px;
-  }
-  .technology-pill {
-    display: inline-flex;
-    margin-top: 14px;
   }
   .panel-heading {
     padding: 18px 16px 12px;
@@ -1824,12 +1781,6 @@ legend + .field-note {
 }
 .page-heading h1 {
   letter-spacing: -0.8px;
-}
-@media (min-width: 1101px) {
-  .results-card {
-    position: sticky;
-    top: 140px;
-  }
 }
 .breakdown-heading {
   flex-wrap: wrap;
@@ -2803,4 +2754,138 @@ legend + .field-note {
 }
 .sfp-table thead th {
   background: #eef3f8;
+}
+
+/* Calculator workspace. Keep the institutional shell and report surfaces independent. */
+.workspace .page-heading {
+  align-items: end;
+  margin-bottom: 16px;
+}
+.workspace .page-heading h1 {
+  font-size: 24px;
+  letter-spacing: -0.025em;
+}
+.workspace .page-heading p {
+  max-width: 66ch;
+  margin-top: 6px;
+  font-size: 14px;
+}
+.workspace-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+}
+.workspace-shortcuts a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.workspace-shortcuts a:hover {
+  color: #287199;
+}
+.workspace .panel {
+  box-shadow: none;
+  border-radius: 12px;
+}
+.workspace .scene-card > .panel-heading,
+.workspace .results-card > .panel-heading {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+.workspace-caption {
+  margin-top: 4px;
+  font-size: 13px;
+}
+.workspace .design-grid {
+  gap: 16px;
+}
+.workspace .results-card {
+  position: static;
+  display: block;
+}
+.workspace .results-card .status {
+  margin-top: 14px;
+}
+.workspace .total-loss {
+  padding: 16px 24px 8px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+.workspace .total-loss > span {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.workspace .total-loss > strong {
+  flex-shrink: 0;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+}
+.workspace .total-loss strong small {
+  font-size: 13px;
+}
+.budget-range {
+  margin: 0 24px 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.budget-range-track {
+  position: relative;
+  height: 6px;
+  margin: 0 24px;
+  border-radius: 3px;
+  background: #e5ebef;
+}
+.budget-range-window,
+.budget-range-marker {
+  position: absolute;
+  height: 100%;
+}
+.budget-range-window {
+  background: #8bb7ac;
+}
+.budget-range-marker {
+  inset-block: -3px;
+  height: auto;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--navy);
+  transform: translateX(-50%);
+}
+.workspace .breakdown .loss-bar,
+.workspace .breakdown .loss-dot {
+  background: #347ba7;
+}
+.workspace .link-diagram-panel {
+  margin-top: 16px;
+}
+#parameters,
+#budget-results {
+  scroll-margin-top: 12rem;
+}
+@media (max-width: 970px) {
+  .workspace .design-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  .workspace .total-loss {
+    padding-inline: 16px;
+  }
+  .budget-range,
+  .budget-range-track {
+    margin-inline: 16px;
+  }
+  #parameters,
+  #budget-results {
+    scroll-margin-top: 1rem;
+  }
 }

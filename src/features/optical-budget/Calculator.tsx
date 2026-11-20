@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useFieldArray, useForm, useWatch, type UseFormRegisterReturn } from 'react-hook-form';
 import {
-  Activity,
   ArrowDownToLine,
   ArrowRight,
   BookOpen,
@@ -439,6 +438,7 @@ export default function Calculator() {
     );
   }
   const losses = result.valid ? result.byLocation : {};
+  const scaleMax = result.valid ? Math.max(1, clean.maxBudget, result.total) : 1;
   const splitAssumptions: Record<number, number> = {
     2: 3.8,
     4: 7.2,
@@ -581,16 +581,17 @@ export default function Calculator() {
       <Workspace>
         <div className="page-heading">
           <div>
-            <p className="eyebrow">DESDE LA CENTRAL HASTA LA VIVIENDA</p>
-            <h1>Sigue la fibra. Comprende el presupuesto de potencia óptica.</h1>
+            <h1>Presupuesto óptico GPON</h1>
             <p>
-              Recorre un trayecto GPON aéreo de la OLT a la ONT, ajusta el diseño y comprueba si la
-              potencia recibida cumple la sensibilidad del receptor en ambos sentidos.
+              Calcula la pérdida entre la OLT y la ONT y comprueba la potencia en ambos sentidos.
             </p>
           </div>
-          <span className="technology-pill">
-            <Activity size={15} /> GPON · {form.wavelength} nm
-          </span>
+          {tab === 'design' && (
+            <nav className="workspace-shortcuts" aria-label="Secciones del cálculo">
+              <a href="#parameters">Editar parámetros</a>
+              <a href="#budget-results">Ver resultados</a>
+            </nav>
+          )}
         </div>
         {update && (
           <div className="notice">
@@ -623,10 +624,11 @@ export default function Calculator() {
               <section className="scene-card panel">
                 <div className="panel-heading">
                   <div>
-                    <span className="eyebrow">01 / EXPLORADOR DE RED</span>
-                    <h2>Trayecto óptico de la OLT a la ONT</h2>
+                    <h2>Ruta de la OLT a la ONT</h2>
+                    <p className="workspace-caption">
+                      Selecciona un tramo para consultar sus pérdidas.
+                    </p>
                   </div>
-                  <span className="subtle-tag">Planta externa - Colombia</span>
                 </div>
                 <FtthScene
                   selected={selected}
@@ -663,36 +665,47 @@ export default function Calculator() {
               >
                 <div className="panel-heading">
                   <div>
-                    <span className="eyebrow">02 / RESULTADOS EN VIVO</span>
-                    <h2>Presupuesto óptico</h2>
+                    <h2>Resultados</h2>
+                    <p className="workspace-caption">
+                      Pérdida a {form.wavelength} nm ·{' '}
+                      {form.direction === 'downstream' ? 'descendente' : 'ascendente'}
+                    </p>
                   </div>
-                  <Activity size={19} />
                 </div>
                 <div aria-live="polite" aria-atomic="true">
                   {result.valid ? (
                     <>
                       <div className={`status status-${result.status}`}>
-                        <CheckCircle2 size={17} />
+                        {result.status === 'sufficient' ? (
+                          <CheckCircle2 size={17} aria-hidden="true" />
+                        ) : (
+                          <TriangleAlert size={17} aria-hidden="true" />
+                        )}
                         {statusLabels[result.status]}
                       </div>
                       <div className="total-loss">
-                        <span>PÉRDIDA TOTAL DE LA RUTA</span>
+                        <span>Pérdida total de la ruta</span>
                         <strong data-testid="total-loss">
                           {number(result.total)}
                           <small> dB</small>
                         </strong>
-                        <p>Atenuación física · solo la ruta seleccionada</p>
                       </div>
-                      <div className="budget-scale">
-                        <div
+                      <p className="budget-range">
+                        Intervalo del perfil: {clean.minBudget.toLocaleString('es-CO')}–
+                        {clean.maxBudget.toLocaleString('es-CO')} dB
+                      </p>
+                      <div className="budget-range-track" aria-hidden="true">
+                        <span
+                          className="budget-range-window"
                           style={{
-                            width: `${Math.min(100, (result.total / form.maxBudget) * 100)}%`,
+                            left: `${(clean.minBudget / scaleMax) * 100}%`,
+                            width: `${((clean.maxBudget - clean.minBudget) / scaleMax) * 100}%`,
                           }}
                         />
-                      </div>
-                      <div className="scale-labels">
-                        <span>0 dB</span>
-                        <span>Límite {form.maxBudget} dB</span>
+                        <span
+                          className="budget-range-marker"
+                          style={{ left: `${(result.total / scaleMax) * 100}%` }}
+                        />
                       </div>
                       <div className="metric-row">
                         <Metric label="Margen restante" value={number(result.margin)} unit="dB" />
@@ -707,9 +720,7 @@ export default function Calculator() {
                     <div className="invalid" role="alert">
                       <strong>Faltan datos para calcular</strong>
                       <p>
-                        Completa lo que se indica abajo. Los resultados y el informe aparecerán en
-                        cuanto todos los campos tengan un valor válido. Si prefieres empezar con
-                        datos de prueba, usa «Cargar ejemplo».
+                        Corrige los campos indicados o usa «Cargar ejemplo» para probar el cálculo.
                       </p>
                       <div className="invalid-groups">
                         {problems.map((group) => (
@@ -874,7 +885,7 @@ export default function Calculator() {
                 )}
                 <div className="breakdown">
                   <div className="breakdown-heading">
-                    <h3>Dónde ocurre la pérdida</h3>
+                    <h3>Desglose de pérdidas</h3>
                   </div>
                   <div className="breakdown-group">
                     <label htmlFor="breakdown-grouping">Agrupar la pérdida</label>
@@ -929,34 +940,13 @@ export default function Calculator() {
                 </div>
               </aside>
             </div>
-            <section className="panel link-diagram-panel" id="link-diagram">
-              <div className="panel-heading">
-                <div>
-                  <span className="eyebrow">FIG. 02 · DIAGRAMA DE BLOQUES</span>
-                  <h2>Diagrama de bloques del enlace</h2>
-                </div>
-              </div>
-              <div className="link-diagram-body">
-                <label className="check-field">
-                  <input
-                    type="checkbox"
-                    checked={showExtender}
-                    onChange={(e) => setShowExtender(e.target.checked)}
-                  />
-                  Mostrar extensor de alcance (informativo)
-                </label>
-                <p className="field-note">
-                  Un EDFA de banda C no amplifica 1490/1310 nm; para extender el alcance se usa un
-                  extensor OA/SOA u OEO (UIT-T G.984.6). No entra en el cálculo.
-                </p>
-                <LinkBlockDiagram scenario={clean} showExtender={showExtender} />
-              </div>
-            </section>
             <section className="panel parameters" id="parameters" tabIndex={-1}>
               <div className="panel-heading">
                 <div>
-                  <span className="eyebrow">03 / PARÁMETROS DE DISEÑO</span>
-                  <h2>Construye tu presupuesto de enlace</h2>
+                  <h2>Parámetros de la ruta</h2>
+                  <p className="workspace-caption">
+                    Los resultados se actualizan al editar los campos.
+                  </p>
                 </div>
               </div>
               <form onSubmit={(e) => e.preventDefault()} noValidate>
@@ -1288,6 +1278,28 @@ export default function Calculator() {
                 </div>
               </form>
             </section>
+            <section className="panel link-diagram-panel" id="link-diagram">
+              <div className="panel-heading">
+                <div>
+                  <h2>Diagrama de bloques del enlace</h2>
+                </div>
+              </div>
+              <div className="link-diagram-body">
+                <label className="check-field">
+                  <input
+                    type="checkbox"
+                    checked={showExtender}
+                    onChange={(e) => setShowExtender(e.target.checked)}
+                  />
+                  Mostrar extensor de alcance (informativo)
+                </label>
+                <p className="field-note">
+                  Un EDFA de banda C no amplifica 1490/1310 nm; para extender el alcance se usa un
+                  extensor OA/SOA u OEO (UIT-T G.984.6). No entra en el cálculo.
+                </p>
+                <LinkBlockDiagram scenario={clean} showExtender={showExtender} />
+              </div>
+            </section>
             {(saved.length > 0 || (compared && compare)) && (
               <section className="panel scenarios" id="scenario-library" tabIndex={-1}>
                 {saved.length > 0 && (
@@ -1336,8 +1348,7 @@ export default function Calculator() {
         )}
         {tab === 'learn' && (
           <section className="panel learning">
-            <span className="eyebrow">GUÍA PARA COMPRENDER LOS NÚMEROS</span>
-            <h2>Un presupuesto es un límite, no una lectura de potencia.</h2>
+            <h2>Cómo interpretar el presupuesto óptico</h2>
             <div className="learning-grid">
               <article>
                 <h3>dB ≠ dBm</h3>
@@ -1613,12 +1624,10 @@ export default function Calculator() {
         )}
         {tab === 'references' && (
           <section className="panel references" id="technical-source">
-            <span className="eyebrow">EVIDENCIA ANTES QUE VALORES PREDETERMINADOS</span>
             <h2>Fuentes y metodología de cálculo</h2>
             <p>
-              Las pérdidas predeterminadas son supuestos educativos editables del ejemplo de aula.
-              Los valores de fabricantes son ejemplos de productos concretos, no constantes
-              universales. No se aportaron mediciones de campo.
+              Las pérdidas del ejemplo son supuestos de aula, no mediciones. Para un proyecto real,
+              usa las fichas de los componentes instalados.
             </p>
             <div className="methodology">
               <code>Lf = Σ Dj αj · Lc = Σ lc,k · Ls = Σ ls,m · Lsplit = Σ Lsplit,i</code>

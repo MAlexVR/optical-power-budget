@@ -193,7 +193,7 @@ it('class D sets 20–35 dB and the D power values', () => {
   const d = presetPower('D');
   expect(field(OLT_TX_MIN).value).toBe(String(d.olt.txMin));
   expect(field(OLT_SENS).value).toBe(String(d.olt.rxSensitivity));
-  expect(document.body.textContent).toContain('Límite 35 dB');
+  expect(document.body.textContent).toContain('Intervalo del perfil: 20–35 dB');
   expect((select as HTMLSelectElement).selectedOptions[0].textContent).toContain(
     'D (UIT-T, informativo)',
   );
@@ -249,7 +249,7 @@ it('explains the EDFA and reach extenders in the learning notes and the glossary
   ]) {
     expect(screen.getByText(term)).toBeTruthy();
   }
-  expect(screen.getByText(/«C\+\+» no es una clase de la UIT-T/)).toBeTruthy();
+  expect(screen.getByText(/«C\+\+» no es una clase de la UIT-T/, { selector: 'dd' })).toBeTruthy();
 });
 
 it('explains the SFP modules in the learning note and the glossary', () => {

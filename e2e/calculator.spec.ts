@@ -123,9 +123,7 @@ test('hover previews a section and clicking keeps it selected with live formulas
   await feeder.hover();
   await expect(card).toHaveAttribute('data-stage', 'feeder');
   await feeder.click();
-  await page
-    .getByRole('heading', { name: 'Sigue la fibra. Comprende el presupuesto de potencia óptica.' })
-    .hover();
+  await page.getByRole('heading', { name: 'Presupuesto óptico GPON' }).hover();
   await expect(card).toHaveAttribute('data-stage', 'feeder');
   const formulas = page.getByRole('region', { name: 'Cómo se calcula este presupuesto' });
   await expect(formulas).toContainText('7 secciones de red · 4 mecanismos de pérdida');
@@ -209,4 +207,17 @@ test('scene animation shows downstream and upstream pulses with a legend', async
   await expect(page.locator('[data-signal-upstream]')).toHaveCount(1);
   await expect(page.locator('figure[data-playback-state]')).toContainText('1490 nm descendente');
   await expect(page.locator('figure[data-playback-state]')).toContainText('1310 nm ascendente');
+});
+
+test('workspace links expose inputs and live results on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const shortcuts = page.getByRole('navigation', { name: 'Secciones del cálculo' });
+  await shortcuts.getByRole('link', { name: 'Editar parámetros' }).click();
+  await expect(page.locator('#parameters')).toBeFocused();
+  await page.getByRole('spinbutton', { name: 'Cable feeder · longitud', exact: true }).fill('13');
+  await shortcuts.getByRole('link', { name: 'Ver resultados' }).click();
+  await expect(page.locator('#budget-results')).toBeFocused();
+  await expect(page.getByTestId('total-loss')).toContainText('23,85');
+  await expect(page.getByText('Intervalo del perfil: 13–28 dB')).toBeVisible();
 });

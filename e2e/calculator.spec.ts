@@ -10,6 +10,16 @@ test('manifest endpoint is available with static export enabled', async ({ reque
   expect(manifest.start_url).toBe('/');
 });
 
+test('browser metadata advertises a working favicon', async ({ page, request }) => {
+  await page.goto('/');
+  await expect(page.locator('head link[rel="icon"]')).toHaveAttribute('href', '/favicon.ico');
+  const icon = await request.get('/favicon.ico');
+  expect(icon.status()).toBe(200);
+  expect(icon.headers()['content-type']).toMatch(/^image\/(?:x-icon|vnd\.microsoft\.icon)/);
+  const bytes = await icon.body();
+  expect(bytes.subarray(0, 4)).toEqual(Buffer.from([0, 0, 1, 0]));
+});
+
 test('classroom fixture, live edits and invalid input in Spanish', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 });

@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   description:
     'Calculadora de presupuesto de potencia óptica GPON/FTTH. Calcula, comprende y compara pérdidas ópticas de forma local.',
   applicationName: 'Optical Power Budget',
+  icons: { icon: '/favicon.ico' },
   appleWebApp: { capable: true, title: 'Optical Power Budget' },
 };
 export const viewport: Viewport = { themeColor: '#39a900', width: 'device-width', initialScale: 1 };

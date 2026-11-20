@@ -92,7 +92,9 @@ it('warns instead of inventing numbers for an invalid draft', () => {
   invalid.fibres[0]!.lengthKm = Number.NaN;
   renderReport(emptyReportInfo(), invalid);
   const sheet = screen.getByTestId('report-sheet');
-  expect(sheet.textContent).toContain('Datos insuficientes o inválidos');
+  expect(sheet.textContent).toContain(
+    'Corrija los datos de la ruta y vuelva a generar el informe.',
+  );
   expect(sheet.textContent).not.toMatch(/NaN|Infinity/);
 });
 
@@ -132,9 +134,8 @@ it('adds the bidirectional power section after the summary with both directions 
   expect(text).toContain('↓ 1490 nm OLT → ONU');
   expect(text).toContain('↑ 1310 nm ONU → OLT');
   expect(text).toContain('ITU-T G.984.2 (08/2019), Anexo A, Tabla A.1, p. 27');
-  expect(text).toContain('dBm = potencia absoluta; dB = pérdida o razón.');
-  expect(text).toContain('0,5 dB por par acoplado, no por conector');
-  expect(text).toContain('UIT-T G.984.1 / G.983.1');
+  expect(text).toContain('Los pares acoplados de la ruta se cuentan una sola vez.');
+  expect(text).toContain('UIT-T G.984.1 y G.983.1');
   expect(
     within(section)
       .getAllByRole('columnheader')
@@ -209,14 +210,15 @@ it('prints only the conservative table when there is no nominal or measured data
   expect(within(section).queryAllByRole('heading', { level: 3 })).toHaveLength(0);
   expect(section.textContent).toContain('Modo: conservador');
   expect(section.textContent).not.toContain('Potencia típica (nominal)');
-  expect(section.textContent).not.toContain('Lecturas medidas');
+  expect(section.textContent).not.toContain('Mediciones del enlace instalado');
   expect(section.textContent).toContain('(UIT-T G.984.2, 8.2)');
-  expect(section.textContent).toContain('“C++” no es una clase de la UIT-T');
+  expect(section.textContent).toContain('«C++» no es una clase de la UIT-T');
+  expect(section.textContent?.match(/C\+\+/g)).toHaveLength(1);
   expect(section.textContent).toContain('Módulos ópticos');
   expect(section.textContent).toContain('OLT (SFP GPON, clase B+)');
   expect(section.textContent).toContain('1310 nm en ráfaga');
   expect(section.textContent).toContain('el FTTH Handbook recomienda APC');
-  expect(section.textContent).toContain('32 dB (pérdida máxima) no es −32 dBm (sensibilidad)');
+  expect(section.textContent).toContain('32 dB de pérdida máxima y −32 dBm de sensibilidad');
   expect(section.textContent).toContain('±2–3 dB');
   expect(section.textContent).not.toContain('BER previo');
   expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
@@ -227,7 +229,7 @@ it('adds the nominal table when typical powers exist', () => {
   expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(1);
   expect(section.textContent).toContain('Modo: nominal');
   expect(section.textContent).toContain('Potencia típica (nominal)');
-  expect(section.textContent).not.toContain('Lecturas medidas');
+  expect(section.textContent).not.toContain('Mediciones del enlace instalado');
   expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
 });
 
@@ -235,7 +237,7 @@ it('adds the measured readings table with verdict, receiver status and uncertain
   const section = sectionText({ ...DEFAULT_SCENARIO, measured, linkMode: 'measured' });
   expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(1);
   expect(section.textContent).toContain('Modo: medido');
-  expect(section.textContent).toContain('Lecturas medidas del enlace existente');
+  expect(section.textContent).toContain('Mediciones del enlace instalado');
   expect(section.textContent).not.toContain('Potencia típica (nominal)');
   expect(section.textContent).toMatch(
     /Coherente con el cálculo|La pérdida real es (mayor|menor) que la calculada/,
@@ -290,7 +292,7 @@ it('warns instead of inventing powers for a custom class without a power block',
   delete scenario.power;
   const section = sectionText(scenario);
   expect(section.textContent).toContain('no se evalúa el enlace bidireccional en dBm');
-  expect(section.textContent).not.toContain('Peor caso garantizado');
+  expect(section.textContent).not.toContain('Cálculo con los límites de transmisión');
   expect(within(section).queryByTestId('link-diagram')).toBeNull();
   expect(section.textContent).not.toMatch(/NaN|undefined|Infinity/);
 });

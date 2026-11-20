@@ -243,7 +243,7 @@ export default function Report({
                 <strong>{nf(result.total)} dB</strong>
               </div>
               <div>
-                <span>Límites del equipo</span>
+                <span>Intervalo del perfil</span>
                 <strong>
                   {nf(scenario.minBudget)}–{nf(scenario.maxBudget)} dB
                 </strong>
@@ -265,7 +265,7 @@ export default function Report({
           </>
         ) : (
           <p className="report-warning">
-            Datos insuficientes o inválidos: complete los campos del diseño antes de generar el
+            No se pudo calcular el presupuesto. Corrija los datos de la ruta y vuelva a generar el
             informe.
           </p>
         )}
@@ -280,7 +280,7 @@ export default function Report({
                 <p className="report-note">
                   Modo: {modeLabels[scenario.linkMode ?? 'conservative']}
                 </p>
-                <p className="report-note">Peor caso garantizado (conservador)</p>
+                <p className="report-note">Cálculo con los límites de transmisión</p>
                 <DirectionTable rows={[link.downstream, link.upstream]} />
                 {link.nominal && (
                   <>
@@ -290,7 +290,7 @@ export default function Report({
                 )}
                 {measuredRows.length > 0 && link.measured && (
                   <>
-                    <h3>Lecturas medidas del enlace existente</h3>
+                    <h3>Mediciones del enlace instalado</h3>
                     <MeasuredTable rows={measuredRows} uncertainty={link.measured.uncertainty} />
                   </>
                 )}
@@ -318,16 +318,16 @@ export default function Report({
                   </tbody>
                 </table>
                 <p className="report-note">
-                  Los valores de un módulo «C++» o de un fabricante concreto salen de su hoja de
-                  datos (personalizado). La UIT-T no exige conector UPC ni APC; el FTTH Handbook
-                  recomienda APC en FTTH por su pérdida de retorno (ORL de la ODN &gt; 32 dB, UIT-T
-                  G.984.2).
+                  «C++» no es una clase de la UIT-T. Si el módulo usa esa denominación, seleccione
+                  un perfil personalizado e introduzca los valores de su ficha técnica. La UIT-T
+                  G.984.2 exige una ORL mayor de 32 dB en la red de distribución; el FTTH Handbook
+                  recomienda APC para reducir las reflexiones.
                 </p>
                 <p className="report-note">Potencias: {powerSource(scenario, link.power)}</p>
                 <p className="report-note">
                   {link.ok
-                    ? 'El enlace cumple en ambos sentidos: la potencia recibida queda entre la sensibilidad más la penalización y la sobrecarga, con la reserva descontada.'
-                    : 'El enlace no cumple en al menos un sentido: revise el estado de cada fila.'}
+                    ? 'Con los límites de transmisión, ambos sentidos cumplen la sensibilidad y el límite de sobrecarga y conservan la reserva prevista.'
+                    : 'Con los límites de transmisión, al menos un sentido no cumple. Consulte su estado para distinguir falta de reserva, baja potencia o sobrecarga.'}
                 </p>
                 <div data-pdf-keep="true">
                   <LinkBlockDiagram scenario={scenario} variant="report" />
@@ -342,18 +342,13 @@ export default function Report({
                   temperatura y envejecimiento (UIT-T G.984.2, 8.2).
                 </p>
                 <p className="report-note">
-                  “C++” no es una clase de la UIT-T; usa «personalizado» con la hoja de datos del
-                  fabricante.
+                  32 dB de pérdida máxima y −32 dBm de sensibilidad son magnitudes distintas. Las
+                  lecturas DDM/OMCI pueden tener errores del orden de ±2–3 dB; consulte la exactitud
+                  del módulo.
                 </p>
-                <p className="report-note">32 dB (pérdida máxima) no es −32 dBm (sensibilidad).</p>
                 <p className="report-note">
-                  Las lecturas del equipo (DDM/OMCI) tienen ±2–3 dB; certificar requiere un medidor
-                  calibrado.
-                </p>
-                <p className="report-note">dBm = potencia absoluta; dB = pérdida o razón.</p>
-                <p className="report-note">
-                  0,5 dB por par acoplado, no por conector; el conector del puerto del SFP forma
-                  parte de la potencia especificada del transceptor (UIT-T G.984.1 / G.983.1).
+                  El puerto del SFP forma parte del transceptor cuya potencia se especifica (UIT-T
+                  G.984.1 y G.983.1). Los pares acoplados de la ruta se cuentan una sola vez.
                 </p>
               </>
             ) : (
@@ -492,18 +487,16 @@ export default function Report({
         <h2>{result.valid ? '8' : '2'}. Alcance y limitaciones</h2>
         <ul className="report-list">
           <li>
-            Informe educativo de planificación preliminar de una ruta óptica; no demuestra
-            conformidad GPON completa ni sustituye las mediciones de campo.
+            Este cálculo sirve para planificar una ruta óptica. No certifica la conformidad de la
+            red GPON.
           </li>
           <li>
-            Los valores por defecto son supuestos ilustrativos editables; verifique el componente
-            instalado y su longitud de onda.
+            Sustituya los valores del ejemplo de aula por los de las fichas técnicas a la longitud
+            de onda de cada sentido.
           </li>
           <li>
-            El enlace bidireccional compara la potencia recibida con la sensibilidad y la sobrecarga
-            del receptor en cada sentido; no sustituye la medición de potencia con un medidor
-            calibrado, y los valores de transceptor son típicos de la recomendación, no de un
-            producto concreto.
+            Los límites de clase no caracterizan un módulo concreto. Para verificar la potencia
+            recibida en campo, mida con un instrumento calibrado.
           </li>
         </ul>
       </div>
@@ -543,9 +536,8 @@ export default function Report({
             no amplifica 1490 ni 1310 nm, por lo que no se suma al cálculo.
           </li>
           <li>
-            Los valores por defecto (atenuaciones, pérdidas de conectores, empalmes y splitters) son
-            supuestos ilustrativos editables del ejemplo de aula; verifique el componente instalado
-            y su longitud de onda antes de usar el resultado.
+            Las tablas por ubicación y por mecanismo agrupan los mismos registros. No sume sus
+            totales: ambos describen la misma pérdida.
           </li>
         </ul>
         <h2>{result.valid ? '10' : '4'}. Fuentes y referencias</h2>

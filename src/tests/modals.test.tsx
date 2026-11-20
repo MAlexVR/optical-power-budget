@@ -145,3 +145,26 @@ it('covers the bidirectional link, the modes, SFP modules, EDFA and the figures 
     expect(text).toContain(phrase);
   }
 });
+
+it('shows where to edit the route and how to read both profile limits', () => {
+  render(<Header />);
+  fireEvent.click(screen.getByRole('button', { name: 'Manual' }));
+  const dialog = openDialog()!;
+  const overview = within(dialog.querySelector<HTMLElement>('#manual-vista-general')!);
+  const results = dialog.querySelector('#manual-resultados')!;
+  const parameters = dialog.querySelector('#manual-parametros')!;
+  const mobile = dialog.querySelector('#manual-movil')!;
+  expect(overview.getByRole('img', { name: /Editar parámetros y Ver resultados/ })).toBeTruthy();
+  expect(results.textContent).toContain('13–28 dB');
+  expect(results.textContent).toContain('La marca indica la pérdida total calculada');
+  expect(parameters.textContent).toContain('Parámetros de la ruta');
+  expect(mobile.textContent).toContain('«Ver resultados»');
+});
+
+it('offers the user manual PDF as a download from the manual dialog', () => {
+  render(<Header />);
+  fireEvent.click(screen.getByRole('button', { name: 'Manual' }));
+  const link = within(openDialog()!).getByRole('link', { name: 'Descargar manual en PDF' });
+  expect(link.getAttribute('href')).toBe('/manual/manual-optical-power-budget-usuario.pdf');
+  expect(link.hasAttribute('download')).toBe(true);
+});

@@ -3,13 +3,12 @@
 [![Versión](https://img.shields.io/badge/versi%C3%B3n-1.1.1-39a900)](CHANGELOG.md)
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Pruebas](https://img.shields.io/badge/pruebas-190%20unitarias%20%C2%B7%2058%20E2E%20%C2%B7%203%20PWA-39a900)](docs/testing.md)
 [![WCAG](https://img.shields.io/badge/accesibilidad-WCAG%202.2%20AA-00324d)](docs/accessibility.md)
 [![Licencia: CC BY-NC-ND 4.0](https://img.shields.io/badge/licencia-CC%20BY--NC--ND%204.0-00324d)](LICENSE)
 
 **Calculadora de presupuesto de potencia óptica GPON/FTTH** para formación y planificación preliminar. Calcula, entiende y compara las pérdidas de una ruta óptica aérea —de la central a la vivienda— de forma **local**: sin cuenta, sin servidor y sin telemetría.
 
-![Vista general de la aplicación](docs/images/01-vista-general.png)
+![Área de diseño con la ruta, los accesos directos y los resultados](public/manual/01-vista-general.webp)
 
 ## Qué hace
 
@@ -18,15 +17,19 @@
 - **Enlace bidireccional con potencias (dBm):** evalúa el sentido descendente (1490 nm, OLT → ONU) y el ascendente (1310 nm, ONU → OLT) sobre los mismos registros, con potencia de transmisión, sensibilidad, sobrecarga y penalización de camino de UIT-T G.984.2 (B+, C+ y D). Tres modos: **conservador** (mínimo garantizado), **nominal** (potencia típica que introduces) y **medido** (lecturas de un enlace existente comparadas con la pérdida calculada). Diagrama de bloques del enlace con los puntos S/R y niveles en dBm, y extensor de alcance informativo.
 - **Módulos SFP explícitos:** el módulo de la OLT (Tx 1490 nm continuo, Rx 1310 nm en ráfaga) y el de la ONU/ONT (integrado o _stick_ SFP), la fibra única (BiDi), las clases B+/C+/D (UIT-T G.984.2), «C++» como etiqueta de fabricantes, los parámetros de la hoja de datos y los conectores SC/UPC y SC/APC, en el panel de parámetros, el diagrama, el informe, las notas de aprendizaje, el glosario y el manual.
 - **Ejemplo de aula:** 3,50 + 1,00 + 0,60 + 17,00 = **22,10 dB** con 28,00 − 22,10 − 3,00 = **2,90 dB** de margen.
-- **FIG. 01, escena isométrica interactiva de un trayecto de la ODN** —no un diagrama de topología; la FIG. 02 es el diagrama de bloques— con OLT/ODF, postes, cierre de cúpula, NAP, acometida, casa y un entorno de calle con vía, paso peatonal, aceras, árboles, setos, flores y farolas, con etiquetas al pasar el cursor, ilustraciones de cada sección, ecuaciones en vivo y manejo por teclado.
+- **FIG. 01, escena isométrica interactiva de un trayecto de la ODN** con siete etapas de la OLT a la ONT; selecciona una para consultar sus pérdidas y ecuaciones. También puedes ver el mismo enlace en el diagrama de bloques.
 - **Escenarios locales:** guardar, comparar, exportar e importar JSON validado.
 - **Informe PDF** con la plantilla institucional SENA: instructor, programa, ficha, aprendices, resumen, tablas, ecuaciones, metodología y fuentes.
-- **Manual de uso con capturas** dentro de la aplicación (botón **Manual de uso**) y en [docs/manual-de-uso.md](docs/manual-de-uso.md).
-- **PWA:** funciona sin conexión, incluidos el manual y la descarga del PDF.
+- **Manual de uso con capturas** dentro de la aplicación. Desde el modal puedes descargar el [manual en PDF](public/manual/manual-optical-power-budget-usuario.pdf).
+- **PWA:** una vez instalada la caché, puedes calcular, descargar el manual y generar el informe sin conexión.
 
-|                                                            |                                                |
-| ---------------------------------------------------------- | ---------------------------------------------- |
-| ![Explorador de red](docs/images/03-explorador-de-red.png) | ![Informe PDF](docs/images/10-informe-pdf.png) |
+## Revisión de interfaz y contenido
+
+- **Accesos directos:** en «Área de diseño», «Editar parámetros» y «Ver resultados» llevan a cada panel sin recorrer toda la pantalla.
+- **Resultados:** la marca de pérdida se compara con el intervalo completo del perfil, no solo con el máximo. El panel separa la pérdida, la reserva y el margen.
+- **Informe:** se quitaron repeticiones y se aclararon el alcance y los límites del cálculo sin cambiar la plantilla. El manual incluye capturas nuevas y el ejercicio del cable alimentador (8 a 13 km).
+
+Se usó [Impeccable](https://github.com/pbakaus/impeccable) para revisar jerarquía visual y textos. No es una dependencia de la aplicación. El rediseño conservó la cabecera, el pie y los diálogos; el modal del manual recibió después el contenido actualizado y el enlace de descarga.
 
 ## Inicio rápido
 
@@ -79,7 +82,7 @@ src/
 
 ## Documentación
 
-[Manual de uso](docs/manual-de-uso.md) · [Estado](docs/implementation-status.md) · [Metodología de cálculo](docs/calculation-methodology.md) · [Decisión 0006: enlace bidireccional](docs/decisions/0006-bidirectional-power-link.md) · [Componentes ópticos](docs/optical-components.md) · [Accesibilidad](docs/accessibility.md) · [Pruebas](docs/testing.md) · [Despliegue](docs/deployment.md) · [Sistema de diseño](docs/design-system.md) · [Trazabilidad](docs/traceability.md) · [Bibliografía](docs/bibliography.md) · [Decisiones](docs/decisions/) · [Registro de cambios](CHANGELOG.md)
+[Manual de uso (PDF)](public/manual/manual-optical-power-budget-usuario.pdf) · [Estado](docs/implementation-status.md) · [Metodología de cálculo](docs/calculation-methodology.md) · [Decisión 0006: enlace bidireccional](docs/decisions/0006-bidirectional-power-link.md) · [Componentes ópticos](docs/optical-components.md) · [Accesibilidad](docs/accessibility.md) · [Pruebas](docs/testing.md) · [Despliegue](docs/deployment.md) · [Sistema de diseño](docs/design-system.md) · [Trazabilidad](docs/traceability.md) · [Bibliografía](docs/bibliography.md) · [Decisiones](docs/decisions/) · [Registro de cambios](CHANGELOG.md)
 
 ## Preguntas frecuentes de diseño
 

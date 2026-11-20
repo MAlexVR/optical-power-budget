@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 const ready = async (page: Page) => {
   await page.goto('/');
@@ -51,7 +52,10 @@ test('manifest satisfies the installability criteria reported by Chromium', asyn
   expect(installabilityErrors.map((error) => error.errorId)).toEqual([]);
 });
 
-test('manual screenshots, help and the PDF report work offline', async ({ page, context }) => {
+test('manual screenshots, the user manual PDF and the generated report work offline', async ({
+  page,
+  context,
+}) => {
   await ready(page);
   await context.setOffline(true);
   await page.reload();
@@ -68,6 +72,14 @@ test('manual screenshots, help and the PDF report work offline', async ({ page, 
       )
       .toBe(true);
   }
+  const [manualDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('link', { name: 'Descargar manual en PDF' }).click(),
+  ]);
+  expect(manualDownload.suggestedFilename()).toBe('manual-optical-power-budget-usuario.pdf');
+  const downloadedManual = await readFile(await manualDownload.path());
+  const bundledManual = await readFile('public/manual/manual-optical-power-budget-usuario.pdf');
+  expect(downloadedManual.equals(bundledManual)).toBe(true);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Generar informe PDF' }).click();
   const [download] = await Promise.all([

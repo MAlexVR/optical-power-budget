@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Download } from 'lucide-react';
 import Modal from './Modal';
 
 interface ManualModalProps {
@@ -27,15 +27,15 @@ const steps: ManualStep[] = [
     id: 'vista-general',
     title: '2. Vista general',
     body: [
-      'El encabezado reúne el nombre de la aplicación, la versión y los botones Manual, Ayuda y Acerca de. El manual, que incluye el inicio rápido, se abre desde «Manual de uso» en la barra de pestañas.',
-      'Bajo el encabezado están las pestañas (área de diseño, notas de aprendizaje, fuentes e inicio rápido) y la barra de herramientas. En el área de diseño, a la izquierda está la red y a la derecha los resultados en vivo.',
+      'Abre «Área de diseño». Bajo el título «Presupuesto óptico GPON» encontrarás dos accesos: «Editar parámetros» lleva al formulario y «Ver resultados» al resumen del cálculo.',
+      'En escritorio, la ruta queda a la izquierda y los resultados a la derecha. Si los paneles aparecen uno debajo del otro, usa esos mismos accesos para saltar al que necesites.',
     ],
     images: [
       {
         file: '01-vista-general',
-        alt: 'Pantalla principal con el encabezado, las pestañas, la barra de herramientas y el explorador de red',
-        width: 1100,
-        height: 760,
+        alt: 'Área de diseño con los accesos Editar parámetros y Ver resultados',
+        width: 1200,
+        height: 900,
       },
     ],
   },
@@ -43,16 +43,15 @@ const steps: ManualStep[] = [
     id: 'explorar-la-red',
     title: '3. Explorar la red',
     body: [
-      'La FIG. 01 es una ilustración de un trayecto de la ODN (la red óptica de distribución): la OLT y el ODF en la central, la fibra alimentadora en postería, el cierre con splitter, la distribución, la NAP, la acometida y la ONT en la vivienda, con la calle, las aceras y el paso peatonal como entorno decorativo. No es un diagrama de topología: el mismo trayecto aparece como diagrama de bloques en la FIG. 02.',
-      'Pasa el cursor sobre un equipo: aparece un recuadro centrado y una etiqueta con su nombre y su pérdida. Haz clic para fijar la sección y ver sus componentes y ecuaciones. La acometida (cable drop) es el cable aéreo que baja de la NAP a la vivienda.',
-      'Reproducir ruta lanza dos pulsos: el descendente (1490 nm, OLT → ONU) y el ascendente (1310 nm, ONU → OLT); «Sentido: ambos / descendente / ascendente» elige cuál ver y la leyenda los distingue. Usa también Pausar, Detener, Reiniciar y el zoom (en el móvil, pellizca con dos dedos).',
+      'En «Ruta de la OLT a la ONT», selecciona un equipo o una de las etapas bajo la ilustración. Debajo de la red verás los componentes de la etapa, la pérdida registrada y las ecuaciones.',
+      'Pasa el cursor sobre un equipo para verlo sin cambiar tu selección. Para seguir la señal, usa «Reproducir ruta» y elige el sentido con el botón «Sentido». El diagrama de bloques está después de «Parámetros de la ruta» y también se abre desde «Enlace bidireccional».',
     ],
     images: [
       {
         file: '03-explorador-de-red',
-        alt: 'Escena de la red con el recuadro de hover sobre el cierre de empalme y las fórmulas',
-        width: 736,
-        height: 2177,
+        alt: 'Ruta óptica con el cierre de empalme seleccionado',
+        width: 756,
+        height: 529,
       },
     ],
   },
@@ -60,27 +59,29 @@ const steps: ManualStep[] = [
     id: 'resultados',
     title: '4. Resultados en vivo',
     body: [
-      'Con el ejemplo cargado la pérdida física total es 22,10 dB frente al límite de 28 dB. El margen restante es 2,90 dB y la reserva de ingeniería (3,00 dB) es un margen aparte, no una atenuación física.',
-      'Debajo, la tarjeta «Enlace bidireccional» calcula la potencia recibida en dBm en cada sentido (1490 nm hacia abajo, 1310 nm hacia arriba) frente a la sensibilidad y la sobrecarga del receptor, y dice si el enlace funciona en ambos sentidos. Con «Modo de cálculo del enlace» eliges entre Conservador (mínimo garantizado), Nominal (potencia típica que tú introduces) y Medido (lecturas de un enlace existente): en este último se compara la pérdida medida (Tx − Rx) con la calculada y se indica si el nivel recibido cumple la sensibilidad y la sobrecarga. Una pérdida real mayor que la calculada suele indicar conectores sucios o curvaturas.',
+      'Pulsa «Ver resultados». Con «Cargar ejemplo», el perfil B+ admite 13–28 dB de pérdida y la ruta suma 22,10 dB a 1490 nm. La marca indica la pérdida total calculada; el tramo de color muestra el intervalo del perfil. La pérdida puede quedar por debajo del mínimo o por encima del máximo.',
+      'Quedan 2,90 dB de margen después de separar 3,00 dB de reserva de ingeniería. La reserva no es una pérdida física.',
+      'En «Enlace bidireccional», revisa la potencia recibida en dBm a 1490 nm (descendente) y a 1310 nm (ascendente). El modo conservador usa los límites de transmisión; el nominal usa la potencia típica que ingreses y el medido compara tus lecturas de Tx y Rx con el cálculo.',
+      'En «Desglose de pérdidas», usa «Agrupar la pérdida» para ver los mismos datos por mecanismo o por ubicación. No sumes los dos desgloses.',
     ],
     images: [
       {
         file: '04-resultados',
-        alt: 'Tarjeta de resultados con la pérdida total y el margen',
-        width: 300,
-        height: 1681,
+        alt: 'Resultados del ejemplo: pérdida de 22,10 dB y perfil B+ de 13–28 dB',
+        width: 380,
+        height: 358,
       },
       {
         file: '04b-enlace-bidireccional',
         alt: 'Tarjeta «Enlace bidireccional» con el modo de cálculo y la potencia recibida en cada sentido',
-        width: 250,
-        height: 980,
+        width: 330,
+        height: 805,
       },
       {
         file: '04c-diagrama-de-bloques',
         alt: 'Diagrama de bloques del enlace con los niveles de potencia descendente y ascendente',
-        width: 1052,
-        height: 586,
+        width: 1152,
+        height: 587,
       },
     ],
   },
@@ -88,16 +89,16 @@ const steps: ManualStep[] = [
     id: 'parametros',
     title: '5. Editar los parámetros',
     body: [
-      'Elige el perfil óptico, el sentido y la reserva, y edita las fibras, los conectores, los empalmes y los splitters. Cada tarjeta muestra la pérdida de su sección en dB.',
-      'Módulos SFP: cada extremo del enlace es un transceptor óptico enchufable (SFP, Small Form-factor Pluggable; SFP+ es la variante de 10 Gbit/s y no se usa en GPON). El módulo de la OLT transmite de forma continua a 1490 nm y recibe a 1310 nm en modo ráfaga con un receptor de alta sensibilidad y gran rango dinámico; el de la ONU/ONT transmite a 1310 nm en ráfaga y recibe a 1490 nm, y puede ir integrado en la ONT o ser un «stick» SFP enchufable. Es un módulo BiDi: el multiplexor por longitud de onda va dentro de él y usa una sola fibra. La clase (B+, C+ o D, UIT-T G.984.2) fija los límites; «C++» no es una clase de la UIT-T sino una etiqueta de fabricantes, y dos módulos de la misma clase pueden diferir en temperatura o rango dinámico. En la hoja de datos busca la potencia de transmisión mínima y máxima, la sensibilidad, la sobrecarga, la tasa de extinción, la longitud de onda, la clase, la temperatura, el DDM y el conector (SC/UPC o SC/APC; la UIT-T no exige uno, y en FTTH se usa generalmente APC).',
-      'Las potencias de transmisión, la sensibilidad y la sobrecarga de la OLT y la ONU (en dBm) aparecen en «Potencias de los transceptores», agrupadas por módulo SFP de la OLT y de la ONU/ONT: B+ y C+ usan los valores de la UIT-T G.984.2 y solo el perfil personalizado los deja editar. Bajo los resultados, el diagrama de bloques del enlace muestra los equipos y, opcionalmente, un extensor de alcance informativo que no entra en el cálculo. El perfil D (UIT-T, informativo) también está disponible; «C++» no es una clase de la UIT-T y se introduce como «personalizado». En modo Nominal escribe la potencia típica de transmisión; en modo Medido escribe las lecturas (dBm) y la exactitud (≈3 dB leyendo el equipo, ≈0,5 dB con medidor calibrado). Recuerda: 32 dB (presupuesto) no es −32 dBm (sensibilidad). Para empezar de cero o volver al ejemplo usa los botones «Borrar datos» y «Cargar ejemplo» de la barra superior.',
+      'Pulsa «Editar parámetros» para abrir «Parámetros de la ruta». Elige el perfil óptico, el sentido y la reserva. Debajo puedes editar las fibras, los pares de conectores, los empalmes y las etapas de división. Los resultados se actualizan al cambiar un campo.',
+      'Prueba con el ejemplo: cambia «Cable feeder · longitud» de 8 a 13 km y vuelve a «Ver resultados». La pérdida aumenta de 22,10 a 23,85 dB. Para recuperar los valores iniciales, pulsa «Cargar ejemplo».',
+      'En «Potencias de los transceptores», los perfiles B+, C+ y D usan los valores de la UIT-T G.984.2. Si tu módulo usa otros límites (por ejemplo, si el fabricante lo llama «C++»), elige el perfil personalizado y consulta su ficha técnica.',
     ],
     images: [
       {
         file: '05-parametros',
-        alt: 'Formulario de parámetros de diseño',
-        width: 1052,
-        height: 3075,
+        alt: 'Inicio del formulario: perfil óptico, sentido y reserva de ingeniería',
+        width: 1152,
+        height: 346,
       },
     ],
   },
@@ -158,16 +159,17 @@ const steps: ManualStep[] = [
     id: 'informe-pdf',
     title: '9. Informe en PDF',
     body: [
-      'Generar informe PDF abre una vista previa. Pulsa «Descargar PDF» para obtener el informe en tamaño carta con el encabezado institucional, el equipo de trabajo, el resumen, la sección «Enlace bidireccional (potencias)» (tablas del modo conservador, nominal o medido, módulos ópticos y diagrama de bloques), las tablas por mecanismo y ubicación, los registros del diseño, las ecuaciones, el alcance, la metodología y las fuentes y referencias.',
+      'Abre «Generar informe PDF» en la barra de herramientas. Revisa en la vista previa que el resumen muestre el intervalo del perfil, la pérdida total, la reserva y el margen restante.',
+      'Pulsa «Descargar PDF» para guardar el informe en tamaño carta. Incluye los datos del equipo de trabajo si los registraste, las tablas del enlace y de pérdidas, las ecuaciones, el alcance, la metodología y las fuentes y referencias.',
     ],
     images: [
       {
         file: '09-vista-previa-del-informe',
         alt: 'Vista previa del informe con el botón Descargar PDF',
-        width: 1100,
-        height: 760,
+        width: 1200,
+        height: 900,
       },
-      { file: '10-informe-pdf', alt: 'Primera página del PDF generado', width: 852, height: 609 },
+      { file: '10-informe-pdf', alt: 'Primera página del PDF generado', width: 816, height: 1056 },
     ],
   },
   {
@@ -180,14 +182,14 @@ const steps: ManualStep[] = [
       {
         file: '11-notas-de-aprendizaje',
         alt: 'Pestaña de notas de aprendizaje',
-        width: 1100,
-        height: 760,
+        width: 1200,
+        height: 900,
       },
       {
         file: '12-fuentes-y-metodologia',
         alt: 'Pestaña de fuentes y metodología',
-        width: 1100,
-        height: 760,
+        width: 1200,
+        height: 900,
       },
     ],
   },
@@ -195,10 +197,16 @@ const steps: ManualStep[] = [
     id: 'movil',
     title: '11. Uso en el móvil',
     body: [
-      'En pantallas estrechas el menú del encabezado se pliega y los paneles se apilan en una sola columna. La red se ajusta al ancho de la pantalla: pellizca con dos dedos (o usa los botones de zoom) para acercarla y arrastra para moverla; con un dedo sobre la red la página sigue desplazándose.',
+      'Los paneles se apilan en una columna. Bajo «Presupuesto óptico GPON», toca «Editar parámetros» o «Ver resultados» para ir directo a esa sección sin recorrer toda la pantalla.',
+      'Toca una etapa para seleccionarla. Para acercar la ilustración, usa los botones de zoom o pellizca con dos dedos. Con el zoom ampliado puedes arrastrar la red para explorarla.',
     ],
     images: [
-      { file: '16-movil', alt: 'Aplicación en una pantalla de móvil', width: 780, height: 1688 },
+      {
+        file: '16-movil',
+        alt: 'Vista móvil con los accesos Editar parámetros y Ver resultados',
+        width: 390,
+        height: 844,
+      },
     ],
   },
 ];
@@ -211,12 +219,12 @@ const quickStart = [
   },
   {
     title: 'Construye la ruta seleccionada',
-    body: 'Selecciona un equipo en la red. Edita longitudes de fibra, pares de conectores, empalmes, pérdidas del splitter, perfil óptico y reserva de ingeniería.',
+    body: 'En el «Área de diseño», usa «Editar parámetros» para ajustar el perfil, la reserva y los componentes de la ruta.',
     links: [{ href: '#parameters', label: 'Editar parámetros' }],
   },
   {
     title: 'Comprueba y guarda una alternativa',
-    body: 'Revisa pérdida total y margen restante frente a ambos límites del equipo. Guarda un escenario válido, edita el diseño y compáralo con la versión guardada.',
+    body: 'En «Ver resultados», compara la pérdida total con el mínimo y el máximo del perfil. Revisa el margen tras la reserva y guarda el escenario si quieres compararlo después.',
     links: [
       { href: '#budget-results', label: 'Ver resultados' },
       { href: '#scenario-toolbar', label: 'Guardar / comparar' },
@@ -234,6 +242,12 @@ export default function ManualModal({ open, onOpenChange }: ManualModalProps) {
       closeLabel="Cerrar manual"
       wide
     >
+      <div>
+        <a className="button" href="/manual/manual-optical-power-budget-usuario.pdf" download>
+          <Download size={16} aria-hidden="true" />
+          Descargar manual en PDF
+        </a>
+      </div>
       <nav className="manual-index" aria-label="Contenido del manual">
         <a href="#manual-inicio-rapido">1. Inicio rápido</a>
         {steps.map((step) => (
@@ -269,7 +283,7 @@ export default function ManualModal({ open, onOpenChange }: ManualModalProps) {
             <p key={paragraph}>{paragraph}</p>
           ))}
           {step.images.map((image) => (
-            <figure key={image.file}>
+            <figure key={image.file} style={{ maxWidth: image.width }}>
               <Image
                 src={`/manual/${image.file}.webp`}
                 alt={image.alt}

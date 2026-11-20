@@ -12,8 +12,18 @@ test('manifest endpoint is available with static export enabled', async ({ reque
 
 test('browser metadata advertises a working favicon', async ({ page, request }) => {
   await page.goto('/');
-  await expect(page.locator('head link[rel="icon"]')).toHaveAttribute('href', '/favicon.ico');
-  const icon = await request.get('/favicon.ico');
+  const ico = page.locator('head link[rel="icon"][type="image/x-icon"]');
+  await expect(ico).toHaveAttribute('href', /^\/favicon\.ico\?[^&]+$/);
+  const png = page.locator('head link[rel="icon"][type="image/png"]');
+  await expect(png).toHaveAttribute('href', /^\/icon\.png\?[^&]+$/);
+  await expect(png).toHaveAttribute('sizes', '32x32');
+  const preferredIcon = await request.get((await png.getAttribute('href'))!);
+  expect(preferredIcon.status()).toBe(200);
+  expect(preferredIcon.headers()['content-type']).toContain('image/png');
+  expect((await preferredIcon.body()).subarray(0, 8)).toEqual(
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+  );
+  const icon = await request.get((await ico.getAttribute('href'))!);
   expect(icon.status()).toBe(200);
   expect(icon.headers()['content-type']).toMatch(/^image\/(?:x-icon|vnd\.microsoft\.icon)/);
   const bytes = await icon.body();

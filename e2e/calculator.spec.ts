@@ -20,14 +20,12 @@ test('browser metadata advertises a working favicon', async ({ page, request }) 
   const preferredIcon = await request.get((await png.getAttribute('href'))!);
   expect(preferredIcon.status()).toBe(200);
   expect(preferredIcon.headers()['content-type']).toContain('image/png');
-  expect((await preferredIcon.body()).subarray(0, 8)).toEqual(
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-  );
+  expect((await preferredIcon.body()).equals(await fs.readFile('src/app/icon.png'))).toBe(true);
   const icon = await request.get((await ico.getAttribute('href'))!);
   expect(icon.status()).toBe(200);
   expect(icon.headers()['content-type']).toMatch(/^image\/(?:x-icon|vnd\.microsoft\.icon)/);
   const bytes = await icon.body();
-  expect(bytes.subarray(0, 4)).toEqual(Buffer.from([0, 0, 1, 0]));
+  expect(bytes.equals(await fs.readFile('src/app/favicon.ico'))).toBe(true);
 });
 
 test('classroom fixture, live edits and invalid input in Spanish', async ({ page }) => {
